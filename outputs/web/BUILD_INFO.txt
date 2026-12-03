@@ -1,0 +1,4 @@
+Windows Simulator
+Channel: Stable
+Version: 36.0.0
+Repository: Windows-Simulator
