@@ -140,7 +140,7 @@
   function updateVersionBadge() {
     var badge = $('#versionBadge');
     if (!badge) return;
-    badge.textContent = '36.0 36.0';
+    badge.textContent = '36.11 Stable';
   }
 
   /* ============================================================
@@ -1740,7 +1740,7 @@
           '<h2>' + _t('about_title') + '</h2>' +
           '<div class="about-hero">' +
             '<div class="about-logo"><svg viewBox="0 0 64 64"><g fill="#fff"><rect x="2" y="2" width="27" height="27"/><rect x="35" y="2" width="27" height="27"/><rect x="2" y="35" width="27" height="27"/><rect x="35" y="35" width="27" height="27"/></g></svg></div>' +
-            '<div><div class="about-name">Windows 11</div><div class="about-ver">' + _t('about_version') + ' 36.0.0 · ' + _t('about_edition') + ': ' + (state.edition || 'Pro') + '</div></div>' +
+            '<div><div class="about-name">Windows 11</div><div class="about-ver">' + _t('about_version') + ' 36.11.0 · ' + _t('about_edition') + ': ' + (state.edition || 'Pro') + '</div></div>' +
           '</div>' +
           '<div class="about-rows">' +
             '<div class="about-row"><b>' + _t('about_os') + '</b><span>25H2</span></div>' +
@@ -3539,7 +3539,7 @@
     whatsnew: function () {
       _apply();
       var tag = $('#wnVerTag');
-      if (tag) tag.textContent = 'v' + (_t('version_vsplit') || '36.0 36.0');
+      if (tag) tag.textContent = 'v' + (_t('version_v3611') || '36.11 Stable');
     },
     hist: function () {
       _apply();
@@ -17798,6 +17798,3806 @@ window.__v21 = {
   v34bChecks = function () { return vSplitChecksOld().concat([['v split_c_build', typeof vSplitRender === 'function']]); };
   var vSplitCmdsOld = v27Commands;
   v27Commands = function () { return vSplitCmdsOld().concat([{ id: 'app:buildinfo', group: 'apps', label: _t('app_buildinfo'), mark: 'INFO' }]); };
+
+/* ============================================================
+     Windows Simulator Dev 26320.2410
+     Real files, removable media, real snipping, Base64 and web
+     ============================================================ */
+  var VDEV2410 = {
+    version: '36.0.26320.2410',
+    types: ['realfile', 'removable', 'base64'],
+    key: 'win11_dev2410_state',
+    files: [],
+    devices: []
+  };
+  function vDevT(k) { return _t(k) || k; }
+  function vDevEsc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function vDevSize(n) {
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+    return (n / 1048576).toFixed(1) + ' MB';
+  }
+  function vDevDownload(data, name, type) {
+    var url = typeof data === 'string' && data.indexOf('data:') === 0 ? data : URL.createObjectURL(new Blob([data], { type: type || 'application/octet-stream' }));
+    var a = document.createElement('a'); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  function vDevHead(title, sub, extra) {
+    return '<div class="v29-head"><div><h2>' + vDevEsc(title) + '</h2><p>' + vDevEsc(sub) + '</p></div>' + (extra || '') + '</div>';
+  }
+  function vDevChip(text) { return '<span class="dev-chip">' + vDevEsc(text) + '</span>'; }
+
+  /* ---------- Real files ---------- */
+  function vDevFileRow(f, i) {
+    return '<div class="dev-row"><span class="dev-file-icon">' + (/\.(png|jpg|jpeg|gif|webp)$/i.test(f.name) ? 'IMG' : 'TXT') + '</span>' +
+      '<div><b>' + vDevEsc(f.name) + '</b><small>' + vDevSize(f.size) + ' · ' + vDevEsc(f.type || 'file') + '</small></div>' +
+      '<button data-view="' + i + '">' + vDevEsc(vDevT('dev_view')) + '</button></div>';
+  }
+  function vDevRenderFiles(body) {
+    if (!body) return;
+    body.className = 'v29-app dev-app';
+    body.innerHTML = vDevHead(vDevT('app_realfile'), vDevT('dev_files_sub'), vDevChip('FILE API')) +
+      '<div class="dev-tools"><label class="dev-btn">' + vDevEsc(vDevT('dev_open_file')) + '<input id="devFileInput" type="file" multiple hidden></label>' +
+      (window.showOpenFilePicker ? '<button id="devNativeOpen">' + vDevEsc(vDevT('dev_native_open')) + '</button>' : '') +
+      '<button id="devSaveText">' + vDevEsc(vDevT('dev_save_text')) + '</button></div>' +
+      '<div class="dev-drop" id="devDrop">' + vDevEsc(vDevT('dev_drop')) + '</div>' +
+      '<div class="dev-list">' + (VDEV2410.files.length ? VDEV2410.files.map(vDevFileRow).join('') : '<div class="dev-empty">' + vDevEsc(vDevT('dev_no_files')) + '</div>') + '</div>' +
+      '<textarea id="devFileText" class="dev-text" placeholder="' + vDevEsc(vDevT('dev_file_text')) + '"></textarea>';
+    var input = body.querySelector('#devFileInput');
+    if (input) input.onchange = function () { vDevAddFiles(Array.prototype.slice.call(input.files || []), body); };
+    var drop = body.querySelector('#devDrop');
+    drop.ondragover = function (e) { e.preventDefault(); };
+    drop.ondrop = function (e) { e.preventDefault(); vDevAddFiles(Array.prototype.slice.call(e.dataTransfer.files || []), body); };
+    var nativeOpen = body.querySelector('#devNativeOpen');
+    if (nativeOpen) nativeOpen.onclick = function () {
+      window.showOpenFilePicker({ multiple: true }).then(function (handles) {
+        Promise.all(handles.map(function (h) { return h.getFile(); })).then(function (files) { vDevAddFiles(files, body); });
+      }).catch(function () {});
+    };
+    body.querySelector('#devSaveText').onclick = function () {
+      var text = body.querySelector('#devFileText').value || '';
+      var name = 'winexplore-note.txt';
+      if (window.showSaveFilePicker) {
+        window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'Text', accept: { 'text/plain': ['.txt'] } }] }).then(function (h) {
+          return h.createWritable().then(function (w) { return w.write(text).then(function () { return w.close(); }); });
+        }).then(function () { toast(vDevT('dev_saved')); }).catch(function () {});
+      } else { vDevDownload(text, name, 'text/plain;charset=utf-8'); toast(vDevT('dev_saved')); }
+    };
+    body.querySelectorAll('[data-view]').forEach(function (b) {
+      b.onclick = function () {
+        var f = VDEV2410.files[Number(b.dataset.view)]; if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function () { body.querySelector('#devFileText').value = String(reader.result || '').slice(0, 200000); };
+        reader.readAsText(f);
+      };
+    });
+  }
+  function vDevAddFiles(files, body) {
+    files.forEach(function (f) { VDEV2410.files.unshift({ name: f.name, size: f.size, type: f.type, file: f }); });
+    VDEV2410.files = VDEV2410.files.slice(0, 30);
+    vDevRenderFiles(body);
+    toast(vDevT('dev_files_added'));
+  }
+
+  /* ---------- Removable media ---------- */
+  function vDevRenderRemovable(body) {
+    if (!body) return;
+    body.className = 'v29-app dev-app';
+    body.innerHTML = vDevHead(vDevT('app_removable'), vDevT('dev_removable_sub'), vDevChip('USB / CD')) +
+      '<div class="dev-tools"><label class="dev-btn">' + vDevEsc(vDevT('dev_pick_volume')) + '<input id="devVolumeInput" type="file" webkitdirectory multiple hidden></label>' +
+      '<button id="devUsbScan">' + vDevEsc(vDevT('dev_usb_scan')) + '</button></div>' +
+      '<div class="dev-list" id="devVolumeList">' + VDEV2410.files.slice(0, 20).map(function (f) {
+        return '<div class="dev-row"><span class="dev-file-icon">VOL</span><div><b>' + vDevEsc(f.name) + '</b><small>' + vDevSize(f.size) + '</small></div></div>';
+      }).join('') || '<div class="dev-empty">' + vDevEsc(vDevT('dev_no_volume')) + '</div>' + '</div>' +
+      '<div class="dev-list" id="devUsbList">' + (VDEV2410.devices.length ? VDEV2410.devices.map(function (d) {
+        return '<div class="dev-row"><span class="dev-file-icon">USB</span><div><b>' + vDevEsc(d.productName || 'USB device') + '</b><small>' + vDevEsc(String(d.vendorId || '')) + ':' + vDevEsc(String(d.productId || '')) + '</small></div></div>';
+      }).join('') : '<div class="dev-empty">' + vDevEsc(vDevT('dev_no_usb')) + '</div>') + '</div>';
+    var vi = body.querySelector('#devVolumeInput');
+    if (vi) vi.onchange = function () {
+      VDEV2410.files = Array.prototype.slice.call(vi.files || []).map(function (f) {
+        return { name: f.webkitRelativePath || f.name, size: f.size, type: f.type, file: f };
+      }).slice(0, 100);
+      vDevRenderRemovable(body); toast(vDevT('dev_volume_read'));
+    };
+    body.querySelector('#devUsbScan').onclick = function () {
+      if (!navigator.usb) { toast(vDevT('dev_usb_unsupported')); return; }
+      navigator.usb.getDevices().then(function (ds) {
+        if (!ds.length && navigator.usb.requestDevice) return navigator.usb.requestDevice({ filters: [] }).then(function (d) { return [d]; });
+        return ds;
+      }).then(function (ds) { VDEV2410.devices = ds; vDevRenderRemovable(body); }).catch(function () {});
+    };
+  }
+
+  /* ---------- Base64 ---------- */
+  function vDevB64(bytes) {
+    var bin = '', i, c;
+    for (i = 0; i < bytes.length; i += 0x8000) {
+      c = Array.prototype.slice.call(bytes.subarray(i, i + 0x8000));
+      bin += String.fromCharCode.apply(null, c);
+    }
+    return btoa(bin);
+  }
+  function vDevUnb64(s) {
+    var bin = atob(s.replace(/\s/g, '')), out = new Uint8Array(bin.length), i;
+    for (i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function vDevRenderBase64(body) {
+    if (!body) return;
+    body.className = 'v29-app dev-app';
+    body.innerHTML = vDevHead(vDevT('app_base64'), vDevT('dev_b64_sub'), vDevChip('BASE64')) +
+      '<div class="dev-tabs"><button data-b64="text" class="on">' + vDevEsc(vDevT('dev_b64_text')) + '</button><button data-b64="file">' + vDevEsc(vDevT('dev_b64_file')) + '</button></div>' +
+      '<div id="devB64TextPanel"><textarea id="devB64In" placeholder="' + vDevEsc(vDevT('dev_b64_in')) + '"></textarea>' +
+      '<div class="dev-tools"><button id="devB64Encode">' + vDevEsc(vDevT('dev_encode')) + '</button><button id="devB64Decode">' + vDevEsc(vDevT('dev_decode')) + '</button></div>' +
+      '<textarea id="devB64Out" placeholder="' + vDevEsc(vDevT('dev_b64_out')) + '"></textarea></div>' +
+      '<div id="devB64FilePanel" hidden><label class="dev-btn">' + vDevEsc(vDevT('dev_pick_file')) + '<input id="devB64File" type="file" hidden></label>' +
+      '<textarea id="devB64FileOut" placeholder="' + vDevEsc(vDevT('dev_b64_out')) + '"></textarea>' +
+      '<div class="dev-tools"><button id="devB64ToFile">' + vDevEsc(vDevT('dev_b64_to_file')) + '</button></div></div>';
+    body.querySelectorAll('[data-b64]').forEach(function (b) {
+      b.onclick = function () {
+        body.querySelectorAll('[data-b64]').forEach(function (x) { x.classList.toggle('on', x === b); });
+        body.querySelector('#devB64TextPanel').hidden = b.dataset.b64 !== 'text';
+        body.querySelector('#devB64FilePanel').hidden = b.dataset.b64 !== 'file';
+      };
+    });
+    body.querySelector('#devB64Encode').onclick = function () {
+      body.querySelector('#devB64Out').value = vDevB64(new TextEncoder().encode(body.querySelector('#devB64In').value));
+    };
+    body.querySelector('#devB64Decode').onclick = function () {
+      try {
+        var bytes = vDevUnb64(body.querySelector('#devB64In').value);
+        body.querySelector('#devB64Out').value = new TextDecoder().decode(bytes);
+      } catch (e) { toast(vDevT('dev_b64_fail')); }
+    };
+    body.querySelector('#devB64File').onchange = function () {
+      var f = this.files && this.files[0]; if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () { body.querySelector('#devB64FileOut').value = vDevB64(new Uint8Array(reader.result)); };
+      reader.readAsArrayBuffer(f);
+    };
+    body.querySelector('#devB64ToFile').onclick = function () {
+      try { vDevDownload(vDevUnb64(body.querySelector('#devB64FileOut').value), 'decoded.bin'); }
+      catch (e) { toast(vDevT('dev_b64_fail')); }
+    };
+  }
+
+  /* ---------- Real snipping ---------- */
+  var VDEV_SNIP = { stream: null, rect: null, start: null, drawing: false, canvas: null };
+  function vDevRenderSnip(body) {
+    if (!body) return;
+    body.className = 'v29-app dev-app';
+    body.innerHTML = vDevHead(vDevT('app_sniptool'), vDevT('dev_snip_sub'), vDevChip('LIVE')) +
+      '<div class="dev-tools"><button id="devSnipCapture">' + vDevEsc(vDevT('dev_snip_capture')) + '</button>' +
+      '<button id="devSnipFull">' + vDevEsc(vDevT('dev_snip_full')) + '</button>' +
+      '<button id="devSnipCrop">' + vDevEsc(vDevT('dev_snip_crop')) + '</button>' +
+      '<button id="devSnipCopy">' + vDevEsc(vDevT('dev_snip_copy')) + '</button></div>' +
+      '<div class="dev-stage" id="devSnipStage"><canvas id="devSnipCanvas" width="900" height="520"></canvas><div class="dev-crop" id="devCrop"></div></div>' +
+      '<div class="dev-hint" id="devSnipHint">' + vDevEsc(vDevT('dev_snip_hint')) + '</div>';
+    var canvas = body.querySelector('#devSnipCanvas'), ctx = canvas.getContext('2d'), crop = body.querySelector('#devCrop'), hint = body.querySelector('#devSnipHint');
+    VDEV_SNIP.canvas = canvas;
+    ctx.fillStyle = '#eef3fb'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#9aa8b8'; ctx.font = '15px Segoe UI'; ctx.textAlign = 'center';
+    ctx.fillText(vDevT('dev_snip_placeholder'), canvas.width / 2, canvas.height / 2);
+    function setRect() {
+      if (!VDEV_SNIP.rect) return;
+      var r = VDEV_SNIP.rect;
+      crop.style.left = r.x + 'px'; crop.style.top = r.y + 'px';
+      crop.style.width = r.w + 'px'; crop.style.height = r.h + 'px';
+    }
+    function pos(e) {
+      var b = canvas.getBoundingClientRect();
+      return { x: Math.max(0, Math.min(canvas.width, (e.clientX - b.left) * canvas.width / b.width)), y: Math.max(0, Math.min(canvas.height, (e.clientY - b.top) * canvas.height / b.height)) };
+    }
+    canvas.onmousedown = function (e) { var p = pos(e); VDEV_SNIP.start = p; VDEV_SNIP.rect = { x: p.x, y: p.y, w: 0, h: 0 }; VDEV_SNIP.drawing = true; setRect(); };
+    canvas.onmousemove = function (e) {
+      if (!VDEV_SNIP.drawing) return;
+      var p = pos(e), s = VDEV_SNIP.start;
+      VDEV_SNIP.rect = { x: Math.min(s.x, p.x), y: Math.min(s.y, p.y), w: Math.abs(p.x - s.x), h: Math.abs(p.y - s.y) };
+      setRect();
+    };
+    window.addEventListener('mouseup', function () { VDEV_SNIP.drawing = false; });
+    function cropped() {
+      var r = VDEV_SNIP.rect;
+      if (!r || r.w < 2 || r.h < 2) return null;
+      var c = document.createElement('canvas'); c.width = r.w; c.height = r.h;
+      c.getContext('2d').drawImage(canvas, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
+      return c;
+    }
+    body.querySelector('#devSnipCapture').onclick = function () {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { toast(vDevT('dev_snip_unsupported')); return; }
+      navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 1 } }).then(function (stream) {
+        VDEV_SNIP.stream = stream;
+        var video = document.createElement('video'); video.srcObject = stream; video.play();
+        video.onloadedmetadata = function () {
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          hint.textContent = vDevT('dev_snip_done');
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          VDEV_SNIP.stream = null;
+        };
+      }).catch(function () { toast(vDevT('dev_snip_cancel')); });
+    };
+    body.querySelector('#devSnipFull').onclick = function () { vDevDownload(canvas.toDataURL('image/png'), 'dev-full-snip.png'); };
+    body.querySelector('#devSnipCrop').onclick = function () {
+      var c = cropped(); if (!c) { toast(vDevT('dev_snip_no_crop')); return; }
+      vDevDownload(c.toDataURL('image/png'), 'dev-crop-snip.png');
+    };
+    body.querySelector('#devSnipCopy').onclick = function () {
+      var c = cropped() || canvas;
+      if (!navigator.clipboard || !window.ClipboardItem) { toast(vDevT('dev_copy_unsupported')); return; }
+      c.toBlob(function (blob) { navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () { toast(vDevT('dev_copied')); }).catch(function () {}); });
+    };
+  }
+
+  /* ---------- Browser with allowed real pages ---------- */
+  var VDEV_ALLOWED = ['example.com', 'www.example.com', 'www.w3.org', 'developer.mozilla.org', 'en.wikipedia.org', 'www.wikipedia.org'];
+  function vDevAllowed(url) {
+    try {
+      var u = new URL(url);
+      return u.protocol === 'https:' && VDEV_ALLOWED.some(function (h) { return u.hostname === h || u.hostname.endsWith('.' + h); });
+    } catch (e) { return false; }
+  }
+  /* 26310.6012: block javascript:/data: schemes on external links. */
+  function vDevSafeHref(u) {
+    try {
+      var x = new URL(String(u || ''), location.href);
+      return (x.protocol === 'http:' || x.protocol === 'https:') ? x.href : 'https://example.com/';
+    } catch (e) { return 'https://example.com/'; }
+  }
+  var vDevEdgeOld = AppWindows._renderEdge;
+  function vDevRenderEdge(body, url) {
+    var target = url || 'https://example.com/';
+    body.className = 'v29-app dev-browser';
+    body.innerHTML = vDevHead(vDevT('app_realbrowser'), vDevT('dev_browser_sub'), vDevChip('IFRAME')) +
+      '<div class="dev-address"><button id="devBack">' + vDevEsc(vDevT('dev_back')) + '</button><input id="devUrl" value="' + vDevEsc(target) + '"><button id="devGo">' + vDevEsc(vDevT('dev_go')) + '</button><a id="devExternal" target="_blank" rel="noopener noreferrer">' + vDevEsc(vDevT('dev_external')) + '</a></div>' +
+      '<div class="dev-quick">' + VDEV_ALLOWED.slice(0, 4).map(function (h) {
+        return '<button data-url="https://' + h + '/">' + vDevEsc(h) + '</button>';
+      }).join('') + '</div>' +
+      '<div id="devBrowserNotice" class="dev-hint"></div>' +
+      '<iframe id="devFrame" title="simulated browser" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>';
+    var frame = body.querySelector('#devFrame'), input = body.querySelector('#devUrl'), notice = body.querySelector('#devBrowserNotice'), ext = body.querySelector('#devExternal');
+    function go(u) {
+      input.value = u; ext.href = vDevSafeHref(u);
+      if (!vDevAllowed(u)) {
+        frame.removeAttribute('src');
+        notice.textContent = vDevT('dev_blocked');
+        return;
+      }
+      notice.textContent = vDevT('dev_frame_note');
+      frame.src = u;
+    }
+    body.querySelector('#devGo').onclick = function () { go(input.value.trim()); };
+    input.onkeydown = function (e) { if (e.key === 'Enter') go(input.value.trim()); };
+    body.querySelector('#devBack').onclick = function () { if (frame.contentWindow && frame.contentWindow.history.length > 1) frame.contentWindow.history.back(); };
+    body.querySelectorAll('[data-url]').forEach(function (b) { b.onclick = function () { go(b.dataset.url); }; });
+    go(target);
+  }
+
+  /* ---------- Register ---------- */
+  var vDevRenderOld = AppWindows._renderContent;
+  AppWindows._renderContent = function (win, type, opts) {
+    var body = win.querySelector('.win-body');
+    if (type === 'realfile') return vDevRenderFiles(body);
+    if (type === 'removable') return vDevRenderRemovable(body);
+    if (type === 'base64') return vDevRenderBase64(body);
+    if (type === 'sniptool') return vDevRenderSnip(body);
+    if (type === 'edge') return vDevRenderEdge(body, opts && opts.url);
+    return vDevRenderOld.call(this, win, type, opts);
+  };
+  var vDevTitleOld = AppWindows._defaultTitle;
+  AppWindows._defaultTitle = function (type) {
+    if (type === 'realfile') return vDevT('app_realfile');
+    if (type === 'removable') return vDevT('app_removable');
+    if (type === 'base64') return vDevT('app_base64');
+    if (type === 'edge') return vDevT('app_realbrowser');
+    return vDevTitleOld.call(this, type);
+  };
+  var vDevIconOld = AppWindows._defaultIcon;
+  AppWindows._defaultIcon = function (type) {
+    if (type === 'realfile') return vDevIcon('#0f9d58', 'FILE');
+    if (type === 'removable') return vDevIcon('#f0a500', 'USB');
+    if (type === 'base64') return vDevIcon('#8b5cf6', 'B64');
+    if (type === 'edge') return vDevIcon('#0067c0', 'WEB');
+    return vDevIconOld.call(this, type);
+  };
+  function vDevIcon(color, glyph) {
+    return '<svg viewBox="0 0 24 24"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="5.4" fill="' + color + '"/><text x="12" y="16" text-anchor="middle" font-size="7" font-weight="700" fill="#fff">' + glyph + '</text></svg>';
+  }
+  if (typeof V27 !== 'undefined') V27.types = V27.types.concat(VDEV2410.types);
+  if (typeof V231_CATS !== 'undefined') {
+    V231_CATS.realfile = 'system'; V231_CATS.removable = 'system'; V231_CATS.base64 = 'system';
+  }
+
+  /* ---------- Settings, diagnostics, commands ---------- */
+  if (typeof V34B2_PAGES !== 'undefined') {
+    V34B2_PAGES.splice(1, 0, ['dev2410', 'set_dev2410', '<svg viewBox="0 0 16 16"><path d="M3 5h10v8H3zM5 3h6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>']);
+  }
+  var vDevBuildOld = v34b2BuildPage;
+  v34b2BuildPage = function (body, page) {
+    if (page === 'dev2410' && typeof v34b2Group === 'function') {
+      var h = {}; V34B2.handlers = h;
+      h.files = function () { AppWindows.open('realfile'); };
+      h.removable = function () { AppWindows.open('removable'); };
+      h.base64 = function () { AppWindows.open('base64'); };
+      h.snip = function () { AppWindows.open('sniptool'); };
+      h.browser = function () { AppWindows.open('edge'); };
+      return [v34b2Group(_t('set_dev2410'), [
+        v34b2Link('files', _t('app_realfile'), _t('dev_link_files_d')),
+        v34b2Link('removable', _t('app_removable'), _t('dev_link_removable_d')),
+        v34b2Link('base64', _t('app_base64'), _t('dev_link_base64_d')),
+        v34b2Link('snip', _t('app_sniptool'), _t('dev_link_snip_d')),
+        v34b2Link('browser', _t('app_realbrowser'), _t('dev_link_browser_d'))
+      ])];
+    }
+    return vDevBuildOld.call(this, body, page);
+  };
+  var vDevChecksOld = v34bChecks;
+  v34bChecks = function () {
+    return vDevChecksOld().concat([
+      ['dev_c_files', typeof vDevRenderFiles === 'function'],
+      ['dev_c_b64', typeof vDevB64 === 'function' && typeof vDevUnb64 === 'function'],
+      ['dev_c_web', VDEV_ALLOWED.length >= 4]
+    ]);
+  };
+  var vDevCmdsOld = v27Commands;
+  v27Commands = function () {
+    return vDevCmdsOld().concat([
+      { id: 'app:realfile', group: 'apps', label: _t('app_realfile'), mark: 'FILE' },
+      { id: 'app:removable', group: 'apps', label: _t('app_removable'), mark: 'USB' },
+      { id: 'app:base64', group: 'apps', label: _t('app_base64'), mark: 'B64' }
+    ]);
+  };
+
+  document.addEventListener('langchange', function () {
+    $$('.app-window').forEach(function (win) {
+      if (VDEV2410.types.indexOf(win.dataset.type) >= 0 || win.dataset.type === 'edge' || win.dataset.type === 'sniptool') {
+        AppWindows._renderContent(win, win.dataset.type, {});
+      }
+    });
+  });
+
+/* ============================================================
+     Windows Simulator Dev 26320.3104 — Feature Update
+     ============================================================ */
+  var VDEV3104 = {
+    version: '36.0.26320.3104',
+    types: ['featurehub'],
+    key: 'win11_dev3104_state'
+  };
+  function v3104T(k) { return _t(k) || k; }
+  function v3104Esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  VDEV3104.s = { tab: 'overview', preview: true };
+  try {
+    var _v3104 = JSON.parse(localStorage.getItem(VDEV3104.key) || '{}');
+    if (_v3104 && typeof _v3104 === 'object') {
+      if (_v3104.tab) VDEV3104.s.tab = _v3104.tab;
+      if (typeof _v3104.preview === 'boolean') VDEV3104.s.preview = _v3104.preview;
+    }
+  } catch (e) {}
+  function v3104Save() { try { localStorage.setItem(VDEV3104.key, JSON.stringify(VDEV3104.s)); } catch (e) {} }
+
+  var VDEV3104_FEATURES = [
+    ['realfile', 'f3104_files', 'f3104_files_d', 'pass'],
+    ['removable', 'f3104_removable', 'f3104_removable_d', 'pass'],
+    ['sniptool', 'f3104_snip', 'f3104_snip_d', 'pass'],
+    ['base64', 'f3104_b64', 'f3104_b64_d', 'pass'],
+    ['edge', 'f3104_web', 'f3104_web_d', 'review']
+  ];
+  function v3104Render(body) {
+    if (!body) return;
+    var tab = VDEV3104.s.tab || 'overview';
+    body.className = 'v29-app f3104-app';
+    body.innerHTML = '<div class="v29-head"><div><h2>' + v3104Esc(v3104T('app_featurehub')) + '</h2><p>' + v3104Esc(v3104T('f3104_sub')) + '</p></div><span class="f3104-chip">3104</span></div>' +
+      '<div class="f3104-tabs">' + ['overview', 'features', 'rollout'].map(function (x) {
+        return '<button data-tab="' + x + '" class="' + (tab === x ? 'on' : '') + '">' + v3104Esc(v3104T('f3104_tab_' + x)) + '</button>';
+      }).join('') + '</div><div class="f3104-body">' +
+      (tab === 'overview' ? v3104Overview() : tab === 'features' ? v3104Features() : v3104Rollout()) + '</div>';
+    body.querySelectorAll('[data-tab]').forEach(function (b) {
+      b.onclick = function () { VDEV3104.s.tab = b.dataset.tab; v3104Save(); v3104Render(body); };
+    });
+    body.querySelectorAll('[data-open-feature]').forEach(function (b) {
+      b.onclick = function () { AppWindows.open(b.dataset.openFeature); };
+    });
+    var preview = body.querySelector('#f3104Preview');
+    if (preview) preview.onchange = function () { VDEV3104.s.preview = preview.checked; v3104Save(); };
+  }
+  function v3104Overview() {
+    return '<div class="f3104-hero"><span>FEATURE UPDATE</span><b>26320.3104</b><p>' + v3104Esc(v3104T('f3104_hero_d')) + '</p></div>' +
+      '<div class="f3104-grid">' + VDEV3104_FEATURES.map(function (f) {
+        return '<button class="f3104-card" data-open-feature="' + f[0] + '"><b>' + v3104Esc(v3104T(f[1])) + '</b><span>' + v3104Esc(v3104T(f[2])) + '</span><em class="' + f[3] + '">' + v3104Esc(v3104T(f[3] === 'pass' ? 'f3104_pass' : 'f3104_review')) + '</em></button>';
+      }).join('') + '</div>';
+  }
+  function v3104Features() {
+    return '<div class="f3104-list">' + VDEV3104_FEATURES.map(function (f, i) {
+      return '<article><span>' + (i + 1) + '</span><div><b>' + v3104Esc(v3104T(f[1])) + '</b><p>' + v3104Esc(v3104T(f[2])) + '</p></div><button data-open-feature="' + f[0] + '">' + v3104Esc(v3104T('f3104_open')) + '</button></article>';
+    }).join('') + '</div>';
+  }
+  function v3104Rollout() {
+    return '<div class="f3104-rollout"><div><span>' + v3104Esc(v3104T('f3104_channel')) + '</span><b>Dev</b></div>' +
+      '<div><span>' + v3104Esc(v3104T('f3104_build')) + '</span><b>' + VDEV3104.version + '</b></div>' +
+      '<div><span>' + v3104Esc(v3104T('f3104_status')) + '</span><b>' + v3104Esc(v3104T('f3104_rolling')) + '</b></div>' +
+      '<label class="f3104-switch"><span>' + v3104Esc(v3104T('f3104_preview')) + '</span><input id="f3104Preview" type="checkbox" ' + (VDEV3104.s.preview ? 'checked' : '') + '></label></div>';
+  }
+
+  var v3104RenderOld = AppWindows._renderContent;
+  AppWindows._renderContent = function (win, type, opts) {
+    if (type === 'featurehub') return v3104Render(win.querySelector('.win-body'));
+    return v3104RenderOld.call(this, win, type, opts);
+  };
+  var v3104TitleOld = AppWindows._defaultTitle;
+  AppWindows._defaultTitle = function (type) {
+    if (type === 'featurehub') return v3104T('app_featurehub');
+    return v3104TitleOld.call(this, type);
+  };
+  var v3104IconOld = AppWindows._defaultIcon;
+  AppWindows._defaultIcon = function (type) {
+    if (type === 'featurehub') return '<svg viewBox="0 0 24 24"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="5.4" fill="#0067c0"/><text x="12" y="16" text-anchor="middle" font-size="7" font-weight="700" fill="#fff">FEAT</text></svg>';
+    return v3104IconOld.call(this, type);
+  };
+  if (typeof V27 !== 'undefined') V27.types = V27.types.concat(VDEV3104.types);
+  if (typeof V231_CATS !== 'undefined') V231_CATS.featurehub = 'system';
+  if (typeof V34B2_PAGES !== 'undefined') {
+    V34B2_PAGES.splice(1, 0, ['featurehub', 'set_featurehub', '<svg viewBox="0 0 16 16"><path d="M2 12l4-4 3 3 5-6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>']);
+  }
+  var v3104BuildOld = v34b2BuildPage;
+  v34b2BuildPage = function (body, page) {
+    if (page === 'featurehub' && typeof v34b2Group === 'function') {
+      var h = {}; V34B2.handlers = h;
+      h.feature = function () { AppWindows.open('featurehub'); };
+      return [v34b2Group(_t('set_featurehub'), [
+        '<div class="v34b2-card v34b2-row" data-search="build"><div class="v34b2-row-text"><b>' + v3104Esc(v3104T('f3104_build')) + '</b><span>36.0.26320.3104</span></div><b class="v34b2-value">3104</b></div>',
+        v34b2Link('feature', _t('app_featurehub'), _t('f3104_link_d'))
+      ])];
+    }
+    return v3104BuildOld.call(this, body, page);
+  };
+  var v3104ChecksOld = v34bChecks;
+  v34bChecks = function () { return v3104ChecksOld().concat([['f3104_c_hub', typeof v3104Render === 'function']]); };
+  var v3104CmdsOld = v27Commands;
+  v27Commands = function () { return v3104CmdsOld().concat([{ id: 'app:featurehub', group: 'apps', label: _t('app_featurehub'), mark: 'FEAT' }]); };
+  document.addEventListener('langchange', function () {
+    $$('.app-window').forEach(function (win) { if (win.dataset.type === 'featurehub') AppWindows._renderContent(win, 'featurehub', {}); });
+  });
+
+/* ============================================================
+     Windows Simulator Tester — merged Beta + Dev + Tester
+     ============================================================ */
+  var VMERGE = { types: ['mergehub'], version: '36.0.26310.1203' };
+  function vMergeT(k) { return _t(k) || k; }
+  function vMergeEsc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  var VMERGE_ROWS = [
+    ['beta', '36.0.26300.1234', 'Stable'],
+    ['dev', '36.0.26320.3104', 'Dev'],
+    ['tester', '36.0.26310.1203', 'Tester']
+  ];
+  var VMERGE_ACTIONS = [
+    ['buildinfo', 'merge_open_build'], ['featurehub', 'merge_open_feature'],
+    ['realfile', 'merge_open_files'], ['removable', 'merge_open_usb'],
+    ['base64', 'merge_open_b64'], ['sniptool', 'merge_open_snip'], ['edge', 'merge_open_web']
+  ];
+  function vMergeRender(body) {
+    if (!body) return;
+    body.className = 'v29-app merge-app';
+    body.innerHTML = '<div class="v29-head"><div><h2>' + vMergeEsc(vMergeT('app_mergehub')) + '</h2><p>' + vMergeEsc(vMergeT('merge_sub')) + '</p></div><span class="merge-chip">MERGED</span></div>' +
+      '<div class="merge-hero"><span>Windows Simulator Tester</span><b>36.0.26310.1203</b><p>' + vMergeEsc(vMergeT('merge_hero_d')) + '</p></div>' +
+      '<div class="merge-section"><b>' + vMergeEsc(vMergeT('merge_channels')) + '</b><div class="merge-rows">' + VMERGE_ROWS.map(function (r) {
+        return '<div class="merge-row"><span>' + vMergeEsc(vMergeT('merge_' + r[0])) + '</span><b>' + r[1] + '</b><em>' + r[2] + '</em></div>';
+      }).join('') + '</div></div>' +
+      '<div class="merge-section"><b>' + vMergeEsc(vMergeT('merge_features')) + '</b><div class="merge-actions">' + VMERGE_ACTIONS.map(function (a) {
+        return '<button data-open="' + a[0] + '">' + vMergeEsc(vMergeT(a[1])) + '</button>';
+      }).join('') + '</div></div>';
+    body.querySelectorAll('[data-open]').forEach(function (b) {
+      b.onclick = function () { AppWindows.open(b.dataset.open); };
+    });
+  }
+  var vMergeRenderOld = AppWindows._renderContent;
+  AppWindows._renderContent = function (win, type, opts) {
+    if (type === 'mergehub') return vMergeRender(win.querySelector('.win-body'));
+    return vMergeRenderOld.call(this, win, type, opts);
+  };
+  var vMergeTitleOld = AppWindows._defaultTitle;
+  AppWindows._defaultTitle = function (type) {
+    if (type === 'mergehub') return vMergeT('app_mergehub');
+    return vMergeTitleOld.call(this, type);
+  };
+  var vMergeIconOld = AppWindows._defaultIcon;
+  AppWindows._defaultIcon = function (type) {
+    if (type === 'mergehub') return '<svg viewBox="0 0 24 24"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="5.4" fill="#e3008c"/><text x="12" y="16" text-anchor="middle" font-size="7" font-weight="700" fill="#fff">MERGE</text></svg>';
+    return vMergeIconOld.call(this, type);
+  };
+  if (typeof V27 !== 'undefined') V27.types = V27.types.concat(VMERGE.types);
+  if (typeof V231_CATS !== 'undefined') V231_CATS.mergehub = 'system';
+  if (typeof V34B2_PAGES !== 'undefined') {
+    V34B2_PAGES.splice(1, 0, ['mergehub', 'set_mergehub', '<svg viewBox="0 0 16 16"><path d="M2 4h5l2 4h5M2 12h5l2-4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>']);
+  }
+  var vMergeBuildOld = v34b2BuildPage;
+  v34b2BuildPage = function (body, page) {
+    if (page === 'mergehub' && typeof v34b2Group === 'function') {
+      var h = {}; V34B2.handlers = h;
+      h.merge = function () { AppWindows.open('mergehub'); };
+      return [v34b2Group(_t('set_mergehub'), [
+        v34b2Link('merge', _t('app_mergehub'), _t('merge_link_d'))
+      ])];
+    }
+    return vMergeBuildOld.call(this, body, page);
+  };
+  var vMergeChecksOld = v34bChecks;
+  v34bChecks = function () { return vMergeChecksOld().concat([['merge_c_hub', typeof vMergeRender === 'function']]); };
+  var vMergeCmdsOld = v27Commands;
+  v27Commands = function () { return vMergeCmdsOld().concat([{ id: 'app:mergehub', group: 'apps', label: _t('app_mergehub'), mark: 'MERGE' }]); };
+  document.addEventListener('langchange', function () {
+    $$('.app-window').forEach(function (win) { if (win.dataset.type === 'mergehub') AppWindows._renderContent(win, 'mergehub', {}); });
+  });
+
+/* ============================================================
+     Windows Simulator Tester 26310.2102
+     File management + Debugging API
+     ============================================================ */
+  var VTESTER2102 = {
+    version: '36.0.26310.2102',
+    types: ['filemanager', 'debugtools'],
+    key: 'win11_tester2102_state',
+    files: [],
+    logs: [],
+    launched: false,
+    b64Seed: ''
+  };
+  var VTESTER2102_ARGS = [
+    'changeUI', 'clickON', 'newFile', 'LocalhostStarting', 'ChangeLocalhost',
+    'disconnectLocalhost', 'base64Test', 'merge', 'editionChange', 'ver',
+    'openGithub', 'base64', 'testbuild', 'mergeNewestFile', 'buildmulti'
+  ];
+  VTESTER2102.s = { localhostPort: '8765', edition: 'Tester', offline: false, clickOn: false };
+  try {
+    var _t2102 = JSON.parse(localStorage.getItem(VTESTER2102.key) || '{}');
+    if (_t2102 && typeof _t2102 === 'object') {
+      Object.keys(VTESTER2102.s).forEach(function (k) { if (typeof _t2102[k] !== 'undefined') VTESTER2102.s[k] = _t2102[k]; });
+    }
+  } catch (e) {}
+  function t2102Save() { try { localStorage.setItem(VTESTER2102.key, JSON.stringify(VTESTER2102.s)); } catch (e) {} }
+  function t2102T(k) { return _t(k) || k; }
+  function t2102Esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function t2102Size(n) {
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+    return (n / 1048576).toFixed(1) + ' MB';
+  }
+  function t2102Head(title, sub, extra) {
+    return '<div class="v29-head"><div><h2>' + t2102Esc(title) + '</h2><p>' + t2102Esc(sub) + '</p></div>' + (extra || '') + '</div>';
+  }
+  function t2102Log(msg, level) {
+    VTESTER2102.logs.unshift({ t: new Date().toLocaleTimeString(), msg: String(msg), level: level || 'info' });
+    VTESTER2102.logs = VTESTER2102.logs.slice(0, 60);
+  }
+  function t2102Download(data, name, type) {
+    var url = URL.createObjectURL(new Blob([data], { type: type || 'application/octet-stream' }));
+    var a = document.createElement('a'); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  /* ---------- File management ---------- */
+  function t2102AddFiles(files, handles) {
+    var list = Array.prototype.slice.call(files || []);
+    list.forEach(function (f, i) {
+      VTESTER2102.files.unshift({ name: f.name, size: f.size, type: f.type, file: f, handle: handles && handles[i] });
+    });
+    VTESTER2102.files = VTESTER2102.files.slice(0, 100);
+  }
+  function t2102RenderFiles(body) {
+    if (!body) return;
+    var filter = (body.querySelector('#t2102Search') && body.querySelector('#t2102Search').value || '').toLowerCase();
+    var rows = VTESTER2102.files.filter(function (f) { return !filter || f.name.toLowerCase().indexOf(filter) >= 0; });
+    body.className = 'v29-app t2102-app';
+    body.innerHTML = t2102Head(t2102T('app_filemanager'), t2102T('fm_sub'), '<span class="t2102-chip">FILE MGMT</span>') +
+      '<div class="t2102-tools"><label class="t2102-btn">' + t2102Esc(t2102T('fm_open_files')) + '<input id="t2102Files" type="file" multiple hidden></label>' +
+      '<label class="t2102-btn">' + t2102Esc(t2102T('fm_open_folder')) + '<input id="t2102Folder" type="file" webkitdirectory multiple hidden></label>' +
+      (window.showDirectoryPicker ? '<button id="t2102Dir">' + t2102Esc(t2102T('fm_system_dir')) + '</button>' : '') +
+      '<button id="t2102New">' + t2102Esc(t2102T('fm_new')) + '</button>' +
+      '<input id="t2102Search" placeholder="' + t2102Esc(t2102T('fm_search')) + '"></div>' +
+      '<div class="t2102-list">' + (rows.length ? rows.map(function (f) {
+        var i = VTESTER2102.files.indexOf(f);
+        return '<div class="t2102-row"><span class="t2102-icon">' + (f.handle ? 'DIR' : 'FILE') + '</span>' +
+          '<div><b>' + t2102Esc(f.name) + '</b><small>' + t2102Size(f.size) + ' · ' + t2102Esc(f.type || t2102T('fm_file')) + '</small></div>' +
+          '<button data-act="view" data-i="' + i + '">' + t2102Esc(t2102T('fm_view')) + '</button>' +
+          '<button data-act="rename" data-i="' + i + '">' + t2102Esc(t2102T('fm_rename')) + '</button>' +
+          '<button data-act="delete" data-i="' + i + '">' + t2102Esc(t2102T('fm_delete')) + '</button></div>';
+      }).join('') : '<div class="t2102-empty">' + t2102Esc(t2102T('fm_empty')) + '</div>') + '</div>' +
+      '<textarea id="t2102Text" class="t2102-text" placeholder="' + t2102Esc(t2102T('fm_content')) + '"></textarea>' +
+      '<div class="t2102-tools"><button id="t2102Save">' + t2102Esc(t2102T('fm_save')) + '</button><span id="t2102Status" class="t2102-status"></span></div>';
+    var fi = body.querySelector('#t2102Files');
+    fi.onchange = function () { t2102AddFiles(fi.files); t2102RenderFiles(body); };
+    var fo = body.querySelector('#t2102Folder');
+    fo.onchange = function () {
+      var arr = Array.prototype.slice.call(fo.files || []).map(function (f) {
+        return { name: f.webkitRelativePath || f.name, size: f.size, type: f.type, file: f };
+      });
+      VTESTER2102.files = arr.concat(VTESTER2102.files).slice(0, 100);
+      t2102RenderFiles(body);
+    };
+    var dir = body.querySelector('#t2102Dir');
+    if (dir) dir.onclick = function () {
+      window.showDirectoryPicker().then(async function (handle) {
+        var files = [], handles = [];
+        for await (var entry of handle.values()) {
+          if (entry.kind === 'file') { files.push(await entry.getFile()); handles.push(entry); }
+        }
+        t2102AddFiles(files, handles); t2102RenderFiles(body);
+        t2102Log('showDirectoryPicker: ' + files.length, 'ok');
+      }).catch(function () {});
+    };
+    var search = body.querySelector('#t2102Search');
+    search.oninput = function () {
+      var pos = search.selectionStart, val = search.value;
+      t2102RenderFiles(body);
+      var s = body.querySelector('#t2102Search'); s.value = val; s.focus(); s.setSelectionRange(pos, pos);
+    };
+    body.querySelector('#t2102New').onclick = function () {
+      var name = window.prompt(t2102T('fm_new_name'), 'new-file.txt'); if (!name) return;
+      VTESTER2102.files.unshift({ name: name, size: 0, type: 'text/plain', file: new File([''], name, { type: 'text/plain' }) });
+      t2102RenderFiles(body);
+    };
+    body.querySelectorAll('[data-act]').forEach(function (b) {
+      b.onclick = function () {
+        var f = VTESTER2102.files[Number(b.dataset.i)]; if (!f) return;
+        if (b.dataset.act === 'view') {
+          var r = new FileReader();
+          r.onload = function () { body.querySelector('#t2102Text').value = String(r.result || '').slice(0, 200000); };
+          r.readAsText(f.file);
+        } else if (b.dataset.act === 'rename') {
+          var name = window.prompt(t2102T('fm_new_name'), f.name); if (!name) return;
+          if (f.handle && f.handle.rename) { f.handle.rename(name).then(function () { f.name = name; t2102RenderFiles(body); }).catch(function () {}); }
+          else { f.name = name; t2102RenderFiles(body); }
+        } else if (b.dataset.act === 'delete') {
+          if (!window.confirm(t2102T('fm_delete_confirm'))) return;
+          if (f.handle && f.handle.remove) f.handle.remove().catch(function () {});
+          VTESTER2102.files.splice(Number(b.dataset.i), 1); t2102RenderFiles(body);
+        }
+      };
+    });
+    body.querySelector('#t2102Save').onclick = function () {
+      var text = body.querySelector('#t2102Text').value || '';
+      var name = window.prompt(t2102T('fm_save_name'), 'winexplore-note.txt'); if (!name) return;
+      if (window.showSaveFilePicker) {
+        window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'Text', accept: { 'text/plain': ['.txt'] } }] }).then(function (h) {
+          return h.createWritable().then(function (w) { return w.write(text).then(function () { return w.close(); }); });
+        }).then(function () { body.querySelector('#t2102Status').textContent = t2102T('fm_saved'); }).catch(function () {});
+      } else { t2102Download(text, name, 'text/plain;charset=utf-8'); body.querySelector('#t2102Status').textContent = t2102T('fm_saved'); }
+    };
+    if (VTESTER2102.newFilePending) {
+      VTESTER2102.newFilePending = false;
+      VTESTER2102.files.unshift({ name: 'new-file.txt', size: 0, type: 'text/plain', file: new File([''], 'new-file.txt', { type: 'text/plain' }) });
+      t2102RenderFiles(body);
+    }
+  }
+
+  /* ---------- Debugging API ---------- */
+  function t2102ArgsFromUrl() {
+    try {
+      var p = new URLSearchParams(location.search);
+      var devtools = p.get('devtools') || '';
+      var raw = p.get('debug') || p.get('args') || '';
+      if (!raw && devtools) raw = 'testbuild';
+      return raw.split(/[,\s]+/).filter(Boolean);
+    } catch (e) { return []; }
+  }
+  function t2102RenderDebug(body) {
+    if (!body) return;
+    body.className = 'v29-app t2102-app';
+    body.innerHTML = t2102Head(t2102T('app_debugtools'), t2102T('dbg_sub'), '<span class="t2102-chip">DEBUG API</span>') +
+      '<div class="t2102-tools"><button id="t2102RunAll">' + t2102Esc(t2102T('dbg_run_all')) + '</button>' +
+      '<label class="t2102-btn">' + t2102Esc(t2102T('dbg_merge_file')) + '<input id="t2102MergeInput" type="file" accept="application/json,.json" hidden></label></div>' +
+      '<div class="t2102-grid">' + VTESTER2102_ARGS.map(function (a) {
+        return '<button data-arg="' + a + '">' + t2102Esc(a) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="t2102-console" id="t2102Console">' + VTESTER2102.logs.map(function (l) {
+        return '<div class="' + l.level + '"><span>' + t2102Esc(l.t) + '</span>' + t2102Esc(l.msg) + '</div>';
+      }).join('') + '</div>';
+    body.querySelectorAll('[data-arg]').forEach(function (b) {
+      b.onclick = function () { t2102RunArg(b.dataset.arg, body); };
+    });
+    body.querySelector('#t2102RunAll').onclick = function () {
+      VTESTER2102_ARGS.forEach(function (a) { t2102RunArg(a, body); });
+    };
+    body.querySelector('#t2102MergeInput').onchange = function () {
+      var f = this.files && this.files[0]; if (!f) return;
+      var r = new FileReader();
+      r.onload = function () {
+        try {
+          var data = JSON.parse(r.result || '{}');
+          Object.keys(data).forEach(function (k) { if (k.indexOf('win11_') === 0 || k.indexOf('winexplore_') === 0) localStorage.setItem(k, data[k]); });
+          t2102Log('mergeNewestFile: ok', 'ok');
+        } catch (e) { t2102Log('mergeNewestFile: invalid JSON', 'err'); }
+        t2102RenderDebug(body);
+      };
+      r.readAsText(f);
+    };
+  }
+  function t2102RunArg(arg, body) {
+    t2102Log('> ' + arg);
+    if (arg === 'changeUI') {
+      document.body.classList.toggle('v70a-visual');
+      document.body.classList.toggle('v70a-focus');
+      t2102Log('changeUI: toggled visual/focus layer', 'ok');
+    } else if (arg === 'clickON') {
+      VTESTER2102.s.clickOn = !VTESTER2102.s.clickOn; t2102Save();
+      document.body.classList.toggle('t2102-clickon', VTESTER2102.s.clickOn);
+      t2102Log('clickON: ' + VTESTER2102.s.clickOn, 'ok');
+    } else if (arg === 'newFile') {
+      VTESTER2102.newFilePending = true; AppWindows.open('filemanager');
+      t2102Log('newFile: file manager opened', 'ok');
+    } else if (arg === 'LocalhostStarting') {
+      t2102Log('LocalhostStarting: http://localhost:' + VTESTER2102.s.localhostPort + ' — run python serve.py', 'ok');
+    } else if (arg === 'ChangeLocalhost') {
+      var port = window.prompt(t2102T('dbg_port'), VTESTER2102.s.localhostPort);
+      if (port) { VTESTER2102.s.localhostPort = port; t2102Save(); t2102Log('ChangeLocalhost: ' + port, 'ok'); }
+    } else if (arg === 'disconnectLocalhost') {
+      VTESTER2102.s.offline = true; t2102Save();
+      t2102Log('disconnectLocalhost: offline flag set', 'warn');
+    } else if (arg === 'base64Test' || arg === 'base64') {
+      VTESTER2102.b64Seed = arg === 'base64Test' ? 'V2luZXhwbG9yZSAyMTAy' : '';
+      AppWindows.open('base64');
+      t2102Log(arg + ': base64 tool opened', 'ok');
+    } else if (arg === 'merge') {
+      AppWindows.open('mergehub'); t2102Log('merge: merge hub opened', 'ok');
+    } else if (arg === 'editionChange') {
+      var ed = window.prompt(t2102T('dbg_edition'), VTESTER2102.s.edition);
+      if (ed) { VTESTER2102.s.edition = ed; t2102Save(); t2102Log('editionChange: ' + ed, 'ok'); }
+    } else if (arg === 'ver') {
+      AppWindows.open('buildinfo'); t2102Log('ver: ' + VTESTER2102.version, 'ok');
+    } else if (arg === 'openGithub') {
+      window.open('https://github.com/Chentiansuing/Windows-Simulator-Tester', '_blank');
+      t2102Log('openGithub: launched', 'ok');
+    } else if (arg === 'testbuild') {
+      var checks = typeof v34bChecks === 'function' ? v34bChecks() : [];
+      var pass = checks.filter(function (c) { return c[1]; }).length;
+      t2102Log('testbuild: ' + pass + '/' + checks.length + ' checks passed', pass === checks.length ? 'ok' : 'warn');
+    } else if (arg === 'mergeNewestFile') {
+      var input = document.querySelector('#t2102MergeInput'); if (input) input.click();
+      t2102Log('mergeNewestFile: choose a JSON file', 'warn');
+    } else if (arg === 'buildmulti') {
+      t2102Log('buildmulti: source pipeline ready — work/build_multi.py', 'ok');
+      AppWindows.open('settings');
+    } else {
+      t2102Log('unknown parameter: ' + arg, 'err');
+    }
+    if (body) t2102RenderDebug(body);
+  }
+
+  /* ---------- Register ---------- */
+  var t2102RenderOld = AppWindows._renderContent;
+  AppWindows._renderContent = function (win, type, opts) {
+    var body = win.querySelector('.win-body');
+    if (type === 'filemanager') return t2102RenderFiles(body);
+    if (type === 'debugtools') return t2102RenderDebug(body);
+    if (type === 'base64' && VTESTER2102.b64Seed) {
+      var r = t2102RenderOld.call(this, win, type, opts);
+      setTimeout(function () { var i = body.querySelector('#devB64In'); if (i) i.value = VTESTER2102.b64Seed; }, 0);
+      return r;
+    }
+    return t2102RenderOld.call(this, win, type, opts);
+  };
+  var t2102TitleOld = AppWindows._defaultTitle;
+  AppWindows._defaultTitle = function (type) {
+    if (type === 'filemanager') return t2102T('app_filemanager');
+    if (type === 'debugtools') return t2102T('app_debugtools');
+    return t2102TitleOld.call(this, type);
+  };
+  var t2102IconOld = AppWindows._defaultIcon;
+  AppWindows._defaultIcon = function (type) {
+    if (type === 'filemanager') return t2102Icon('#0f9d58', 'FILE');
+    if (type === 'debugtools') return t2102Icon('#e3008c', 'DBG');
+    return t2102IconOld.call(this, type);
+  };
+  function t2102Icon(color, glyph) {
+    return '<svg viewBox="0 0 24 24"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="5.4" fill="' + color + '"/><text x="12" y="16" text-anchor="middle" font-size="7" font-weight="700" fill="#fff">' + glyph + '</text></svg>';
+  }
+  if (typeof V27 !== 'undefined') V27.types = V27.types.concat(VTESTER2102.types);
+  if (typeof V231_CATS !== 'undefined') { V231_CATS.filemanager = 'system'; V231_CATS.debugtools = 'system'; }
+
+  /* ---------- Settings / diagnostics / commands ---------- */
+  if (typeof V34B2_PAGES !== 'undefined') {
+    V34B2_PAGES.splice(1, 0, ['tester2102', 'set_tester2102', '<svg viewBox="0 0 16 16"><path d="M3 4h10v8H3zM5 10h6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>']);
+  }
+  var t2102BuildOld = v34b2BuildPage;
+  v34b2BuildPage = function (body, page) {
+    if (page === 'tester2102' && typeof v34b2Group === 'function') {
+      var h = {}; V34B2.handlers = h;
+      h.files = function () { AppWindows.open('filemanager'); };
+      h.debug = function () { AppWindows.open('debugtools'); };
+      return [v34b2Group(_t('set_tester2102'), [
+        v34b2Link('files', _t('app_filemanager'), _t('fm_link_d')),
+        v34b2Link('debug', _t('app_debugtools'), _t('dbg_link_d'))
+      ])];
+    }
+    return t2102BuildOld.call(this, body, page);
+  };
+  var t2102ChecksOld = v34bChecks;
+  v34bChecks = function () {
+    return t2102ChecksOld().concat([
+      ['t2102_c_files', typeof t2102RenderFiles === 'function'],
+      ['t2102_c_debug', VTESTER2102_ARGS.length >= 15]
+    ]);
+  };
+  var t2102CmdsOld = v27Commands;
+  v27Commands = function () {
+    return t2102CmdsOld().concat([
+      { id: 'app:filemanager', group: 'apps', label: _t('app_filemanager'), mark: 'FILE' },
+      { id: 'app:debugtools', group: 'apps', label: _t('app_debugtools'), mark: 'DBG' }
+    ]);
+  };
+
+  /* ---------- Launch by parameters ---------- */
+  document.addEventListener('click', function (e) {
+    if (!VTESTER2102.s.clickOn) return;
+    t2102Log('click: ' + (e.target && e.target.tagName || 'unknown') + ' @' + e.clientX + ',' + e.clientY);
+  });
+  setTimeout(function () {
+    if (VTESTER2102.launched) return;
+    VTESTER2102.launched = true;
+    var args = t2102ArgsFromUrl();
+    if (!args.length) return;
+    AppWindows.open('debugtools');
+    setTimeout(function () {
+      args.forEach(function (a) { t2102Log('startup: ' + a); });
+      args.forEach(function (a) { t2102RunArg(a, document.querySelector('.app-window[data-type="debugtools"] .win-body')); });
+    }, 120);
+  }, 80);
+
+/* ============================================================
+     Windows Simulator Tester 26310.3105 — Mega Update
+     Edge fully available, self-developed SimFilter ad blocker,
+     extended allowlist, Certificate Inspector, certutil, Bluetooth
+     ============================================================ */
+  var V3105 = {
+    version: '36.0.26310.3105',
+    types: ['adfilter', 'certinspect', 'certutil', 'bluetooth3105'],
+    key: 'win11_tester3105_state',
+    s: { filterOn: true, blocked: 0, custom: [], favs: [], demoBt: false },
+    adLog: [],
+    btDevices: [],
+    btLog: [],
+    cuLines: [],
+    cuHistory: [],
+    lastEdgeUrl: 'https://example.com/',
+    tabs: [{ id: 1, url: 'https://example.com/', title: 'example.com', hist: ['https://example.com/'], hi: 0 }],
+    tabSeq: 1,
+    activeTab: 1
+  };
+  try {
+    var _v3105saved = JSON.parse(localStorage.getItem(V3105.key) || '{}');
+    if (_v3105saved && typeof _v3105saved === 'object') {
+      Object.keys(V3105.s).forEach(function (k) {
+        if (typeof _v3105saved[k] !== 'undefined') V3105.s[k] = _v3105saved[k];
+      });
+    }
+  } catch (e) {}
+  function v3105Save() { try { localStorage.setItem(V3105.key, JSON.stringify(V3105.s)); } catch (e) {} }
+  function v3105T(k) { return (_t(k) || k); }
+  function v3105Esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function v3105Head(title, sub, extra) {
+    return '<div class="v29-head"><div><h2>' + v3105Esc(title) + '</h2><p>' + v3105Esc(sub) + '</p></div>' + (extra || '') + '</div>';
+  }
+  function v3105Chip(text, cls) { return '<span class="v3105-chip ' + (cls || '') + '">' + v3105Esc(text) + '</span>'; }
+  function v3105Log(list, msg, level) {
+    list.unshift({ t: new Date().toLocaleTimeString(), msg: String(msg), level: level || 'info' });
+    if (list.length > 80) list.length = 80;
+  }
+  function v3105Download(data, name, type) {
+    var url = URL.createObjectURL(new Blob([data], { type: type || 'application/octet-stream' }));
+    var a = document.createElement('a'); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  function v3105Hex(bytes) {
+    var out = [], i;
+    for (i = 0; i < bytes.length; i++) out.push(('0' + bytes[i].toString(16)).slice(-2));
+    return out.join('');
+  }
+  function v3105HexPairs(bytes) { return v3105Hex(bytes).toUpperCase().match(/.{1,2}/g).join(':'); }
+  function v3105Bytes(str) { return new TextEncoder().encode(str); }
+  function v3105MD5(bytes) {
+    var S = [7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22, 5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,
+             4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23, 6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
+    var K = [], i, j, q;
+    for (i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296);
+    var len = bytes.length, total = (((len + 8) >> 6) + 1) * 64, msg = new Uint8Array(total);
+    msg.set(bytes); msg[len] = 128;
+    var bits = len * 8;
+    for (i = 0; i < 8; i++) msg[total - 8 + i] = (Math.floor(bits / Math.pow(256, i))) & 255;
+    var a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
+    for (var off = 0; off < total; off += 64) {
+      var M = [];
+      for (j = 0; j < 16; j++) M[j] = (msg[off+j*4] | (msg[off+j*4+1] << 8) | (msg[off+j*4+2] << 16) | (msg[off+j*4+3] << 24)) >>> 0;
+      var A = a0, B = b0, C = c0, D = d0, F, g;
+      for (var k = 0; k < 64; k++) {
+        if (k < 16) { F = (B & C) | (~B & D); g = k; }
+        else if (k < 32) { F = (D & B) | (~D & C); g = (5 * k + 1) % 16; }
+        else if (k < 48) { F = B ^ C ^ D; g = (3 * k + 5) % 16; }
+        else { F = C ^ (B | ~D); g = (7 * k) % 16; }
+        F = (F + A + K[k] + M[g]) >>> 0;
+        A = D; D = C; C = B;
+        B = (B + (((F << S[k]) | (F >>> (32 - S[k]))))) >>> 0;
+      }
+      a0 = (a0 + A) >>> 0; b0 = (b0 + B) >>> 0; c0 = (c0 + C) >>> 0; d0 = (d0 + D) >>> 0;
+    }
+    var out = new Uint8Array(16), w = [a0, b0, c0, d0];
+    for (q = 0; q < 4; q++) { out[q*4] = w[q] & 255; out[q*4+1] = (w[q] >>> 8) & 255; out[q*4+2] = (w[q] >>> 16) & 255; out[q*4+3] = (w[q] >>> 24) & 255; }
+    return out;
+  }
+  function v3105Fallback(bytes) {
+    var out = new Uint8Array(32), i, h = 0x811c9dc5;
+    for (i = 0; i < 32; i++) {
+      for (var j = 0; j < bytes.length; j++) { h ^= bytes[j] + i; h = (h * 16777619) >>> 0; }
+      out[i] = h & 255;
+    }
+    return out;
+  }
+  function v3105Digest(algo, bytes) {
+    var a = String(algo || 'SHA256').toUpperCase().replace('-', '');
+    if (a === 'MD5') return Promise.resolve(v3105MD5(bytes));
+    if (window.crypto && crypto.subtle && (a === 'SHA256' || a === 'SHA1')) {
+      var name = a === 'SHA256' ? 'SHA-256' : 'SHA-1';
+      return crypto.subtle.digest(name, bytes).then(function (buf) { return new Uint8Array(buf); })
+        .catch(function () { return v3105Fallback(bytes); });
+    }
+    return Promise.resolve(v3105Fallback(bytes));
+  }
+  function v3105Fingerprint(text) {
+    return v3105Digest('SHA256', v3105Bytes(String(text))).then(v3105HexPairs);
+  }
+  function v3105PemBytes(pem) {
+    var m = String(pem).match(/-----BEGIN CERTIFICATE-----([\s\S]*?)-----END CERTIFICATE-----/);
+    if (!m) return null;
+    try {
+      var bin = atob(m[1].replace(/\s/g, '')), out = new Uint8Array(bin.length), i;
+      for (i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    } catch (e) { return null; }
+  }
+
+  /* ---------- Extended allowlist ("白名单更多") ---------- */
+  var V3105_CATS = [
+    { id: 'search', key: 'ed_cat_search', hosts: ['bing.com', 'www.bing.com', 'duckduckgo.com', 'www.google.com', 'www.ecosia.org', 'search.brave.com', 'www.startpage.com'] },
+    { id: 'reference', key: 'ed_cat_reference', hosts: ['example.com', 'www.example.com', 'example.org', 'example.net', 'www.iana.org', 'www.rfc-editor.org', 'www.w3.org', 'www.wikipedia.org', 'en.wikipedia.org', 'zh.wikipedia.org', 'www.britannica.com', 'www.wikidata.org'] },
+    { id: 'developer', key: 'ed_cat_developer', hosts: ['developer.mozilla.org', 'developer.chrome.com', 'learn.microsoft.com', 'docs.python.org', 'github.com', 'raw.githubusercontent.com', 'stackoverflow.com', 'codepen.io', 'jsfiddle.net', 'www.npmjs.com', 'pypi.org', 'nodejs.org', 'www.rust-lang.org', 'www.typescriptlang.org', 'react.dev', 'vuejs.org', 'go.dev', 'www.gnu.org', 'www.apache.org'] },
+    { id: 'tools', key: 'ed_cat_tools', hosts: ['httpbin.org', 'jsonplaceholder.typicode.com', 'www.json.org', 'postman-echo.com', 'reqres.in', 'www.httpwatch.com', 'www.ietf.org', 'datatracker.ietf.org'] },
+    { id: 'community', key: 'ed_cat_community', hosts: ['www.openstreetmap.org', 'archive.org', 'www.wikimedia.org', 'creativecommons.org', 'www.mozilla.org', 'www.linuxfoundation.org', 'www.ecma-international.org'] }
+  ];
+  var V3105_ALLOWED = [];
+  V3105_CATS.forEach(function (c) { c.hosts.forEach(function (h) { V3105_ALLOWED.push(h); }); });
+  var V3105_EMBED_OK = ['example.com', 'www.example.com', 'example.org', 'example.net', 'www.w3.org', 'httpbin.org',
+    'jsonplaceholder.typicode.com', 'postman-echo.com', 'www.iana.org', 'www.rfc-editor.org', 'developer.mozilla.org',
+    'en.wikipedia.org', 'zh.wikipedia.org', 'www.wikipedia.org'];
+  function v3105Host(url) { try { return new URL(url).hostname; } catch (e) { return ''; } }
+  function v3105Allowed(url) {
+    var h;
+    try { var u = new URL(url); if (u.protocol !== 'https:' && u.protocol !== 'http:') return false; h = u.hostname; }
+    catch (e) { return false; }
+    return V3105_ALLOWED.some(function (x) { return h === x || h.slice(-(x.length + 1)) === '.' + x; });
+  }
+  var V3105_HOME_URL = 'https://example.com/';
+  function v3105NormUrl(raw) {
+    var s = String(raw || '').trim();
+    if (!s) return V3105_HOME_URL;
+    if (!/^[a-z]+:\/\//i.test(s)) s = 'https://' + s;
+    try {
+      var u = new URL(s);
+      return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : V3105_HOME_URL;
+    } catch (e) { return V3105_HOME_URL; }
+  }
+  /* 26310.6012: external links must never receive javascript:/data: URLs. */
+  function v3105SafeHref(u) {
+    try {
+      var x = new URL(String(u || ''), location.href);
+      return (x.protocol === 'http:' || x.protocol === 'https:') ? x.href : V3105_HOME_URL;
+    } catch (e) { return V3105_HOME_URL; }
+  }
+
+  /* ---------- Self-developed SimFilter ad blocker ---------- */
+  /* Rule grammar (native to SimFilter, no third-party lists):
+       ||host^          domain + subdomain match
+       *keyword*        substring match on full URL
+       |prefix          URL starts with prefix
+       @@rule           exception (always allow)
+  */
+  var V3105_RULES = [
+    { id: 'SF001', p: '||doubleclick.net^', c: 'ads' },
+    { id: 'SF002', p: '||googlesyndication.com^', c: 'ads' },
+    { id: 'SF003', p: '||googleadservices.com^', c: 'ads' },
+    { id: 'SF004', p: '||adservice.google.com^', c: 'ads' },
+    { id: 'SF005', p: '||ads.pubmatic.com^', c: 'ads' },
+    { id: 'SF006', p: '||adnxs.com^', c: 'ads' },
+    { id: 'SF007', p: '||criteo.com^', c: 'ads' },
+    { id: 'SF008', p: '||taboola.com^', c: 'ads' },
+    { id: 'SF009', p: '||outbrain.com^', c: 'ads' },
+    { id: 'SF010', p: '||amazon-adsystem.com^', c: 'ads' },
+    { id: 'SF011', p: '*banner_ad*', c: 'ads' },
+    { id: 'SF012', p: '*sponsored_content*', c: 'ads' },
+    { id: 'SF013', p: '||google-analytics.com^', c: 'track' },
+    { id: 'SF014', p: '||googletagmanager.com^', c: 'track' },
+    { id: 'SF015', p: '||facebook.net^', c: 'track' },
+    { id: 'SF016', p: '||connect.facebook.net^', c: 'track' },
+    { id: 'SF017', p: '||hotjar.com^', c: 'track' },
+    { id: 'SF018', p: '||scorecardresearch.com^', c: 'track' },
+    { id: 'SF019', p: '||mixpanel.com^', c: 'track' },
+    { id: 'SF020', p: '||segment.io^', c: 'track' },
+    { id: 'SF021', p: '*utm_track=*', c: 'track' },
+    { id: 'SF022', p: '||coinhive.com^', c: 'mine' },
+    { id: 'SF023', p: '||cryptoloot.pro^', c: 'mine' },
+    { id: 'SF024', p: '||coin-hive.com^', c: 'mine' },
+    { id: 'SF025', p: '*miner.js*', c: 'mine' },
+    { id: 'SF026', p: '||popads.net^', c: 'popup' },
+    { id: 'SF027', p: '||popcash.net^', c: 'popup' },
+    { id: 'SF028', p: '||onclickads.net^', c: 'popup' },
+    { id: 'SF029', p: '*popup_under*', c: 'popup' },
+    { id: 'SF030', p: '||malware-test.ru^', c: 'malware' },
+    { id: 'SF031', p: '*phishing_login*', c: 'malware' },
+    { id: 'SF032', p: '||tracking-blocked.invalid^', c: 'malware' },
+    { id: 'SF033', p: '@@||example.com^', c: 'allow' },
+    { id: 'SF034', p: '@@||www.w3.org^', c: 'allow' },
+    { id: 'SF035', p: '@@||developer.mozilla.org^', c: 'allow' }
+  ];
+  function v3105RuleRe(p) {
+    var s = String(p), exception = s.indexOf('@@') === 0;
+    if (exception) s = s.slice(2);
+    var re = null;
+    if (s.indexOf('||') === 0 && s.slice(-1) === '^') {
+      var host = s.slice(2, -1).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      re = new RegExp('(^|https?:\\/\\/)([^/]*\\.)?' + host + '([:/]|$)', 'i');
+    } else if (s.charAt(0) === '*' && s.slice(-1) === '*') {
+      var kw = s.slice(1, -1).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      re = new RegExp(kw, 'i');
+    } else if (s.charAt(0) === '|') {
+      re = new RegExp('^' + s.slice(1).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    } else {
+      re = new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    }
+    return { re: re, exception: exception };
+  }
+  function v3105AllRules() {
+    return V3105_RULES.concat((V3105.s.custom || []).map(function (r) { return r; }));
+  }
+  function v3105AdCheck(url) {
+    if (!V3105.s.filterOn) return { blocked: false };
+    var rules = v3105AllRules(), i, allow = null, hit = null;
+    for (i = 0; i < rules.length; i++) {
+      var r = v3105RuleRe(rules[i].p);
+      if (!r.re.test(url)) continue;
+      if (r.exception) { allow = rules[i]; break; }
+      if (!hit) hit = rules[i];
+    }
+    if (allow) return { blocked: false, exception: allow };
+    if (hit) return { blocked: true, rule: hit };
+    return { blocked: false };
+  }
+  function v3105RecordBlock(url, rule) {
+    V3105.s.blocked = (V3105.s.blocked || 0) + 1;
+    v3105Save();
+    v3105Log(V3105.adLog, (rule ? rule.id + ' ' + rule.p + '  ' : '') + url, 'err');
+  }
+  function v3105CatName(c) { return v3105T('ad_' + c); }
+  function v3105RenderAdFilter(body) {
+    if (!body) return;
+    var custom = V3105.s.custom || [], total = V3105_RULES.length + custom.length;
+    body.className = 'v29-app v3105-app';
+    body.innerHTML = v3105Head(v3105T('app_adfilter'), v3105T('af_sub'), v3105Chip('SIMFILTER', 'chip-pink')) +
+      '<div class="v3105-statbar">' +
+        '<div class="v3105-stat"><b>' + total + '</b><span>' + v3105Esc(v3105T('af_total_rules')) + '</span></div>' +
+        '<div class="v3105-stat"><b>' + custom.length + '</b><span>' + v3105Esc(v3105T('af_custom')) + '</span></div>' +
+        '<div class="v3105-stat"><b id="v3105Blocked">' + (V3105.s.blocked || 0) + '</b><span>' + v3105Esc(v3105T('af_blocked')) + '</span></div>' +
+        '<button id="v3105Toggle" class="v3105-btn primary">' + v3105Esc(V3105.s.filterOn ? v3105T('af_on') : v3105T('af_off')) + '</button>' +
+      '</div>' +
+      '<div class="v3105-note">' + v3105Esc(v3105T('af_engine')) + '</div>' +
+      '<div class="v3105-tools"><input id="v3105TestUrl" type="text" placeholder="' + v3105Esc(v3105T('af_test_ph')) + '">' +
+        '<button id="v3105Test">' + v3105Esc(v3105T('af_test')) + '</button>' +
+        '<button id="v3105Export">' + v3105Esc(v3105T('af_export')) + '</button>' +
+        '<label class="v3105-btn">' + v3105Esc(v3105T('af_import')) + '<input id="v3105ImportFile" type="file" accept=".json" hidden></label></div>' +
+      '<div id="v3105TestResult" class="v3105-result"></div>' +
+      '<div class="v3105-tools"><input id="v3105NewRule" type="text" placeholder="' + v3105Esc(v3105T('af_add_ph')) + '">' +
+        '<select id="v3105NewCat">' + ['ads','track','mine','popup','malware','allow'].map(function (c) {
+          return '<option value="' + c + '">' + v3105Esc(v3105CatName(c)) + '</option>'; }).join('') + '</select>' +
+        '<button id="v3105AddRule">' + v3105Esc(v3105T('af_add')) + '</button></div>' +
+      '<div class="v3105-table"><div class="v3105-tr v3105-th"><span>ID</span><span>' + v3105Esc(v3105T('af_rule')) + '</span><span>' + v3105Esc(v3105T('af_cat')) + '</span><span></span></div>' +
+        v3105AllRules().map(function (r, i) {
+          return '<div class="v3105-tr"><span class="v3105-mono">' + v3105Esc(r.id) + '</span><span class="v3105-mono">' + v3105Esc(r.p) + '</span>' +
+            '<span class="v3105-cat cat-' + v3105Esc(r.c) + '">' + v3105Esc(v3105CatName(r.c)) + '</span>' +
+            '<span>' + (i >= V3105_RULES.length ? '<button data-del="' + (i - V3105_RULES.length) + '">' + v3105Esc(v3105T('af_del')) + '</button>' : '') + '</span></div>';
+        }).join('') + '</div>' +
+      '<div class="v3105-subhead">' + v3105Esc(v3105T('af_log')) + '</div>' +
+      '<div class="v3105-console" id="v3105AdLog">' + (V3105.adLog.length ? V3105.adLog.map(function (l) {
+        return '<div class="' + l.level + '"><span>' + v3105Esc(l.t) + '</span>' + v3105Esc(l.msg) + '</div>';
+      }).join('') : '<div class="v3105-muted">' + v3105Esc(v3105T('af_log_empty')) + '</div>') + '</div>';
+    body.querySelector('#v3105Toggle').onclick = function () {
+      V3105.s.filterOn = !V3105.s.filterOn; v3105Save(); v3105RenderAdFilter(body); toast(v3105T(V3105.s.filterOn ? 'af_on' : 'af_off'));
+    };
+    body.querySelector('#v3105Test').onclick = function () {
+      var url = v3105NormUrl(body.querySelector('#v3105TestUrl').value || 'https://example.com/ads');
+      var r = v3105AdCheck(url), box = body.querySelector('#v3105TestResult');
+      if (r.blocked) {
+        box.className = 'v3105-result bad';
+        box.innerHTML = '<b>' + v3105Esc(v3105T('af_block')) + '</b> · ' + v3105Esc(r.rule.id) + ' · ' + v3105Esc(r.rule.p) + ' · ' + v3105Esc(v3105CatName(r.rule.c));
+      } else {
+        box.className = 'v3105-result good';
+        box.innerHTML = '<b>' + v3105Esc(v3105T('af_allow')) + '</b>' + (r.exception ? ' · ' + v3105Esc(r.exception.id) : '') + (V3105.s.filterOn ? '' : ' · ' + v3105Esc(v3105T('af_off')));
+      }
+    };
+    body.querySelector('#v3105Export').onclick = function () {
+      v3105Download(JSON.stringify({ engine: 'SimFilter', version: V3105.version, rules: v3105AllRules() }, null, 2), 'simfilter-rules.json', 'application/json');
+    };
+    body.querySelector('#v3105ImportFile').onchange = function () {
+      var f = this.files && this.files[0]; if (!f) return;
+      var fr = new FileReader();
+      fr.onload = function () {
+        try {
+          var d = JSON.parse(String(fr.result));
+          if (d && Array.isArray(d.rules)) {
+            V3105.s.custom = d.rules.filter(function (r) { return r && r.p && r.id; }).map(function (r, i) {
+              return { id: 'USR' + String(i + 1).padStart(3, '0'), p: String(r.p), c: r.c || 'ads' };
+            });
+            v3105Save(); v3105RenderAdFilter(body); toast(v3105T('af_import'));
+          }
+        } catch (e) { toast('JSON error'); }
+      };
+      fr.readAsText(f);
+    };
+    body.querySelector('#v3105AddRule').onclick = function () {
+      var p = body.querySelector('#v3105NewRule').value.trim();
+      if (!p) { toast(v3105T('af_add_ph')); return; }
+      V3105.s.custom = (V3105.s.custom || []).concat([{ id: 'USR' + String((V3105.s.custom || []).length + 1).padStart(3, '0'), p: p, c: body.querySelector('#v3105NewCat').value }]);
+      v3105Save(); v3105RenderAdFilter(body);
+    };
+    body.querySelectorAll('[data-del]').forEach(function (b) {
+      b.onclick = function () { V3105.s.custom.splice(Number(b.dataset.del), 1); v3105Save(); v3105RenderAdFilter(body); };
+    });
+  }
+
+  /* ---------- Certificate Inspector ---------- */
+  function v3105CertInfo(url) {
+    var host = v3105Host(url) || 'example.com', now = new Date();
+    var from = new Date(now.getTime() - 92 * 86400000), to = new Date(now.getTime() + 306 * 86400000);
+    return {
+      url: url, host: host, cn: host,
+      san: [host, '*.' + host.replace(/^www\./, ''), 'www.' + host.replace(/^www\./, '')],
+      issuer: 'Windows Simulator Root CA - G2',
+      from: from.toISOString().slice(0, 10), to: to.toISOString().slice(0, 10),
+      serial: '', sig: 'ECDSA with SHA-256', key: 'EC P-256 (256 bit)', tls: 'TLS 1.3 / AES-256-GCM',
+      chain: ['Windows Simulator Root CA - G2', 'Simulator Intermediate CA - R2', host]
+    };
+  }
+  function v3105RenderCert(body, initialUrl) {
+    if (!body) return;
+    var url = initialUrl || V3105.lastEdgeUrl || 'https://example.com/';
+    body.className = 'v29-app v3105-app';
+    body.innerHTML = v3105Head(v3105T('app_certinspect'), v3105T('ct_sub'), v3105Chip('WEB CRYPTO', 'chip-blue')) +
+      '<div class="v3105-tools"><input id="v3105CertUrl" type="text" value="' + v3105Esc(url) + '">' +
+        '<button id="v3105CertGo" class="v3105-btn primary">' + v3105Esc(v3105T('ct_check')) + '</button>' +
+        '<button id="v3105CertOpen">' + v3105Esc(v3105T('ct_open')) + '</button></div>' +
+      '<div class="v3105-notice">' + v3105Esc(v3105T('ct_notice')) + '</div>' +
+      '<div id="v3105CertBody"></div>' +
+      '<div class="v3105-subhead">' + v3105Esc(v3105T('ct_pem')) + '</div>' +
+      '<textarea id="v3105Pem" class="v3105-textarea" placeholder="' + v3105Esc(v3105T('ct_pem_ph')) + '"></textarea>' +
+      '<div class="v3105-tools"><button id="v3105PemParse">' + v3105Esc(v3105T('ct_pem_parse')) + '</button></div>' +
+      '<div id="v3105PemOut" class="v3105-result"></div>';
+    function render(target) {
+      var info = v3105CertInfo(target), host = body.querySelector('#v3105CertBody');
+      host.innerHTML = '<div class="v3105-certhead"><span class="v3105-lock">&#128274;</span><div><b>' + v3105Esc(info.cn) + '</b>' +
+        '<span class="v3105-badge good">' + v3105Esc(v3105T('ct_secure')) + '</span>' +
+        '<span class="v3105-badge">' + v3105Esc(v3105T('ct_sim')) + '</span></div></div>' +
+        '<div class="v3105-kv">' + [
+          [v3105T('ct_cn'), info.cn], [v3105T('ct_san'), info.san.join(', ')],
+          [v3105T('ct_issuer'), info.issuer], [v3105T('ct_from'), info.from], [v3105T('ct_to'), info.to],
+          [v3105T('ct_sig'), info.sig], [v3105T('ct_key'), info.key], [v3105T('ct_tls'), info.tls],
+          [v3105T('ct_chain'), info.chain.join('  →  ')]
+        ].map(function (p) { return '<div><span>' + v3105Esc(p[0]) + '</span><b>' + v3105Esc(p[1]) + '</b></div>'; }).join('') + '</div>' +
+        '<div class="v3105-fp"><span>' + v3105Esc(v3105T('ct_fp')) + '</span><code id="v3105Fp">computing…</code>' +
+        '<button id="v3105FpCopy">' + v3105Esc(v3105T('ct_copy')) + '</button></div>' +
+        '<div class="v3105-tools"><button id="v3105CertExport">' + v3105Esc(v3105T('ct_export')) + '</button></div>';
+      v3105Fingerprint('cert|' + info.cn + '|' + V3105.version).then(function (fp) {
+        var el = body.querySelector('#v3105Fp'); if (el) el.textContent = fp;
+        info.serial = fp.replace(/:/g, '').slice(0, 32).toUpperCase();
+        var kv = body.querySelector('.v3105-kv'); if (kv) {
+          var row = document.createElement('div');
+          row.innerHTML = '<span>' + v3105Esc(v3105T('ct_serial')) + '</span><b>' + v3105Esc(info.serial) + '</b>';
+          kv.appendChild(row);
+        }
+        body.querySelector('#v3105FpCopy').onclick = function () {
+          if (navigator.clipboard) navigator.clipboard.writeText(fp).then(function () { toast(v3105T('ct_copy_ok')); }).catch(function () {});
+          else toast(fp);
+        };
+        body.querySelector('#v3105CertExport').onclick = function () {
+          info.fingerprint_sha256 = fp; info.simulated = true;
+          v3105Download(JSON.stringify(info, null, 2), 'certificate-' + info.cn + '.json', 'application/json');
+        };
+      });
+    }
+    body.querySelector('#v3105CertGo').onclick = function () {
+      var target = v3105NormUrl(body.querySelector('#v3105CertUrl').value);
+      body.querySelector('#v3105CertUrl').value = target;
+      V3105.lastEdgeUrl = target; render(target);
+    };
+    body.querySelector('#v3105CertOpen').onclick = function () {
+      var target = v3105NormUrl(body.querySelector('#v3105CertUrl').value), existing = null;
+      $$('.app-window').forEach(function (w) { if (w.dataset.type === 'edge') existing = w; });
+      if (existing) {
+        AppWindows._renderContent(existing, 'edge', { url: target });
+        if (AppWindows.focus) AppWindows.focus(existing.dataset.id);
+      } else { AppWindows.open('edge', { url: target }); }
+    };
+    body.querySelector('#v3105PemParse').onclick = function () {
+      var bytes = v3105PemBytes(body.querySelector('#v3105Pem').value), out = body.querySelector('#v3105PemOut');
+      if (!bytes) { out.className = 'v3105-result bad'; out.textContent = v3105T('ct_pem_ph'); return; }
+      out.className = 'v3105-result good'; out.textContent = v3105T('ct_fp') + ': computing…';
+      v3105Digest('SHA256', bytes).then(function (d) {
+        out.textContent = v3105T('ct_fp') + ': ' + v3105HexPairs(d) + '  ·  ' + bytes.length + ' bytes DER';
+      });
+    };
+    render(url);
+  }
+
+  /* ---------- certutil command terminal ---------- */
+  function v3105CuPrint(line, level) {
+    v3105Log(V3105.cuLines, line, level || 'info');
+    var out = document.querySelector('#v3105CuOut');
+    if (out) { out.innerHTML = V3105.cuLines.slice().reverse().map(function (l) {
+      return '<div class="' + l.level + '">' + v3105Esc(l.msg) + '</div>';
+    }).join(''); out.scrollTop = out.scrollHeight; }
+  }
+  function v3105CuBanner() {
+    var lines = [
+      'Microsoft Windows [Version 10.0.26310.3105]',
+      '(c) Microsoft Corporation. All rights reserved.',
+      '',
+      'C:\\Users\\Simulator> certutil -?  (type "help" for the Simulator command list)',
+      'CertUtil: ' + v3105T('cu_ready')
+    ];
+    V3105.cuLines = [];
+    lines.forEach(function (l) { v3105Log(V3105.cuLines, l, l.indexOf('CertUtil') === 0 ? 'ok' : 'info'); });
+  }
+  function v3105CuPrintBanner() {
+    var out = document.querySelector('#v3105CuOut');
+    if (out) out.innerHTML = V3105.cuLines.slice().reverse().map(function (l) {
+      return '<div class="' + l.level + '">' + v3105Esc(l.msg) + '</div>';
+    }).join('');
+  }
+  function v3105CuHelp() {
+    [
+      'certutil -?                     : this help',
+      'certutil -dump <url>           : dump certificate fields',
+      'certutil -verify <url>         : verify certificate chain',
+      'certutil -fingerprint <url>    : SHA-256 fingerprint',
+      'certutil -hashfile <alg>       : pick a local file, SHA256 / SHA1 / MD5',
+      'certutil -store <name>         : list Root / CA / My certificate stores',
+      'certutil -addstore <store> <cn>: add a simulated certificate',
+      'certutil -delstore <store> <cn>: remove a simulated certificate',
+      'certutil -url <url>            : URL retrieval / allowlist check',
+      'certutil -ping                 : connectivity check',
+      'cls                            : clear screen',
+      'ver                            : build version'
+    ].forEach(function (l) { v3105CuPrint('  ' + l); });
+    v3105CuPrint('CertUtil: ' + v3105T('cu_ok'), 'ok');
+  }
+  var V3105_STORE = { Root: ['Windows Simulator Root CA - G2', 'Simulator Trusted Root - R1'], CA: ['Simulator Intermediate CA - R2'], My: [] };
+  function v3105CuExec(raw, body) {
+    var line = String(raw || '').trim();
+    if (!line) return;
+    V3105.cuHistory.push(line);
+    v3105CuPrint('C:\\Users\\Simulator> ' + line);
+    var parts = line.split(/\s+/), cmd = parts[0].toLowerCase();
+    if (cmd === 'cls') { V3105.cuLines = []; v3105CuPrintBanner(); return; }
+    if (cmd === 'ver') { v3105CuPrint('Windows Simulator Tester ' + V3105.version); return; }
+    if (cmd === 'help' || (cmd === 'certutil' && (parts[1] === '-?' || !parts[1]))) { v3105CuHelp(); return; }
+    if (cmd === 'exit') { AppWindows.close && AppWindows.close(body.closest('.app-window')); return; }
+    if (cmd !== 'certutil') { v3105CuPrint('CertUtil: ' + v3105T('cu_err') + ' — ' + line, 'err'); return; }
+    var sub = (parts[1] || '').toLowerCase(), arg = parts[2] || '', arg2 = parts[3] || '';
+    if (sub === '-dump' || sub === '-verify' || sub === '-fingerprint' || sub === '-url') {
+      var url = v3105NormUrl(arg || V3105.lastEdgeUrl), info = v3105CertInfo(url);
+      v3105CuPrint('URL  : ' + url);
+      v3105CuPrint('Host : ' + info.cn);
+      if (sub === '-url') {
+        v3105CuPrint('Allowlist : ' + (v3105Allowed(url) ? 'ALLOWED (' + V3105_ALLOWED.length + ' entries)' : 'NOT IN ALLOWLIST'), v3105Allowed(url) ? 'ok' : 'warn');
+        var ad = v3105AdCheck(url);
+        v3105CuPrint('SimFilter : ' + (ad.blocked ? 'BLOCKED by ' + ad.rule.id : 'PASSED'), ad.blocked ? 'err' : 'ok');
+      } else if (sub === '-verify') {
+        v3105CuPrint('Chain 0: ' + info.chain[2] + '  [Leaf]  OK');
+        v3105CuPrint('Chain 1: ' + info.chain[1] + '  OK');
+        v3105CuPrint('Chain 2: ' + info.chain[0] + '  [Root]  Trusted');
+        v3105CuPrint('Verifcation: chain built, signature ECDSA/SHA-256, valid ' + info.from + ' → ' + info.to);
+      } else {
+        v3105CuPrint('Subject    : CN=' + info.cn);
+        v3105CuPrint('SAN        : ' + info.san.join(', '));
+        v3105CuPrint('Issuer     : ' + info.issuer);
+        v3105CuPrint('NotBefore  : ' + info.from + '   NotAfter : ' + info.to);
+        v3105CuPrint('Signature  : ' + info.sig + '   Public Key : ' + info.key);
+        v3105CuPrint('Protocol   : ' + info.tls);
+      }
+      v3105Fingerprint('certutil|' + info.cn).then(function (fp) {
+        v3105CuPrint('SHA-256 hash of certificate : ' + fp.replace(/:/g, ' '));
+        v3105CuPrint('CertUtil: -' + sub.slice(1) + ' ' + v3105T('cu_ok'), 'ok');
+        v3105CuPrintBanner();
+      });
+      return;
+    }
+    if (sub === '-hashfile') {
+      var alg = (arg || 'SHA256').toUpperCase().replace('-', '');
+      if (['SHA256','SHA1','MD5'].indexOf(alg) < 0) { v3105CuPrint('CertUtil: ' + v3105T('cu_err') + ' — use SHA256 / SHA1 / MD5', 'err'); return; }
+      v3105CuPrint('Algorithm : ' + alg + '   (' + v3105T('cu_pick') + ')');
+      var inp = body.querySelector('#v3105CuFile');
+      if (inp) {
+        inp.value = '';
+        inp.onchange = function () {
+          var f = inp.files && inp.files[0]; if (!f) return;
+          var fr = new FileReader();
+          fr.onload = function () {
+            var bytes = new Uint8Array(fr.result);
+            v3105Digest(alg, bytes).then(function (d) {
+              v3105CuPrint('File  : ' + f.name + '  (' + bytes.length + ' bytes)');
+              v3105CuPrint(alg + ' hash of ' + f.name + ' :');
+              v3105CuPrint('  ' + v3105Hex(d));
+              v3105CuPrint('CertUtil: -hashfile ' + v3105T('cu_ok'), 'ok');
+              v3105CuPrintBanner();
+            });
+          };
+          fr.readAsArrayBuffer(f);
+        };
+        inp.click();
+      } else { v3105CuPrint('CertUtil: file picker unavailable', 'err'); }
+      return;
+    }
+    if (sub === '-store') {
+      var store = V3105_STORE[arg] ? arg : 'Root';
+      v3105CuPrint('================ Certificate Store: ' + store + ' ================', 'ok');
+      (V3105_STORE[store] || []).forEach(function (cn, i) { v3105CuPrint('  ' + (i + 1) + '. ' + cn + '   [Simulated]'); });
+      if (!(V3105_STORE[store] || []).length) v3105CuPrint('  (empty store)');
+      v3105CuPrint('CertUtil: -store ' + v3105T('cu_ok'), 'ok');
+      return;
+    }
+    if (sub === '-addstore' || sub === '-delstore') {
+      var sname = arg || 'My', cn = arg2 || parts.slice(3).join(' ') || 'Simulator Cert';
+      if (!V3105_STORE[sname]) V3105_STORE[sname] = [];
+      if (sub === '-addstore') { V3105_STORE[sname].push(cn); v3105CuPrint('Added "' + cn + '" to ' + sname, 'ok'); }
+      else { V3105_STORE[sname] = V3105_STORE[sname].filter(function (x) { return x !== cn; }); v3105CuPrint('Removed "' + cn + '" from ' + sname, 'warn'); }
+      v3105CuPrint('CertUtil: ' + sub + ' ' + v3105T('cu_ok'), 'ok');
+      return;
+    }
+    if (sub === '-ping') {
+      v3105CuPrint('PING simulator.local ::1 :  time<1ms  TTL=64');
+      v3105CuPrint('CertUtil: -ping ' + v3105T('cu_ok'), 'ok');
+      return;
+    }
+    v3105CuPrint('CertUtil: ' + v3105T('cu_err') + ' — ' + sub, 'err');
+  }
+  function v3105RenderCertutil(body, initialCmd) {
+    if (!body) return;
+    body.className = 'v29-app v3105-app';
+    body.innerHTML = v3105Head(v3105T('app_certutil'), v3105T('cu_sub'), v3105Chip('CMD', 'chip-green')) +
+      '<div class="v3105-term" id="v3105CuOut"></div>' +
+      '<div class="v3105-termline"><span>C:\\Users\\Simulator&gt;</span><input id="v3105CuIn" type="text" placeholder="' + v3105Esc(v3105T('cu_ph')) + '" autocomplete="off"><button id="v3105CuRun">' + v3105Esc(v3105T('cu_run')) + '</button></div>' +
+      '<div class="v3105-tools"><button id="v3105CuHelp">' + v3105Esc(v3105T('cu_help')) + '</button><button id="v3105CuClear">' + v3105Esc(v3105T('cu_clear')) + '</button><input id="v3105CuFile" type="file" hidden></div>';
+    if (!V3105.cuLines.length) v3105CuBanner();
+    v3105CuPrintBanner();
+    var input = body.querySelector('#v3105CuIn'), hi = V3105.cuHistory.length;
+    function run() { v3105CuExec(input.value, body); input.value = ''; hi = V3105.cuHistory.length; }
+    body.querySelector('#v3105CuRun').onclick = run;
+    input.onkeydown = function (e) {
+      if (e.key === 'Enter') run();
+      else if (e.key === 'ArrowUp') { if (hi > 0) { hi--; input.value = V3105.cuHistory[hi] || ''; } e.preventDefault(); }
+      else if (e.key === 'ArrowDown') { if (hi < V3105.cuHistory.length - 1) { hi++; input.value = V3105.cuHistory[hi] || ''; } else { hi = V3105.cuHistory.length; input.value = ''; } e.preventDefault(); }
+    };
+    body.querySelector('#v3105CuHelp').onclick = function () { v3105CuPrint('C:\\Users\\Simulator> certutil -?'); v3105CuHelp(); v3105CuPrintBanner(); };
+    body.querySelector('#v3105CuClear').onclick = function () { V3105.cuLines = []; v3105CuPrintBanner(); };
+    if (initialCmd) { input.value = initialCmd; run(); }
+    setTimeout(function () { try { input.focus(); } catch (e) {} }, 0);
+  }
+
+  /* ---------- Bluetooth (Web Bluetooth + demo fallback) ---------- */
+  function v3105BtSupported() { return !!(navigator.bluetooth && window.isSecureContext); }
+  function v3105BtDemo() {
+    return [
+      { id: 'BT-DEMO-01', name: 'Simulator Wireless Mouse', services: ['180F Battery', '1812 HID'], demo: true },
+      { id: 'BT-DEMO-02', name: 'Simulator Headset LE', services: ['180A Device Info', '180F Battery'], demo: true },
+      { id: 'BT-DEMO-03', name: 'Simulator Sensor Tag', services: ['1809 Health Thermometer', '181A Environmental'], demo: true }
+    ];
+  }
+  function v3105BtLog(msg, level) {
+    v3105Log(V3105.btLog, msg, level || 'info');
+    var out = document.querySelector('#v3105BtLog');
+    if (out) out.innerHTML = V3105.btLog.slice().reverse().map(function (l) {
+      return '<div class="' + l.level + '"><span>' + v3105Esc(l.t) + '</span>' + v3105Esc(l.msg) + '</div>';
+    }).join('');
+  }
+  function v3105RenderBluetooth(body) {
+    if (!body) return;
+    var supported = v3105BtSupported(), demo = !!(V3105.s.demoBt || !supported);
+    var devices = demo && !V3105.btDevices.length ? v3105BtDemo() : V3105.btDevices;
+    body.className = 'v29-app v3105-app';
+    body.innerHTML = v3105Head(v3105T('app_bt3105'), v3105T('bt_sub'), v3105Chip(demo ? 'DEMO' : 'WEB BLUETOOTH', demo ? 'chip-amber' : 'chip-blue')) +
+      '<div class="v3105-statbar">' +
+        '<div class="v3105-stat"><b>' + devices.length + '</b><span>' + v3105Esc(v3105T('bt_devs3105')) + '</span></div>' +
+        '<div class="v3105-stat"><b>' + (supported ? v3105T('bt_avail') : v3105T('bt_unavail')) + '</b><span>' + v3105Esc(v3105T('bt_status')) + '</span></div>' +
+        '<button id="v3105BtMode" class="v3105-btn">' + v3105Esc(demo ? v3105T('bt_live') : v3105T('bt_demo')) + '</button>' +
+      '</div>' +
+      '<div class="v3105-note">' + (supported ? v3105Esc(v3105T('bt_link_d')) : v3105Esc(v3105T('bt_unsupported'))) + '</div>' +
+      '<div class="v3105-tools"><button id="v3105BtScan" class="v3105-btn primary">' + v3105Esc(v3105T('bt_scan')) + '</button>' +
+        '<button id="v3105BtList">' + v3105Esc(v3105T('bt_list')) + '</button>' +
+        '<button id="v3105BtClear">' + v3105Esc(v3105T('bt_clear')) + '</button></div>' +
+      '<div class="v3105-devlist">' + (devices.length ? devices.map(function (d, i) {
+        return '<div class="v3105-dev"><span class="v3105-bticon">&#9835;</span><div><b>' + v3105Esc(d.name || d.id) + '</b>' +
+          '<small>' + v3105Esc(d.id) + ' · ' + v3105Esc((d.services || []).join(', ') || '—') + (d.demo ? ' · DEMO' : '') + '</small></div>' +
+          '<button data-btconn="' + i + '">' + v3105Esc(d.connected ? v3105T('bt_disc3105') : v3105T('bt_conn3105')) + '</button></div>';
+      }).join('') : '<div class="v3105-empty">' + v3105Esc(v3105T('bt_empty')) + '</div>') + '</div>' +
+      '<div class="v3105-subhead">' + v3105Esc(v3105T('bt_log')) + '</div>' +
+      '<div class="v3105-console" id="v3105BtLog">' + (V3105.btLog.length ? V3105.btLog.slice().reverse().map(function (l) {
+        return '<div class="' + l.level + '"><span>' + v3105Esc(l.t) + '</span>' + v3105Esc(l.msg) + '</div>';
+      }).join('') : '<div class="v3105-muted">—</div>') + '</div>';
+    body.querySelector('#v3105BtMode').onclick = function () {
+      V3105.s.demoBt = !demo; V3105.btDevices = []; v3105Save();
+      v3105BtLog('Mode: ' + (V3105.s.demoBt ? 'DEMO' : 'LIVE'), 'warn');
+      v3105RenderBluetooth(body);
+    };
+    body.querySelector('#v3105BtScan').onclick = function () {
+      if (demo || !supported) {
+        V3105.btDevices = v3105BtDemo().map(function (d) { return d; });
+        v3105BtLog('DEMO scan complete — 3 simulated devices', 'ok');
+        v3105RenderBluetooth(body); return;
+      }
+      v3105BtLog('navigator.bluetooth.requestDevice() …');
+      navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: ['battery_service', 'device_information'] })
+        .then(function (d) {
+          V3105.btDevices.unshift({ id: d.id, name: d.name || 'Bluetooth device', services: ['GATT'], device: d });
+          v3105BtLog('Device selected: ' + (d.name || d.id), 'ok');
+          d.addEventListener && d.addEventListener('gattserverdisconnected', function () { v3105BtLog('GATT disconnected: ' + (d.name || d.id), 'warn'); });
+          v3105RenderBluetooth(body);
+        }).catch(function (e) { v3105BtLog('requestDevice: ' + (e && e.message || e) + ' — switching to DEMO', 'err'); V3105.s.demoBt = true; v3105Save(); v3105RenderBluetooth(body); });
+    };
+    body.querySelector('#v3105BtList').onclick = function () {
+      if (demo || !supported || !navigator.bluetooth.getDevices) { v3105BtLog('DEMO: 3 previously paired devices', 'warn'); return; }
+      navigator.bluetooth.getDevices().then(function (ds) {
+        v3105BtLog('Paired devices: ' + ds.length, 'ok');
+        V3105.btDevices = ds.map(function (d) { return { id: d.id, name: d.name || 'Bluetooth device', services: ['GATT'], device: d }; });
+        v3105RenderBluetooth(body);
+      }).catch(function (e) { v3105BtLog('getDevices: ' + (e && e.message || e), 'err'); });
+    };
+    body.querySelector('#v3105BtClear').onclick = function () { V3105.btDevices = []; V3105.btLog = []; v3105RenderBluetooth(body); };
+    body.querySelectorAll('[data-btconn]').forEach(function (b) {
+      b.onclick = function () {
+        var d = devices[Number(b.dataset.btconn)]; if (!d) return;
+        if (d.demo || !d.device || !d.device.gatt) {
+          d.connected = !d.connected;
+          v3105BtLog('DEMO GATT ' + (d.connected ? 'connected to ' : 'disconnected from ') + d.name, d.connected ? 'ok' : 'warn');
+          v3105RenderBluetooth(body); return;
+        }
+        if (d.connected) {
+          d.device.gatt.disconnect(); d.connected = false; v3105BtLog('GATT disconnected', 'warn'); v3105RenderBluetooth(body); return;
+        }
+        d.device.gatt.connect().then(function (s) { d.connected = true; v3105BtLog('GATT connected: ' + (s.device.name || d.id), 'ok'); v3105RenderBluetooth(body); })
+          .catch(function (e) { v3105BtLog('GATT connect failed: ' + (e && e.message || e), 'err'); });
+      };
+    });
+    if (supported && navigator.bluetooth.getAvailability) {
+      navigator.bluetooth.getAvailability().then(function (a) { v3105BtLog('Adapter available: ' + a); }).catch(function () {});
+    }
+  }
+
+  /* ---------- Edge: fully available browser ---------- */
+  function v3105ActiveTab() {
+    for (var i = 0; i < V3105.tabs.length; i++) if (V3105.tabs[i].id === V3105.activeTab) return V3105.tabs[i];
+    return V3105.tabs[0];
+  }
+  function v3105FavToggle(url) {
+    var favs = V3105.s.favs || [], i = favs.indexOf(url);
+    if (i >= 0) favs.splice(i, 1); else favs.unshift(url);
+    V3105.s.favs = favs; v3105Save();
+  }
+  function v3105IsFav(url) { return (V3105.s.favs || []).indexOf(url) >= 0; }
+  function v3105RenderEdge(body, initialUrl) {
+    if (!body) return;
+    if (initialUrl) { var t0 = v3105ActiveTab(); t0.url = v3105NormUrl(initialUrl); t0.hist = [t0.url]; t0.hi = 0; }
+    var tab = v3105ActiveTab(), url = tab.url, host = v3105Host(url);
+    V3105.lastEdgeUrl = url;
+    var favs = V3105.s.favs || [];
+    body.className = 'v29-app v3105-app v3105-edge';
+    body.innerHTML = v3105Head(v3105T('app_edgefull'), v3105T('ed_sub'),
+        v3105Chip(V3105_ALLOWED.length + ' ' + v3105T('ed_sites_count'), 'chip-blue') + v3105Chip(V3105.s.filterOn ? 'SIMFILTER ON' : 'SIMFILTER OFF', V3105.s.filterOn ? 'chip-green' : 'chip-amber')) +
+      '<div class="v3105-tabbar">' + V3105.tabs.map(function (t) {
+        return '<div class="v3105-tab' + (t.id === V3105.activeTab ? ' on' : '') + '" data-tab="' + t.id + '"><span>' + v3105Esc(v3105Host(t.url) || 'new tab') + '</span><b data-close="' + t.id + '">×</b></div>';
+      }).join('') + '<button id="v3105NewTab" class="v3105-tab-add">+</button></div>' +
+      '<div class="v3105-toolbar">' +
+        '<button id="v3105Back" title="' + v3105Esc(v3105T('ed_back')) + '">‹</button>' +
+        '<button id="v3105Fwd" title="' + v3105Esc(v3105T('ed_fwd')) + '">›</button>' +
+        '<button id="v3105Reload" title="' + v3105Esc(v3105T('ed_reload')) + '">⟳</button>' +
+        '<button id="v3105Home" title="' + v3105Esc(v3105T('ed_home3105')) + '">⌂</button>' +
+        '<span class="v3105-locksm" id="v3105CertBtn" title="' + v3105Esc(v3105T('ed_cert')) + '">&#128274;</span>' +
+        '<input id="v3105Url" type="text" value="' + v3105Esc(url) + '">' +
+        '<button id="v3105Fav" class="' + (v3105IsFav(url) ? 'on' : '') + '">' + (v3105IsFav(url) ? '★' : '☆') + '</button>' +
+        '<button id="v3105Go" class="v3105-btn primary">' + v3105Esc(v3105T('ed_go')) + '</button>' +
+        '<a id="v3105External" target="_blank" rel="noopener noreferrer">' + v3105Esc(v3105T('ed_external')) + '</a>' +
+      '</div>' +
+      '<div class="v3105-cats">' + V3105_CATS.map(function (c) {
+        return '<div class="v3105-catgroup"><b>' + v3105Esc(v3105T(c.key)) + '</b><div>' + c.hosts.slice(0, 8).map(function (h) {
+          return '<button data-site="https://' + h + '/">' + v3105Esc(h) + '</button>';
+        }).join('') + '</div></div>';
+      }).join('') + '</div>' +
+      (favs.length ? '<div class="v3105-cats"><div class="v3105-catgroup"><b>★ ' + v3105Esc(v3105T('ed_fav')) + '</b><div>' + favs.slice(0, 8).map(function (u) {
+        return '<button data-site="' + v3105Esc(u) + '">' + v3105Esc(v3105Host(u)) + '</button>'; }).join('') + '</div></div></div>' : '') +
+      '<div class="v3105-statusline"><span>' + v3105Esc(v3105T('ed_secure')) + ': ' + v3105Esc(host) + '</span><span>' +
+        v3105Esc(v3105T('af_blocked')) + ': ' + (V3105.s.blocked || 0) + '</span><span>' + v3105Esc(v3105T('ed_sites_count')) + ': ' + V3105_ALLOWED.length + '</span></div>' +
+      '<div class="v3105-framewrap"><div id="v3105FrameOverlay" class="v3105-overlay" hidden></div>' +
+        '<iframe id="v3105Frame" title="Edge simulated browser" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"></iframe></div>' +
+      '<div class="v3105-note">' + v3105Esc(v3105T('ed_note')) + '</div>';
+    var frame = body.querySelector('#v3105Frame'), input = body.querySelector('#v3105Url'),
+        overlay = body.querySelector('#v3105FrameOverlay'), ext = body.querySelector('#v3105External');
+    function showOverlay(html, cls) { overlay.hidden = false; overlay.className = 'v3105-overlay ' + (cls || ''); overlay.innerHTML = html; frame.removeAttribute('src'); }
+    function navigate(u, push, silent) {
+      u = v3105NormUrl(u);
+      var check = v3105AdCheck(u);
+      if (check.blocked) {
+        if (!silent) v3105RecordBlock(u, check.rule);
+        showOverlay('<div class="v3105-block"><span>⛔</span><h3>' + v3105Esc(v3105T('ed_blocked')) + '</h3>' +
+          '<p>' + v3105Esc(v3105T('ed_blocked_d')) + '</p><code>' + v3105Esc(check.rule.id + '  ' + check.rule.p + '  ·  ' + v3105CatName(check.rule.c)) + '</code>' +
+          '<button id="v3105Bypass">' + v3105Esc(v3105T('ed_bypass')) + '</button></div>', 'is-blocked');
+        body.querySelector('#v3105Bypass').onclick = function () { load(u, true, true); };
+        tab.url = u; input.value = u; ext.href = v3105SafeHref(u); V3105.lastEdgeUrl = u;
+        updateStatus(); return;
+      }
+      load(u, push, false);
+    }
+    function load(u, push, bypass) {
+      overlay.hidden = true; frame.removeAttribute('src');
+      tab.url = u; input.value = u; ext.href = v3105SafeHref(u); V3105.lastEdgeUrl = u;
+      if (push !== false) {
+        tab.hist = tab.hist.slice(0, tab.hi + 1);
+        tab.hist.push(u); tab.hi = tab.hist.length - 1;
+        if (tab.hist.length > 40) { tab.hist.shift(); tab.hi--; }
+      }
+      if (!v3105Allowed(u)) {
+        showOverlay('<div class="v3105-block"><span>&#128274;</span><h3>' + v3105Esc(v3105T('ed_allow_hint')) + '</h3>' +
+          '<p>' + v3105Esc(u) + '</p><code>' + V3105_ALLOWED.length + ' allowlisted hosts</code>' +
+          '<button id="v3105OpenExt">' + v3105Esc(v3105T('ed_external')) + '</button></div>', 'is-allow');
+        body.querySelector('#v3105OpenExt').onclick = function () { window.open(u, '_blank', 'noopener'); };
+      } else {
+        frame.src = u;
+        if (V3105_EMBED_OK.indexOf(v3105Host(u)) < 0) {
+          var note = body.querySelector('.v3105-note');
+          if (note) note.textContent = v3105T('ed_note') + ' · ' + v3105Host(u) + ' may block embedding — use the external link.';
+        }
+      }
+      updateStatus();
+    }
+    function updateStatus() {
+      var st = body.querySelector('.v3105-statusline');
+      if (st) st.innerHTML = '<span>' + v3105Esc(v3105T('ed_secure')) + ': ' + v3105Esc(v3105Host(tab.url)) + '</span><span>' +
+        v3105Esc(v3105T('af_blocked')) + ': ' + (V3105.s.blocked || 0) + '</span><span>' + v3105Esc(v3105T('ed_sites_count')) + ': ' + V3105_ALLOWED.length + '</span>';
+    }
+    body.querySelector('#v3105Go').onclick = function () { navigate(input.value, true); };
+    input.onkeydown = function (e) { if (e.key === 'Enter') navigate(input.value, true); };
+    body.querySelector('#v3105Back').onclick = function () {
+      if (tab.hi > 0) { tab.hi--; load(tab.hist[tab.hi], false); } else { v3105T('ed_back') && toast(v3105T('ed_back')); }
+    };
+    body.querySelector('#v3105Fwd').onclick = function () {
+      if (tab.hi < tab.hist.length - 1) { tab.hi++; load(tab.hist[tab.hi], false); }
+    };
+    body.querySelector('#v3105Reload').onclick = function () { load(tab.url, false); };
+    body.querySelector('#v3105Home').onclick = function () { navigate('https://example.com/', true); };
+    body.querySelector('#v3105Fav').onclick = function () { v3105FavToggle(tab.url); v3105RenderEdge(body); };
+    body.querySelector('#v3105CertBtn').onclick = function () { AppWindows.open('certinspect', { url: tab.url }); };
+    body.querySelector('#v3105NewTab').onclick = function () {
+      V3105.tabSeq++; V3105.tabs.push({ id: V3105.tabSeq, url: 'https://example.com/', title: 'new', hist: ['https://example.com/'], hi: 0 });
+      V3105.activeTab = V3105.tabSeq; v3105RenderEdge(body);
+    };
+    body.querySelectorAll('[data-tab]').forEach(function (el) {
+      el.onclick = function (e) {
+        if (e.target.dataset.close) return;
+        V3105.activeTab = Number(el.dataset.tab); v3105RenderEdge(body);
+      };
+    });
+    body.querySelectorAll('[data-close]').forEach(function (el) {
+      el.onclick = function (e) {
+        e.stopPropagation();
+        if (V3105.tabs.length === 1) { toast('last tab'); return; }
+        V3105.tabs = V3105.tabs.filter(function (t) { return t.id !== Number(el.dataset.close); });
+        if (V3105.activeTab === Number(el.dataset.close)) V3105.activeTab = V3105.tabs[0].id;
+        v3105RenderEdge(body);
+      };
+    });
+    body.querySelectorAll('[data-site]').forEach(function (b) { b.onclick = function () { navigate(b.dataset.site, true); }; });
+    navigate(url, false, true);
+  }
+
+  /* ---------- Register ---------- */
+  var v3105RenderOld = AppWindows._renderContent;
+  AppWindows._renderContent = function (win, type, opts) {
+    var body = win.querySelector('.win-body');
+    if (type === 'edge') return v3105RenderEdge(body, opts && opts.url);
+    if (type === 'adfilter') return v3105RenderAdFilter(body);
+    if (type === 'certinspect') return v3105RenderCert(body, opts && opts.url);
+    if (type === 'certutil') return v3105RenderCertutil(body, opts && opts.cmd);
+    if (type === 'bluetooth3105') return v3105RenderBluetooth(body);
+    return v3105RenderOld.call(this, win, type, opts);
+  };
+  var v3105TitleOld = AppWindows._defaultTitle;
+  AppWindows._defaultTitle = function (type) {
+    if (type === 'edge') return v3105T('app_edgefull');
+    if (type === 'adfilter') return v3105T('app_adfilter');
+    if (type === 'certinspect') return v3105T('app_certinspect');
+    if (type === 'certutil') return v3105T('app_certutil');
+    if (type === 'bluetooth3105') return v3105T('app_bt3105');
+    return v3105TitleOld.call(this, type);
+  };
+  var v3105IconOld = AppWindows._defaultIcon;
+  AppWindows._defaultIcon = function (type) {
+    if (type === 'edge') return v3105Icon('#0067c0', 'EDGE');
+    if (type === 'adfilter') return v3105Icon('#e3008c', 'ADF');
+    if (type === 'certinspect') return v3105Icon('#0f9d58', 'CRT');
+    if (type === 'certutil') return v3105Icon('#4b5563', 'CMD');
+    if (type === 'bluetooth3105') return v3105Icon('#0067c0', 'BT');
+    return v3105IconOld.call(this, type);
+  };
+  function v3105Icon(color, glyph) {
+    return '<svg viewBox="0 0 24 24"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="5.4" fill="' + color + '"/><text x="12" y="16" text-anchor="middle" font-size="6.4" font-weight="700" fill="#fff">' + glyph + '</text></svg>';
+  }
+  if (typeof V27 !== 'undefined') V27.types = V27.types.concat(V3105.types);
+  if (typeof V231_CATS !== 'undefined') {
+    V3105.types.forEach(function (t) { V231_CATS[t] = 'system'; });
+  }
+
+  /* ---------- Settings / diagnostics / commands ---------- */
+  if (typeof V34B2_PAGES !== 'undefined') {
+    V34B2_PAGES.splice(1, 0, ['tester3105', 'set_tester3105', '<svg viewBox="0 0 16 16"><path d="M3 4h10v8H3zM5 8h6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>']);
+  }
+  var v3105BuildOld = v34b2BuildPage;
+  v34b2BuildPage = function (body, page) {
+    if (page === 'tester3105' && typeof v34b2Group === 'function') {
+      var h = {}; V34B2.handlers = h;
+      h.edge = function () { AppWindows.open('edge'); };
+      h.adfilter = function () { AppWindows.open('adfilter'); };
+      h.cert = function () { AppWindows.open('certinspect'); };
+      h.certutil = function () { AppWindows.open('certutil'); };
+      h.bluetooth3105 = function () { AppWindows.open('bluetooth3105'); };
+      return [v34b2Group(_t('set_tester3105'), [
+        v34b2Link('edge', _t('app_edgefull'), _t('ed_link_d')),
+        v34b2Link('adfilter', _t('app_adfilter'), _t('af_link_d')),
+        v34b2Link('cert', _t('app_certinspect'), _t('ct_link_d')),
+        v34b2Link('certutil', _t('app_certutil'), _t('cu_link_d')),
+        v34b2Link('bluetooth3105', _t('app_bt3105'), _t('bt_link_d'))
+      ])];
+    }
+    return v3105BuildOld.call(this, body, page);
+  };
+  var v3105ChecksOld = v34bChecks;
+  v34bChecks = function () {
+    return v3105ChecksOld().concat([
+      ['t3105_c_edge', typeof v3105RenderEdge === 'function' && V3105_ALLOWED.length >= 40],
+      ['t3105_c_filter', typeof v3105AdCheck === 'function' && V3105_RULES.length >= 30],
+      ['t3105_c_crypto', typeof v3105Fingerprint === 'function' && typeof v3105MD5 === 'function'],
+      ['t3105_c_certutil', typeof v3105CuExec === 'function'],
+      ['t3105_c_bluetooth', typeof v3105RenderBluetooth === 'function'],
+      ['t3105_c_cert', typeof v3105RenderCert === 'function']
+    ]);
+  };
+  var v3105CmdsOld = v27Commands;
+  v27Commands = function () {
+    return v3105CmdsOld().concat([
+      { id: 'app:edge', group: 'apps', label: _t('app_edgefull'), mark: 'EDGE' },
+      { id: 'app:adfilter', group: 'apps', label: _t('app_adfilter'), mark: 'ADF' },
+      { id: 'app:certinspect', group: 'apps', label: _t('app_certinspect'), mark: 'CRT' },
+      { id: 'app:certutil', group: 'apps', label: _t('app_certutil'), mark: 'CMD' },
+      { id: 'app:bluetooth3105', group: 'apps', label: _t('app_bt3105'), mark: 'BT' }
+    ]);
+  };
+  document.addEventListener('langchange', function () {
+    $$('.app-window').forEach(function (win) {
+      var type = win.dataset.type;
+      if (type === 'edge' || V3105.types.indexOf(type) >= 0) {
+        AppWindows._renderContent(win, type, {});
+      }
+    });
+  });
+  window.__simulator3105 = V3105;
+
+/* ============================================================
+     Windows Simulator Tester 26310.4123
+     Connectivity / UI / Performance / Debugging API — mega update
+     ============================================================ */
+  var VTESTER4123 = {
+    version: '36.0.26310.4123',
+    types: ['connectionhub', 'perfcenter', 'debugapi'],
+    key: 'win11_tester4123_state',
+    launched: false,
+    apiLog: [],
+    apiHistory: [],
+    histPos: -1,
+    watchTimer: null,
+    watchExpr: '',
+    net: { devices: {}, localhost: null, checkedAt: 0 },
+    perf: { fps: 0, frames: 0, last: 0, heap: 0, nodes: 0, longTasks: 0,
+            running: false, timer: null, raf: 0, samples: [], obs: null }
+  };
+  VTESTER4123.s = {
+    theme: 'auto', contrast: false, compact: false, aero: true, animate: true,
+    optimize: true, logLevel: 'info', port: '8765', watch: []
+  };
+  try {
+    var _s4123 = JSON.parse(localStorage.getItem(VTESTER4123.key) || '{}');
+    if (_s4123 && typeof _s4123 === 'object') {
+      Object.keys(VTESTER4123.s).forEach(function (k) {
+        if (typeof _s4123[k] !== 'undefined') VTESTER4123.s[k] = _s4123[k];
+      });
+    }
+  } catch (e) {}
+  function t4123Save() {
+    try { localStorage.setItem(VTESTER4123.key, JSON.stringify(VTESTER4123.s)); } catch (e) {}
+  }
+  function t4123T(k, arg) {
+    var v = _t(k) || k;
+    return arg == null ? v : String(v).replace('{n}', String(arg));
+  }
+  function t4123Esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  /* 26310.6012 security fix: watch expressions are arithmetic only, never JavaScript.
+   * Supports numbers, + - * / %, parentheses and the constants pi/e. */
+  function t4123SafeEval(src) {
+    var raw = String(src == null ? '' : src).trim();
+    if (!raw || raw.length > 120) throw new Error('empty or too long');
+    var compact = raw.replace(/\s+/g, '');
+    var tokens = compact.match(/^(?:\d+(?:\.\d+)?|pi|e|[+\-*/%()])+$/) ? compact.match(/\d+(?:\.\d+)?|pi|e|[+\-*/%()]/g) : null;
+    if (!tokens) throw new Error('only arithmetic expressions are allowed');
+    var i = 0;
+    function peek() { return tokens[i]; }
+    function factor() {
+      var t = peek();
+      if (t === '-') { i++; return -factor(); }
+      if (t === '+') { i++; return factor(); }
+      if (t === '(') { i++; var v = expr(); if (peek() !== ')') throw new Error('missing )'); i++; return v; }
+      if (t === 'pi') { i++; return Math.PI; }
+      if (t === 'e') { i++; return Math.E; }
+      if (t && /^\d/.test(t)) { i++; return Number(t); }
+      throw new Error('invalid token: ' + t);
+    }
+    function term() {
+      var v = factor();
+      while (peek() === '*' || peek() === '/' || peek() === '%') {
+        var op = peek(); i++; var r = factor();
+        if (op === '*') v *= r;
+        else if (op === '/') { if (r === 0) throw new Error('division by zero'); v /= r; }
+        else { if (r === 0) throw new Error('division by zero'); v %= r; }
+      }
+      return v;
+    }
+    function expr() {
+      var v = term();
+      while (peek() === '+' || peek() === '-') { var op = peek(); i++; v = op === '+' ? v + term() : v - term(); }
+      return v;
+    }
+    var out = expr();
+    if (i !== tokens.length || !isFinite(out)) throw new Error('invalid expression');
+    return out;
+  }
+  function t4123Download(data, name, type) {
+    try {
+      var url = URL.createObjectURL(new Blob([data], { type: type || 'application/octet-stream' }));
+      var a = document.createElement('a'); a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    } catch (e) {}
+  }
+  function t4123Head(title, sub, extra) {
+    return '<div class="v29-head"><div><h2>' + t4123Esc(title) + '</h2><p>' + t4123Esc(sub) + '</p></div>' + (extra || '') + '</div>';
+  }
+  function t4123Stat(label, value, cls) {
+    return '<div class="v4123-stat' + (cls ? ' ' + cls : '') + '"><b>' + t4123Esc(value) + '</b><span>' + t4123Esc(label) + '</span></div>';
+  }
+  function t4123Log(msg, level) {
+    level = level || 'info';
+    var rank = { debug: 0, info: 1, ok: 1, warn: 2, err: 3 };
+    var cur = { debug: 0, info: 1, warn: 2, error: 3 }[VTESTER4123.s.logLevel];
+    if (typeof cur !== 'number') cur = 1;
+    if ((rank[level] || 1) < cur) return;
+    VTESTER4123.apiLog.unshift({ t: new Date().toLocaleTimeString(), m: String(msg), l: level });
+    VTESTER4123.apiLog = VTESTER4123.apiLog.slice(0, 200);
+    var box = document.querySelector('#c4Console');
+    if (box) t4123WriteConsole(box);
+  }
+  function t4123WriteConsole(box) {
+    if (!box) return;
+    box.innerHTML = VTESTER4123.apiLog.map(function (l) {
+      return '<div class="c4-' + t4123Esc(l.l) + '"><span>' + t4123Esc(l.t) + '</span>' + t4123Esc(l.m) + '</div>';
+    }).join('') || '<div class="c4-info">' + t4123Esc(t4123T('c4_console_empty')) + '</div>';
+    box.scrollTop = box.scrollHeight;
+  }
+
+  /* ---------- rAF 调度与 DOM 查询缓存（真实性能优化） ---------- */
+  var _c4Queue = {};
+  function t4123Schedule(key, fn) {
+    if (!VTESTER4123.s.optimize) { fn(); return; }
+    if (_c4Queue[key]) return;
+    _c4Queue[key] = true;
+    requestAnimationFrame(function () {
+      delete _c4Queue[key];
+      try { fn(); } catch (e) { t4123Log('schedule: ' + e.message, 'err'); }
+    });
+  }
+  var _c4Cache = {};
+  function t4123Cached(key, factory) {
+    if (!VTESTER4123.s.optimize) return factory();
+    if (Object.prototype.hasOwnProperty.call(_c4Cache, key)) return _c4Cache[key];
+    var v = factory(); _c4Cache[key] = v; return v;
+  }
+  function t4123ClearCache() {
+    var n = Object.keys(_c4Cache).length;
+    _c4Cache = {};
+    t4123Log('clearCache: ' + n + ' entries released', 'ok');
+  }
+  document.addEventListener('langchange', function () { _c4Cache = {}; });
+
+  /* ============================================================
+     1. 连接中心 — 网络 / localhost / USB / 蓝牙 / 媒体 / 串行
+     ============================================================ */
+  function t4123NetInfo() {
+    var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    VTESTER4123.net.online = navigator.onLine !== false;
+    VTESTER4123.net.type = c && c.effectiveType ? c.effectiveType : 'unknown';
+    VTESTER4123.net.downlink = c && c.downlink != null ? c.downlink + ' Mb/s' : 'n/a';
+    VTESTER4123.net.rtt = c && c.rtt != null ? c.rtt + ' ms' : 'n/a';
+    return VTESTER4123.net;
+  }
+  function t4123ProbeLocalhost(port, cb) {
+    var t0 = (window.performance && performance.now()) || Date.now();
+    var done = false;
+    var timer = setTimeout(function () { finish(false, 'timeout'); }, 1800);
+    function now() { return ((window.performance && performance.now()) || Date.now()) - t0; }
+    function finish(ok, err) {
+      if (done) return; done = true; clearTimeout(timer);
+      cb({ ok: ok, ms: Math.round(now()), error: err || '' });
+    }
+    try {
+      fetch('http://localhost:' + port + '/', { mode: 'no-cors', cache: 'no-store' })
+        .then(function () { finish(true); })
+        .catch(function (e) { finish(false, e && e.message || 'unreachable'); });
+    } catch (e) { finish(false, e && e.message || 'unavailable'); }
+  }
+  function t4123Devices() {
+    var out = { usb: [], bt: [], media: [], serial: [], cd: [] };
+    var jobs = [];
+    function push(name, fn) {
+      jobs.push(Promise.resolve().then(fn).then(function (r) { out[name] = r || []; })
+        .catch(function (e) { out[name] = [{ name: 'ERROR', detail: String(e && e.message || e) }]; }));
+    }
+    push('usb', function () {
+      if (!navigator.usb || !navigator.usb.getDevices) return [{ name: 'N/A', detail: t4123T('c4_webusb_na') }];
+      return navigator.usb.getDevices().then(function (ds) {
+        return ds.length ? ds.map(function (d) {
+          return { name: d.productName || 'USB device', detail: 'vid ' + d.vendorId + ' · pid ' + d.productId };
+        }) : [{ name: t4123T('c4_none'), detail: t4123T('c4_usb_hint') }];
+      });
+    });
+    push('bt', function () {
+      if (!navigator.bluetooth || !navigator.bluetooth.getDevices) return [{ name: 'N/A', detail: t4123T('c4_webbt_na') }];
+      return navigator.bluetooth.getDevices().then(function (ds) {
+        return ds.length ? ds.map(function (d) {
+          return { name: d.name || 'Bluetooth device', detail: 'id ' + (d.id || 'n/a') };
+        }) : [{ name: t4123T('c4_none'), detail: t4123T('c4_bt_hint') }];
+      });
+    });
+    push('media', function () {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return [{ name: 'N/A', detail: t4123T('c4_media_na') }];
+      return navigator.mediaDevices.enumerateDevices().then(function (ds) {
+        return ds.map(function (d) {
+          return { name: d.label || (d.kind || 'device'), detail: (d.kind || '?') + (d.deviceId ? ' · ' + String(d.deviceId).slice(0, 12) : '') };
+        });
+      });
+    });
+    push('serial', function () {
+      if (!navigator.serial || !navigator.serial.getDevices) return [{ name: 'N/A', detail: t4123T('c4_serial_na') }];
+      return navigator.serial.getDevices().then(function (ds) {
+        return ds.length ? ds.map(function (d) {
+          return { name: d.productName || 'Serial device', detail: 'usb ' + (d.usbVendorId || '?') + ':' + (d.usbProductId || '?') };
+        }) : [{ name: t4123T('c4_none'), detail: t4123T('c4_serial_hint') }];
+      });
+    });
+    out.cd = [{ name: t4123T('c4_cd_title'), detail: t4123T('c4_cd_hint') }];
+    return Promise.all(jobs).then(function () {
+      VTESTER4123.net.devices = out;
+      VTESTER4123.net.checkedAt = Date.now();
+      return out;
+    });
+  }
+  function t4123DeviceRows(list) {
+    if (!list || !list.length) return '<div class="v4123-empty">' + t4123Esc(t4123T('c4_none')) + '</div>';
+    return list.map(function (d) {
+      return '<div class="v4123-row"><span class="v4123-dot"></span><div><b>' + t4123Esc(d.name) +
+        '</b><small>' + t4123Esc(d.detail || '') + '</small></div></div>';
+    }).join('');
+  }
+  function t4123RenderConnection(body) {
+    if (!body) return;
+    body.className = 'v29-app v4123-app';
+    var net = t4123NetInfo();
+    var devs = VTESTER4123.net.devices;
+    var lh = VTESTER4123.net.localhost;
+    body.innerHTML = t4123Head(t4123T('c4_app_conn'), t4123T('c4_conn_sub'),
+      '<span class="v4123-chip chip-blue">CONNECTIVITY</span>') +
+      '<div class="v4123-statbar">' +
+        t4123Stat(t4123T('c4_network'), net.online ? t4123T('c4_online') : t4123T('c4_offline'), net.online ? 'good' : 'bad') +
+        t4123Stat(t4123T('c4_effective_type'), net.type) +
+        t4123Stat(t4123T('c4_downlink'), net.downlink) +
+        t4123Stat(t4123T('c4_rtt'), net.rtt) +
+        t4123Stat(t4123T('c4_port'), VTESTER4123.s.port) +
+      '</div>' +
+      '<div class="v4123-tools"><button id="c4Refresh" class="primary">' + t4123Esc(t4123T('c4_refresh')) + '</button>' +
+        '<button id="c4Diag">' + t4123Esc(t4123T('c4_diag')) + '</button>' +
+        '<button id="c4Copy">' + t4123Esc(t4123T('c4_copy')) + '</button>' +
+        '<button id="c4OpenApi">' + t4123Esc(t4123T('c4_open_api')) + '</button>' +
+        '<input id="c4Port" type="text" value="' + t4123Esc(VTESTER4123.s.port) + '" placeholder="' + t4123Esc(t4123T('c4_port_ph')) + '">' +
+        '<button id="c4SetPort">' + t4123Esc(t4123T('c4_set_port')) + '</button></div>' +
+      '<div id="c4Local" class="v4123-note">' + (lh
+        ? t4123Esc(t4123T('c4_local_result')) + ': ' + (lh.ok ? t4123T('c4_ok') : t4123T('c4_fail')) + ' · ' + lh.ms + ' ms' + (lh.error ? ' · ' + t4123Esc(lh.error) : '')
+        : t4123Esc(t4123T('c4_local_hint'))) + '</div>' +
+      '<div class="v4123-grid4">' +
+        '<section class="v4123-panel"><h3>USB</h3>' + t4123DeviceRows(devs.usb) + '</section>' +
+        '<section class="v4123-panel"><h3>' + t4123Esc(t4123T('c4_bt')) + '</h3>' + t4123DeviceRows(devs.bt) + '</section>' +
+        '<section class="v4123-panel"><h3>' + t4123Esc(t4123T('c4_media')) + '</h3>' + t4123DeviceRows(devs.media) + '</section>' +
+        '<section class="v4123-panel"><h3>' + t4123Esc(t4123T('c4_serial')) + '</h3>' + t4123DeviceRows(devs.serial) + '</section>' +
+      '</div>' +
+      '<section class="v4123-panel wide"><h3>' + t4123Esc(t4123T('c4_cd_title')) + '</h3>' + t4123DeviceRows(devs.cd) +
+        '<div class="v4123-tools"><label class="v4123-btn">' + t4123Esc(t4123T('c4_cd_pick')) +
+        '<input id="c4CdInput" type="file" multiple hidden></label></div>' +
+        '<div id="c4CdList" class="v4123-rowlist"></div></section>' +
+      '<div id="c4Report" class="v4123-result"></div>' +
+      '<div class="v4123-note">' + t4123Esc(t4123T('c4_privacy_note')) + '</div>';
+
+    function refresh() {
+      t4123Devices().then(function () { t4123RenderConnection(body); });
+      t4123ProbeLocalhost(VTESTER4123.s.port, function (r) {
+        VTESTER4123.net.localhost = r;
+        var el = body.querySelector('#c4Local');
+        if (el) el.textContent = t4123T('c4_local_result') + ': ' + (r.ok ? t4123T('c4_ok') : t4123T('c4_fail')) +
+          ' · ' + r.ms + ' ms' + (r.error ? ' · ' + r.error : '');
+      });
+    }
+    body.querySelector('#c4Refresh').onclick = function () { refresh(); };
+    body.querySelector('#c4Diag').onclick = function () {
+      t4123ConnectionReport().then(function (text) {
+        var el = body.querySelector('#c4Report');
+        if (el) { el.className = 'v4123-result good'; el.textContent = text; }
+        t4123Log('connectionReport: ok', 'ok');
+      });
+    };
+    body.querySelector('#c4Copy').onclick = function () {
+      t4123ConnectionReport().then(function (text) {
+        try { navigator.clipboard.writeText(text); t4123Log('copy: report copied', 'ok'); }
+        catch (e) { t4123Log('copy: clipboard unavailable', 'warn'); }
+      });
+    };
+    body.querySelector('#c4OpenApi').onclick = function () { AppWindows.open('debugapi'); };
+    function applyPort() {
+      var v = (body.querySelector('#c4Port').value || '').trim();
+      if (v && /^\d+$/.test(v)) {
+        VTESTER4123.s.port = v; t4123Save();
+        t4123Log('setPort: ' + v, 'ok'); refresh();
+      } else t4123Log('setPort: invalid port', 'err');
+    }
+    body.querySelector('#c4SetPort').onclick = applyPort;
+    body.querySelector('#c4Port').onkeydown = function (e) { if (e.key === 'Enter') applyPort(); };
+    var cd = body.querySelector('#c4CdInput');
+    if (cd) cd.onchange = function () {
+      var list = Array.prototype.slice.call(cd.files || []);
+      var box = body.querySelector('#c4CdList');
+      if (box) box.innerHTML = list.map(function (f) {
+        return '<div class="v4123-row"><span class="v4123-dot"></span><div><b>' + t4123Esc(f.name) +
+          '</b><small>' + f.size + ' B · ' + t4123Esc(f.type || 'file') + '</small></div></div>';
+      }).join('') || t4123Esc(t4123T('c4_none'));
+      t4123Log('cdList: ' + list.length + ' files', 'ok');
+    };
+    if (!VTESTER4123.net.checkedAt) refresh();
+  }
+  function t4123ConnectionReport() {
+    var net = t4123NetInfo();
+    return t4123Devices().then(function (devs) {
+      return new Promise(function (resolve) {
+        t4123ProbeLocalhost(VTESTER4123.s.port, function (lh) {
+          VTESTER4123.net.localhost = lh;
+          var lines = [
+            'SimFliter Tester 26310.4123 — connection report',
+            'time: ' + new Date().toISOString(),
+            'online: ' + net.online + ' · type: ' + net.type + ' · downlink: ' + net.downlink + ' · rtt: ' + net.rtt,
+            'localhost:' + VTESTER4123.s.port + ': ' + (lh.ok ? 'OK' : 'FAIL') + ' (' + lh.ms + ' ms)' + (lh.error ? ' ' + lh.error : ''),
+            'usb: ' + devs.usb.length + ' · bluetooth: ' + devs.bt.length + ' · media: ' + devs.media.length + ' · serial: ' + devs.serial.length
+          ];
+          Object.keys(devs).forEach(function (k) {
+            devs[k].forEach(function (d) { lines.push('  [' + k + '] ' + d.name + ' — ' + (d.detail || '')); });
+          });
+          resolve(lines.join('\n'));
+        });
+      });
+    });
+  }
+
+  /* ============================================================
+     2. UI 升级层 — 主题 / 密度 / 亚克力 / 动效 / 窗口排列
+     ============================================================ */
+  function t4123ApplyUi() {
+    var b = document.body;
+    if (!b) return;
+    b.classList.add('v4123-ui');
+    b.classList.toggle('v4123-contrast', !!VTESTER4123.s.contrast);
+    b.classList.toggle('v4123-compact', !!VTESTER4123.s.compact);
+    b.classList.toggle('v4123-noaero', !VTESTER4123.s.aero);
+    b.classList.toggle('v4123-noanimate', !VTESTER4123.s.animate);
+    b.classList.toggle('v4123-optimized', !!VTESTER4123.s.optimize);
+  }
+  function t4123SetTheme(mode) {
+    if (mode === 'contrast') {
+      VTESTER4123.s.contrast = !VTESTER4123.s.contrast;
+      t4123Save(); t4123ApplyUi();
+      t4123Log('themeContrast: ' + VTESTER4123.s.contrast, 'ok');
+      return;
+    }
+    VTESTER4123.s.theme = mode; t4123Save();
+    AppWindows.open('settings');
+    setTimeout(function () {
+      var btn = document.querySelector('[data-theme-mode="' + mode + '"]');
+      if (btn) btn.click();
+      else document.body.dataset.theme = mode;
+      t4123ApplyUi();
+      t4123Log('theme: ' + mode, 'ok');
+    }, 140);
+  }
+  function t4123VisibleWindows() {
+    return Array.prototype.slice.call(document.querySelectorAll('.app-window')).filter(function (w) {
+      return w.style.display !== 'none';
+    });
+  }
+  function t4123WindowCascade() {
+    var wins = t4123VisibleWindows();
+    wins.forEach(function (w, i) {
+      w.style.left = (36 + i * 26) + 'px';
+      w.style.top = (24 + i * 22) + 'px';
+      w.style.width = 'min(680px, calc(100vw - 80px))';
+      w.style.height = 'min(460px, calc(100vh - 90px))';
+    });
+    t4123Log('windowCascade: ' + wins.length + ' windows', 'ok');
+  }
+  function t4123WindowTile() {
+    var wins = t4123VisibleWindows().slice(0, 2);
+    var W = Math.floor(window.innerWidth / Math.max(1, wins.length));
+    var H = Math.max(260, window.innerHeight - 56);
+    wins.forEach(function (w, i) {
+      w.style.left = (i * W) + 'px'; w.style.top = '0px';
+      w.style.width = W + 'px'; w.style.height = H + 'px';
+    });
+    t4123Log('windowTile: ' + wins.length + ' windows', 'ok');
+  }
+  function t4123ToggleTaskbar() {
+    document.body.classList.toggle('v4123-hidetaskbar');
+    t4123Log('taskbarToggle: ' + (document.body.classList.contains('v4123-hidetaskbar') ? 'hidden' : 'visible'), 'ok');
+  }
+
+  /* ============================================================
+     3. 性能中心 — 真实采样 + 优化开关 + 基准测试
+     ============================================================ */
+  function t4123StartPerf() {
+    var P = VTESTER4123.perf;
+    if (P.running) return;
+    P.running = true; P.last = (window.performance && performance.now()) || Date.now();
+    try {
+      P.obs = new PerformanceObserver(function (list) { P.longTasks += list.getEntries().length; });
+      P.obs.observe({ entryTypes: ['longtask'] });
+    } catch (e) {}
+    var loop = function (now) {
+      if (!P.running) return;
+      P.frames++;
+      if (now - P.last >= 500) {
+        P.fps = Math.round(P.frames * 1000 / (now - P.last));
+        P.frames = 0; P.last = now;
+        P.nodes = document.getElementsByTagName('*').length;
+        P.heap = window.performance && performance.memory
+          ? Math.round(performance.memory.usedJSHeapSize / 1048576 * 10) / 10 : 0;
+        P.samples.push({ fps: P.fps, heap: P.heap, nodes: P.nodes, at: Date.now() });
+        P.samples = P.samples.slice(-120);
+        t4123RenderPerfLive(null);
+      }
+      P.raf = requestAnimationFrame(loop);
+    };
+    P.raf = requestAnimationFrame(loop);
+    P.timer = setInterval(function () { t4123RenderPerfLive(null); }, 1500);
+    t4123Log('perfStart: sampling at 500 ms', 'ok');
+  }
+  function t4123StopPerf() {
+    var P = VTESTER4123.perf;
+    if (!P.running) return;
+    P.running = false;
+    if (P.raf) cancelAnimationFrame(P.raf);
+    if (P.timer) clearInterval(P.timer);
+    if (P.obs) { try { P.obs.disconnect(); } catch (e) {} P.obs = null; }
+    t4123Log('perfStop: stopped', 'ok');
+  }
+  function t4123Benchmark() {
+    var t0 = (window.performance && performance.now()) || Date.now(), n = 0, el;
+    for (var i = 0; i < 3000; i++) { el = document.querySelector('.v29-app'); if (el) n++; }
+    var direct = ((window.performance && performance.now()) || Date.now()) - t0;
+    _c4Cache = {};
+    var t1 = (window.performance && performance.now()) || Date.now(), n2 = 0;
+    for (var j = 0; j < 3000; j++) {
+      var c = t4123Cached('bench', function () { return document.querySelector('.v29-app'); });
+      if (c) n2++;
+    }
+    var cached = ((window.performance && performance.now()) || Date.now()) - t1;
+    return { direct: direct.toFixed(2), cached: cached.toFixed(2), gain: (direct / Math.max(cached, 0.01)).toFixed(2), hits: n + '/' + n2 };
+  }
+  function t4123PerfReport() {
+    var P = VTESTER4123.perf;
+    var avg = P.samples.length ? Math.round(P.samples.reduce(function (a, s) { return a + s.fps; }, 0) / P.samples.length) : 0;
+    return [
+      'Tester 26310.4123 — performance report',
+      'time: ' + new Date().toISOString(),
+      'fps now/avg: ' + P.fps + ' / ' + avg,
+      'js heap: ' + P.heap + ' MB · dom nodes: ' + P.nodes,
+      'long tasks: ' + P.longTasks + ' · samples: ' + P.samples.length,
+      'rAF scheduler: ' + (VTESTER4123.s.optimize ? 'ON' : 'OFF') + ' · dom cache: ' + Object.keys(_c4Cache).length + ' entries'
+    ].join('\n');
+  }
+  function t4123RenderPerfLive(scope) {
+    var boxes = scope ? [scope] : Array.prototype.slice.call(document.querySelectorAll('.v4123-live'));
+    var P = VTESTER4123.perf;
+    boxes.forEach(function (box) {
+      if (!box) return;
+      box.innerHTML = t4123Stat(t4123T('c4_fps'), String(P.fps)) +
+        t4123Stat(t4123T('c4_heap'), P.heap + ' MB') +
+        t4123Stat(t4123T('c4_dom'), String(P.nodes)) +
+        t4123Stat(t4123T('c4_longtask'), String(P.longTasks));
+    });
+  }
+  function t4123RenderPerf(body) {
+    if (!body) return;
+    body.className = 'v29-app v4123-app';
+    body.innerHTML = t4123Head(t4123T('c4_app_perf'), t4123T('c4_perf_sub'),
+      '<span class="v4123-chip chip-green">PERFORMANCE</span>') +
+      '<div class="v4123-statbar live v4123-live"></div>' +
+      '<div class="v4123-tools">' +
+        '<button id="c4PerfToggle" class="primary">' + (VTESTER4123.perf.running ? t4123T('c4_perf_stop') : t4123T('c4_perf_start')) + '</button>' +
+        '<button id="c4PerfReport">' + t4123T('c4_report') + '</button>' +
+        '<button id="c4Bench">' + t4123T('c4_benchmark') + '</button>' +
+        '<button id="c4OptToggle">' + t4123T('c4_optimize') + ': ' + (VTESTER4123.s.optimize ? 'ON' : 'OFF') + '</button>' +
+        '<button id="c4CacheClear">' + t4123T('c4_clear_cache') + '</button>' +
+      '</div>' +
+      '<div id="c4BenchOut" class="v4123-result"></div>' +
+      '<div class="v4123-panel wide"><h3>' + t4123T('c4_opt_title') + '</h3>' +
+        '<div class="v4123-opts">' +
+          '<label><input type="checkbox" id="c4Opt"' + (VTESTER4123.s.optimize ? ' checked' : '') + '> ' + t4123T('c4_opt_desc') + '</label>' +
+          '<label><input type="checkbox" id="c4Animate"' + (VTESTER4123.s.animate ? ' checked' : '') + '> ' + t4123T('c4_anim_desc') + '</label>' +
+          '<label><input type="checkbox" id="c4Compact"' + (VTESTER4123.s.compact ? ' checked' : '') + '> ' + t4123T('c4_compact_desc') + '</label>' +
+          '<label><input type="checkbox" id="c4Aero"' + (VTESTER4123.s.aero ? ' checked' : '') + '> ' + t4123T('c4_aero_desc') + '</label>' +
+        '</div></div>' +
+      '<div class="v4123-note">' + t4123T('c4_perf_note') + '</div>';
+    t4123RenderPerfLive(body.querySelector('.v4123-live'));
+    body.querySelector('#c4PerfToggle').onclick = function () {
+      if (VTESTER4123.perf.running) t4123StopPerf(); else t4123StartPerf();
+      t4123RenderPerf(body);
+    };
+    body.querySelector('#c4PerfReport').onclick = function () {
+      t4123Log('perfReport:\n' + t4123PerfReport(), 'ok');
+      AppWindows.open('debugapi');
+    };
+    body.querySelector('#c4Bench').onclick = function () {
+      var r = t4123Benchmark();
+      var el = body.querySelector('#c4BenchOut');
+      if (el) {
+        el.className = 'v4123-result good';
+        el.textContent = t4123T('c4_bench_result') + ': direct ' + r.direct + ' ms · cached ' + r.cached +
+          ' ms · ' + r.gain + 'x · ' + r.hits;
+      }
+      t4123Log('benchmark: ' + r.gain + 'x gain', 'ok');
+    };
+    body.querySelector('#c4OptToggle').onclick = function () {
+      VTESTER4123.s.optimize = !VTESTER4123.s.optimize;
+      t4123Save(); t4123ApplyUi(); t4123RenderPerf(body);
+      t4123Log('perfOptimize: ' + VTESTER4123.s.optimize, 'ok');
+    };
+    body.querySelector('#c4CacheClear').onclick = function () { t4123ClearCache(); };
+    [['c4Opt', 'optimize'], ['c4Animate', 'animate'], ['c4Compact', 'compact'], ['c4Aero', 'aero']].forEach(function (p) {
+      var el = body.querySelector('#' + p[0]);
+      el.onchange = function () {
+        VTESTER4123.s[p[1]] = el.checked; t4123Save(); t4123ApplyUi();
+        t4123Log(p[1] + ': ' + el.checked, 'ok');
+      };
+    });
+  }
+
+  /* ============================================================
+     4. Debugging API 特大更新 — 61 参数 + 交互终端
+     ============================================================ */
+  var C4_LEGACY = [
+    'changeUI', 'clickON', 'newFile', 'LocalhostStarting', 'ChangeLocalhost',
+    'disconnectLocalhost', 'base64Test', 'merge', 'editionChange', 'ver',
+    'openGithub', 'base64', 'testbuild', 'mergeNewestFile', 'buildmulti'
+  ];
+  var C4_GROUPS = {
+    connection: ['netstat', 'pingLocal', 'scanPorts', 'usbList', 'cdList', 'btList',
+      'mediaDevices', 'serialList', 'connectionReport', 'setPort', 'disconnectAll'],
+    ui: ['themeLight', 'themeDark', 'themeContrast', 'uiCompact', 'uiAero', 'uiAnimate',
+      'uiReset', 'windowCascade', 'windowTile', 'taskbarToggle'],
+    performance: ['perfStart', 'perfStop', 'perfReport', 'perfOptimize', 'clearCache',
+      'longTasks', 'benchmark'],
+    debug: ['apiHelp', 'apiList', 'apiHistory', 'apiClear', 'apiExport', 'apiImport',
+      'dumpState', 'dumpWindows', 'logLevel', 'watchAdd', 'watchClear'],
+    file: ['fileInfo', 'fileHash', 'fileExport'],
+    build: ['buildInfo', 'checkAll', 'localeCheck', 'openApi']
+  };
+  var C4_ARGS = C4_LEGACY.slice();
+  Object.keys(C4_GROUPS).forEach(function (g) { C4_ARGS = C4_ARGS.concat(C4_GROUPS[g]); });
+  var C4_GROUP_LABEL = {
+    connection: 'c4_g_connection', ui: 'c4_g_ui', performance: 'c4_g_perf',
+    debug: 'c4_g_debug', file: 'c4_g_file', build: 'c4_g_build', legacy: 'c4_g_legacy'
+  };
+  function t4123ArgValue(raw) {
+    var parts = String(raw || '').trim().split(/\s+/);
+    return { cmd: parts[0] || '', value: parts.slice(1).join(' ') };
+  }
+  function t4123ArgList() {
+    return '<div class="v4123-arggroups">' + Object.keys(C4_GROUPS).map(function (g) {
+      return '<div class="v4123-arggroup"><h4>' + t4123Esc(t4123T(C4_GROUP_LABEL[g])) + '</h4><div class="v4123-argrows">' +
+        C4_GROUPS[g].map(function (a) {
+          return '<button data-cmd="' + a + '">' + a + '</button>';
+        }).join('') + '</div></div>';
+    }).join('') + '<div class="v4123-arggroup"><h4>' + t4123Esc(t4123T(C4_GROUP_LABEL.legacy)) + '</h4><div class="v4123-argrows">' +
+      C4_LEGACY.map(function (a) { return '<button data-cmd="' + a + '">' + a + '</button>'; }).join('') +
+      '</div></div></div>';
+  }
+  function t4123RenderApi(body) {
+    if (!body) return;
+    body.className = 'v29-app v4123-app';
+    body.innerHTML = t4123Head(t4123T('c4_app_api'), t4123T('c4_api_sub', C4_ARGS.length),
+      '<span class="v4123-chip chip-pink">DEBUG API ' + C4_ARGS.length + '</span>') +
+      '<div class="v4123-term">' +
+        '<div class="v4123-termline"><span>&gt;</span><input id="c4Cmd" type="text" autocomplete="off" placeholder="' +
+          t4123Esc(t4123T('c4_cmd_ph')) + '"><button id="c4Run" class="primary">' + t4123Esc(t4123T('c4_run')) + '</button>' +
+          '<button id="c4Help">?</button><button id="c4Clear">' + t4123Esc(t4123T('c4_clear')) + '</button></div>' +
+        '<div id="c4Console" class="v4123-console"></div>' +
+      '</div>' +
+      '<div class="v4123-panel wide"><h3>' + t4123T('c4_batch_title') + '</h3>' +
+        '<textarea id="c4Batch" rows="4" placeholder="' + t4123Esc(t4123T('c4_batch_ph')) + '"></textarea>' +
+        '<div class="v4123-tools"><button id="c4BatchRun">' + t4123Esc(t4123T('c4_batch_run')) + '</button>' +
+          '<button id="c4ApiExport">' + t4123Esc(t4123T('c4_api_export')) + '</button>' +
+          '<label class="v4123-btn">' + t4123Esc(t4123T('c4_api_import')) + '<input id="c4ApiFile" type="file" accept="application/json,.json" hidden></label></div>' +
+      '</div>' + t4123ArgList();
+    t4123WriteConsole(body.querySelector('#c4Console'));
+    var input = body.querySelector('#c4Cmd');
+    function submit() {
+      var v = input.value.trim(); if (!v) return;
+      VTESTER4123.apiHistory.unshift(v);
+      VTESTER4123.apiHistory = VTESTER4123.apiHistory.slice(0, 60);
+      VTESTER4123.histPos = -1;
+      input.value = '';
+      t4123Log('> ' + v);
+      t4123RunArg(v, null);
+    }
+    body.querySelector('#c4Run').onclick = submit;
+    input.onkeydown = function (e) {
+      if (e.key === 'Enter') { submit(); return; }
+      if (e.key === 'ArrowUp' && VTESTER4123.apiHistory.length) {
+        VTESTER4123.histPos = Math.min(VTESTER4123.apiHistory.length - 1, VTESTER4123.histPos + 1);
+        input.value = VTESTER4123.apiHistory[VTESTER4123.histPos] || ''; e.preventDefault();
+      } else if (e.key === 'ArrowDown') {
+        VTESTER4123.histPos = Math.max(-1, VTESTER4123.histPos - 1);
+        input.value = VTESTER4123.histPos < 0 ? '' : VTESTER4123.apiHistory[VTESTER4123.histPos]; e.preventDefault();
+      }
+    };
+    body.querySelector('#c4Help').onclick = function () { t4123RunArg('apiHelp', null); };
+    body.querySelector('#c4Clear').onclick = function () { t4123RunArg('apiClear', null); };
+    body.querySelector('#c4BatchRun').onclick = function () {
+      var lines = body.querySelector('#c4Batch').value.split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
+      lines.forEach(function (l) { t4123Log('> ' + l); t4123RunArg(l, null); });
+      t4123Log('batch: ' + lines.length + ' commands', 'ok');
+    };
+    body.querySelector('#c4ApiExport').onclick = function () {
+      t4123Download(JSON.stringify({ version: VTESTER4123.version, log: VTESTER4123.apiLog, history: VTESTER4123.apiHistory }, null, 2),
+        'simfliter-api-session.json', 'application/json');
+      t4123Log('apiExport: ok', 'ok');
+    };
+    var file = body.querySelector('#c4ApiFile');
+    file.onchange = function () {
+      var f = file.files && file.files[0]; if (!f) return;
+      var r = new FileReader();
+      r.onload = function () {
+        try {
+          var d = JSON.parse(r.result || '{}');
+          VTESTER4123.apiLog = Array.isArray(d.log) ? d.log : [];
+          VTESTER4123.apiHistory = Array.isArray(d.history) ? d.history : [];
+          t4123WriteConsole(body.querySelector('#c4Console'));
+          t4123Log('apiImport: ok', 'ok');
+        } catch (e) { t4123Log('apiImport: invalid JSON', 'err'); }
+      };
+      r.readAsText(f);
+    };
+    body.querySelectorAll('[data-cmd]').forEach(function (b) {
+      b.onclick = function () { t4123RunArg(b.dataset.cmd, null); };
+    });
+  }
+  function t4123RunArg(raw, body) {
+    var a = t4123ArgValue(raw), cmd = a.cmd, val = a.value;
+    if (C4_LEGACY.indexOf(cmd) >= 0) {
+      if (typeof t2102RunArg === 'function') t2102RunArg(cmd, null);
+      t4123Log(cmd + ': delegated to 2102 API', 'info');
+      return;
+    }
+    var groups = Object.keys(C4_GROUPS);
+    if (groups.every(function (g) { return C4_GROUPS[g].indexOf(cmd) < 0; })) {
+      t4123Log('unknown parameter: ' + cmd + ' — try apiHelp', 'err');
+      return;
+    }
+    if (cmd === 'netstat') {
+      var n = t4123NetInfo();
+      t4123Log('netstat: online=' + n.online + ' type=' + n.type + ' downlink=' + n.downlink + ' rtt=' + n.rtt, 'ok');
+    } else if (cmd === 'pingLocal') {
+      var port = val || VTESTER4123.s.port;
+      t4123ProbeLocalhost(port, function (r) {
+        t4123Log('pingLocal localhost:' + port + ': ' + (r.ok ? 'OK' : 'FAIL') + ' ' + r.ms + ' ms', r.ok ? 'ok' : 'warn');
+      });
+    } else if (cmd === 'scanPorts') {
+      var ports = val ? val.split(/[,\s]+/) : ['8765', '8080', '3000', '5000', '5173'];
+      ports.forEach(function (p) {
+        t4123ProbeLocalhost(p, function (r) {
+          t4123Log('scanPorts ' + p + ': ' + (r.ok ? 'open' : 'closed') + ' (' + r.ms + ' ms)', r.ok ? 'ok' : 'debug');
+        });
+      });
+    } else if (cmd === 'usbList' || cmd === 'btList' || cmd === 'mediaDevices' || cmd === 'serialList') {
+      var key = { usbList: 'usb', btList: 'bt', mediaDevices: 'media', serialList: 'serial' }[cmd];
+      t4123Devices().then(function (d) {
+        t4123Log(cmd + ': ' + d[key].length + ' entries', 'ok');
+        d[key].forEach(function (x) { t4123Log('  ' + x.name + ' — ' + (x.detail || ''), 'debug'); });
+      });
+    } else if (cmd === 'cdList') {
+      t4123Log('cdList: browser has no optical-drive API; use the file picker in Connectivity Hub', 'warn');
+      AppWindows.open('connectionhub');
+    } else if (cmd === 'connectionReport') {
+      t4123ConnectionReport().then(function (t) { t4123Log('connectionReport:\n' + t, 'ok'); });
+    } else if (cmd === 'setPort') {
+      if (/^\d+$/.test(val)) { VTESTER4123.s.port = val; t4123Save(); t4123Log('setPort: ' + val, 'ok'); }
+      else t4123Log('setPort: usage setPort 8765', 'err');
+    } else if (cmd === 'disconnectAll') {
+      VTESTER4123.s.offline = true; t4123Save();
+      if (typeof t2102RunArg === 'function') t2102RunArg('disconnectLocalhost', null);
+      t4123Log('disconnectAll: all connection flags cleared', 'warn');
+    } else if (cmd === 'themeLight' || cmd === 'themeDark') {
+      t4123SetTheme(cmd === 'themeLight' ? 'light' : 'dark');
+    } else if (cmd === 'themeContrast' || cmd === 'uiCompact' || cmd === 'uiAero' || cmd === 'uiAnimate') {
+      var map = { themeContrast: 'contrast', uiCompact: 'compact', uiAero: 'aero', uiAnimate: 'animate' };
+      var k = map[cmd];
+      if (val === 'on' || val === 'off') VTESTER4123.s[k] = val === 'on';
+      else VTESTER4123.s[k] = !VTESTER4123.s[k];
+      t4123Save(); t4123ApplyUi();
+      t4123Log(cmd + ': ' + VTESTER4123.s[k], 'ok');
+    } else if (cmd === 'uiReset') {
+      VTESTER4123.s.contrast = false; VTESTER4123.s.compact = false;
+      VTESTER4123.s.aero = true; VTESTER4123.s.animate = true;
+      t4123Save(); t4123ApplyUi(); t4123Log('uiReset: visual options restored', 'ok');
+    } else if (cmd === 'windowCascade') {
+      t4123WindowCascade();
+    } else if (cmd === 'windowTile') {
+      t4123WindowTile();
+    } else if (cmd === 'taskbarToggle') {
+      t4123ToggleTaskbar();
+    } else if (cmd === 'perfStart') {
+      t4123StartPerf();
+    } else if (cmd === 'perfStop') {
+      t4123StopPerf();
+    } else if (cmd === 'perfReport') {
+      t4123Log('perfReport:\n' + t4123PerfReport(), 'ok');
+    } else if (cmd === 'perfOptimize') {
+      VTESTER4123.s.optimize = val === 'off' ? false : val === 'on' ? true : !VTESTER4123.s.optimize;
+      t4123Save(); t4123ApplyUi();
+      t4123Log('perfOptimize: ' + VTESTER4123.s.optimize, 'ok');
+    } else if (cmd === 'clearCache') {
+      t4123ClearCache();
+    } else if (cmd === 'longTasks') {
+      t4123Log('longTasks: ' + VTESTER4123.perf.longTasks + ' recorded', 'ok');
+    } else if (cmd === 'benchmark') {
+      var b = t4123Benchmark();
+      t4123Log('benchmark: direct ' + b.direct + ' ms / cached ' + b.cached + ' ms / ' + b.gain + 'x / ' + b.hits, 'ok');
+    } else if (cmd === 'apiHelp') {
+      t4123Log('Debug API ' + C4_ARGS.length + ' parameters. Usage: apiHelp | apiList | <cmd> [value]', 'ok');
+      Object.keys(C4_GROUPS).forEach(function (g) {
+        t4123Log(t4123T(C4_GROUP_LABEL[g]) + ': ' + C4_GROUPS[g].join(', '), 'info');
+      });
+    } else if (cmd === 'apiList') {
+      t4123Log('apiList (' + C4_ARGS.length + '): ' + C4_ARGS.join(', '), 'ok');
+    } else if (cmd === 'apiHistory') {
+      var hist = VTESTER4123.apiHistory.join(' | ');
+      t4123Log('history (' + VTESTER4123.apiHistory.length + '): ' + (hist || 'empty'), 'ok');
+    } else if (cmd === 'apiClear') {
+      VTESTER4123.apiLog = [];
+      t4123WriteConsole(document.querySelector('#c4Console'));
+      t4123Log('apiClear: console cleared', 'ok');
+    } else if (cmd === 'apiExport') {
+      t4123Download(JSON.stringify({ version: VTESTER4123.version, log: VTESTER4123.apiLog, history: VTESTER4123.apiHistory }, null, 2),
+        'simfliter-api-session.json', 'application/json');
+      t4123Log('apiExport: ok', 'ok');
+    } else if (cmd === 'apiImport') {
+      AppWindows.open('debugapi');
+      setTimeout(function () {
+        var f = document.querySelector('#c4ApiFile'); if (f) f.click();
+        t4123Log('apiImport: choose a JSON file', 'warn');
+      }, 160);
+    } else if (cmd === 'dumpState') {
+      t4123Log('dumpState: ' + JSON.stringify(VTESTER4123.s), 'ok');
+    } else if (cmd === 'dumpWindows') {
+      var ws = t4123VisibleWindows().map(function (w) {
+        return (w.dataset.type || 'window') + ' [' + Math.round(w.offsetWidth) + 'x' + Math.round(w.offsetHeight) + ']';
+      });
+      t4123Log('dumpWindows (' + ws.length + '): ' + ws.join(', '), 'ok');
+    } else if (cmd === 'logLevel') {
+      if (['debug', 'info', 'warn', 'error'].indexOf(val) >= 0) {
+        VTESTER4123.s.logLevel = val; t4123Save(); t4123Log('logLevel: ' + val, 'ok');
+      } else t4123Log('logLevel: usage logLevel debug|info|warn|error', 'err');
+    } else if (cmd === 'watchAdd') {
+      if (!val) { t4123Log('watchAdd: usage watchAdd <expression>', 'err'); return; }
+      VTESTER4123.watchExpr = val;
+      if (VTESTER4123.watchTimer) clearInterval(VTESTER4123.watchTimer);
+      VTESTER4123.watchTimer = setInterval(function () {
+        try { t4123Log('watch ' + VTESTER4123.watchExpr + ' = ' + String(t4123SafeEval(VTESTER4123.watchExpr)), 'debug'); }
+        catch (e) { t4123Log('watch blocked: ' + e.message + ' (arithmetic only)', 'err'); }
+      }, 2000);
+      t4123Log('watchAdd: ' + val, 'ok');
+    } else if (cmd === 'watchClear') {
+      if (VTESTER4123.watchTimer) clearInterval(VTESTER4123.watchTimer);
+      VTESTER4123.watchTimer = null; VTESTER4123.watchExpr = '';
+      t4123Log('watchClear: stopped', 'ok');
+    } else if (cmd === 'fileInfo' || cmd === 'fileHash') {
+      var inp = document.createElement('input'); inp.type = 'file'; inp.style.display = 'none';
+      document.body.appendChild(inp);
+      inp.onchange = function () {
+        var f = inp.files && inp.files[0]; if (!f) return;
+        if (cmd === 'fileInfo') {
+          t4123Log('fileInfo: ' + f.name + ' · ' + f.size + ' B · ' + (f.type || 'unknown') + ' · ' + f.lastModified, 'ok');
+        } else if (window.crypto && crypto.subtle) {
+          f.arrayBuffer().then(function (buf) { return crypto.subtle.digest('SHA-256', buf); })
+            .then(function (d) {
+              var hex = Array.prototype.map.call(new Uint8Array(d), function (b) {
+                return ('0' + b.toString(16)).slice(-2);
+              }).join('');
+              t4123Log('fileHash SHA-256 ' + f.name + ': ' + hex, 'ok');
+            }).catch(function (e) { t4123Log('fileHash error: ' + e.message, 'err'); });
+        } else t4123Log('fileHash: Web Crypto unavailable', 'err');
+        inp.remove();
+      };
+      inp.click();
+      t4123Log(cmd + ': choose a file', 'warn');
+    } else if (cmd === 'fileExport') {
+      t4123Download(VTESTER4123.apiLog.map(function (l) {
+        return '[' + l.t + '] ' + l.l.toUpperCase() + ' ' + l.m;
+      }).join('\n'), 'simfliter-api-log.txt', 'text/plain');
+      t4123Log('fileExport: log saved', 'ok');
+    } else if (cmd === 'buildInfo') {
+      AppWindows.open('buildinfo'); t4123Log('buildInfo: ' + VTESTER4123.version, 'ok');
+    } else if (cmd === 'checkAll') {
+      var checks = typeof v34bChecks === 'function' ? v34bChecks() : [];
+      var pass = checks.filter(function (c) { return c[1]; }).length;
+      t4123Log('checkAll: ' + pass + '/' + checks.length + ' checks passed', pass === checks.length ? 'ok' : 'warn');
+    } else if (cmd === 'localeCheck') {
+      var probe = ['c4_app_conn', 'c4_app_perf', 'c4_app_api', 'welcome_body_4123'];
+      var missing = probe.filter(function (k) { return _t(k) === k; });
+      t4123Log('localeCheck: ' + (probe.length - missing.length) + '/' + probe.length + ' keys' +
+        (missing.length ? ' missing ' + missing.join(',') : ''), missing.length ? 'warn' : 'ok');
+    } else if (cmd === 'openApi') {
+      AppWindows.open('debugapi'); t4123Log('openApi: opened', 'ok');
+    }
+  }
+
+  /* ============================================================
+     5. 注册到外壳
+     ============================================================ */
+  var c4RenderOld = AppWindows._renderContent;
+  AppWindows._renderContent = function (win, type, opts) {
+    var body = win.querySelector('.win-body');
+    if (type === 'connectionhub') return t4123RenderConnection(body);
+    if (type === 'perfcenter') return t4123RenderPerf(body);
+    if (type === 'debugapi') return t4123RenderApi(body);
+    return c4RenderOld.call(this, win, type, opts);
+  };
+  var c4TitleOld = AppWindows._defaultTitle;
+  AppWindows._defaultTitle = function (type) {
+    if (type === 'connectionhub') return t4123T('c4_app_conn');
+    if (type === 'perfcenter') return t4123T('c4_app_perf');
+    if (type === 'debugapi') return t4123T('c4_app_api');
+    return c4TitleOld.call(this, type);
+  };
+  var c4IconOld = AppWindows._defaultIcon;
+  AppWindows._defaultIcon = function (type) {
+    if (type === 'connectionhub') return c4Icon('#0067c0', 'NET');
+    if (type === 'perfcenter') return c4Icon('#0f9d58', 'FPS');
+    if (type === 'debugapi') return c4Icon('#e3008c', 'API');
+    return c4IconOld.call(this, type);
+  };
+  function c4Icon(color, glyph) {
+    return '<svg viewBox="0 0 24 24"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="5.4" fill="' + color +
+      '"/><text x="12" y="16" text-anchor="middle" font-size="6.2" font-weight="700" fill="#fff">' + glyph + '</text></svg>';
+  }
+  if (typeof V27 !== 'undefined') V27.types = V27.types.concat(VTESTER4123.types);
+  if (typeof V231_CATS !== 'undefined') {
+    VTESTER4123.types.forEach(function (t) { V231_CATS[t] = 'system'; });
+  }
+  if (typeof V34B2_PAGES !== 'undefined') {
+    V34B2_PAGES.splice(1, 0, ['tester4123', 'set_tester4123',
+      '<svg viewBox="0 0 16 16"><path d="M2 8h3l2-4 2 8 2-4h3" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>']);
+  }
+  var c4BuildOld = v34b2BuildPage;
+  v34b2BuildPage = function (body, page) {
+    if (page === 'tester4123' && typeof v34b2Group === 'function') {
+      var h = {}; V34B2.handlers = h;
+      h.conn = function () { AppWindows.open('connectionhub'); };
+      h.perf = function () { AppWindows.open('perfcenter'); };
+      h.api = function () { AppWindows.open('debugapi'); };
+      return [v34b2Group(_t('set_tester4123'), [
+        v34b2Link('conn', _t('c4_app_conn'), _t('c4_conn_link_d')),
+        v34b2Link('perf', _t('c4_app_perf'), _t('c4_perf_link_d')),
+        v34b2Link('api', _t('c4_app_api'), _t('c4_api_link_d'))
+      ])];
+    }
+    return c4BuildOld.call(this, body, page);
+  };
+  var c4ChecksOld = v34bChecks;
+  v34bChecks = function () {
+    return c4ChecksOld().concat([
+      ['t4123_c_conn', typeof t4123ConnectionReport === 'function'],
+      ['t4123_c_probe', typeof t4123ProbeLocalhost === 'function'],
+      ['t4123_c_ui', typeof t4123ApplyUi === 'function'],
+      ['t4123_c_perf', typeof t4123Benchmark === 'function' && typeof t4123StartPerf === 'function'],
+      ['t4123_c_api', C4_ARGS.length >= 60],
+      ['t4123_c_term', typeof t4123RenderApi === 'function']
+    ]);
+  };
+  var c4CmdsOld = v27Commands;
+  v27Commands = function () {
+    return c4CmdsOld().concat([
+      { id: 'app:connectionhub', group: 'apps', label: _t('c4_app_conn'), mark: 'NET' },
+      { id: 'app:perfcenter', group: 'apps', label: _t('c4_app_perf'), mark: 'FPS' },
+      { id: 'app:debugapi', group: 'apps', label: _t('c4_app_api'), mark: 'API' }
+    ]);
+  };
+  document.addEventListener('langchange', function () {
+    $$('.app-window').forEach(function (win) {
+      var type = win.dataset.type;
+      if (VTESTER4123.types.indexOf(type) >= 0) AppWindows._renderContent(win, type, {});
+    });
+  });
+  window.addEventListener('online', function () { t4123Log('network: online', 'ok'); });
+  window.addEventListener('offline', function () { t4123Log('network: offline', 'warn'); });
+
+  setTimeout(function () {
+    t4123ApplyUi();
+    if (VTESTER4123.launched) return;
+    VTESTER4123.launched = true;
+    var p = new URLSearchParams(location.search);
+    var raw = p.get('api') || p.get('debug') || p.get('args') || '';
+    if (!raw && p.get('devtools')) raw = 'apiHelp';
+    var args = raw.split(/[,\s]+/).filter(Boolean);
+    if (!args.length) return;
+    var fresh = args.filter(function (a) { return C4_LEGACY.indexOf(t4123ArgValue(a).cmd) < 0; });
+    if (!fresh.length) return;
+    AppWindows.open('debugapi');
+    setTimeout(function () {
+      fresh.forEach(function (a) { t4123Log('startup: ' + a); t4123RunArg(a, null); });
+    }, 180);
+  }, 90);
+
+  window.__simulator4123 = VTESTER4123;
+  window.__simfliterDebugApi = { args: C4_ARGS, groups: C4_GROUPS, run: t4123RunArg };
+
+/* ============================================================
+     Windows Simulator Tester 26310.5647
+     Weather 2.0 / Date hub / Copilot Extreme / Install 2.0 / Browser Ultra
+     ============================================================ */
+  var VTESTER5647 = {
+    version: '36.0.26310.5647',
+    types: ['weather2', 'datehub', 'copilotx', 'installer2', 'browserx'],
+    key: 'win11_tester5647_state'
+  };
+  var V5647_WX = {
+    city: 'Beijing', lat: 39.9042, lon: 116.4074, unit: 'C', cache: {}, data: null, busy: false
+  };
+  var V5647_DATE = { cursor: null, selected: null };
+  var V5647_CHAT = { sessions: [], active: 0, busy: false };
+  var V5647_I2 = { installed: [], queue: [], log: [], diskUsed: 64, timer: null };
+  var V5647_B2 = {
+    tabs: [], seq: 1, active: 1, history: [], bookmarks: [], downloads: [],
+    snapshots: [], panel: '', dark: false, split: false, reading: false, find: '', second: ''
+  };
+
+  function v5647T(k, arg) {
+    var v = _t(k) || k;
+    return arg == null ? v : String(v).replace('{n}', String(arg));
+  }
+  function v5647Esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function v5647Save() {
+    try {
+      localStorage.setItem(VTESTER5647.key, JSON.stringify({
+        wx: { city: V5647_WX.city, lat: V5647_WX.lat, lon: V5647_WX.lon, unit: V5647_WX.unit },
+        chat: V5647_CHAT.sessions,
+        installer: { installed: V5647_I2.installed, diskUsed: V5647_I2.diskUsed, log: V5647_I2.log.slice(0, 60) },
+        browser: { history: V5647_B2.history, bookmarks: V5647_B2.bookmarks,
+                   downloads: V5647_B2.downloads, snapshots: V5647_B2.snapshots }
+      }));
+    } catch (e) {}
+  }
+  try {
+    var _s5647 = JSON.parse(localStorage.getItem(VTESTER5647.key) || '{}');
+    if (_s5647 && typeof _s5647 === 'object') {
+      if (_s5647.wx) {
+        if (_s5647.wx.city) V5647_WX.city = _s5647.wx.city;
+        if (_s5647.wx.lat) V5647_WX.lat = _s5647.wx.lat;
+        if (_s5647.wx.lon) V5647_WX.lon = _s5647.wx.lon;
+        if (_s5647.wx.unit) V5647_WX.unit = _s5647.wx.unit;
+      }
+      if (Array.isArray(_s5647.chat) && _s5647.chat.length) V5647_CHAT.sessions = _s5647.chat;
+      if (_s5647.installer) {
+        if (Array.isArray(_s5647.installer.installed)) V5647_I2.installed = _s5647.installer.installed;
+        if (typeof _s5647.installer.diskUsed === 'number') V5647_I2.diskUsed = _s5647.installer.diskUsed;
+        if (Array.isArray(_s5647.installer.log)) V5647_I2.log = _s5647.installer.log;
+      }
+      if (_s5647.browser) {
+        ['history', 'bookmarks', 'downloads', 'snapshots'].forEach(function (k) {
+          if (Array.isArray(_s5647.browser[k])) V5647_B2[k] = _s5647.browser[k];
+        });
+      }
+    }
+  } catch (e) {}
+  function v5647Download(data, name, type) {
+    try {
+      var url = URL.createObjectURL(new Blob([data], { type: type || 'application/json;charset=utf-8' }));
+      var a = document.createElement('a'); a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    } catch (e) {}
+  }
+  function v5647Toast(msg) { if (typeof toast === 'function') { try { toast(msg); } catch (e) {} } }
+  function v5647Head(title, sub, extra) {
+    return '<div class="v5647-head"><div><h2>' + v5647Esc(title) + '</h2><p>' + v5647Esc(sub) +
+      '</p></div><div class="v5647-chips">' + (extra || '') + '</div></div>';
+  }
+  function v5647Chip(text, cls) {
+    return '<span class="v5647-chip' + (cls ? ' ' + cls : '') + '">' + v5647Esc(text) + '</span>';
+  }
+  function v5647Icon(color, glyph) {
+    return '<svg viewBox="0 0 24 24"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="5.4" fill="' +
+      color + '"/><text x="12" y="16" text-anchor="middle" font-size="6.4" font-weight="700" fill="#fff">' +
+      v5647Esc(glyph) + '</text></svg>';
+  }
+  function v5647Copy(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text);
+      else {
+        var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
+        ta.select(); document.execCommand('copy'); ta.remove();
+      }
+    } catch (e) {}
+  }
+
+  /* ============================================================
+     1. Weather 2.0 — real geocoding + forecast, offline fallback
+     ============================================================ */
+  var W2_PRESETS = [
+    { c: 'Beijing', lat: 39.9042, lon: 116.4074 },
+    { c: 'Shanghai', lat: 31.2304, lon: 121.4737 },
+    { c: 'Tokyo', lat: 35.6762, lon: 139.6503 },
+    { c: 'London', lat: 51.5074, lon: -0.1278 },
+    { c: 'New York', lat: 40.7128, lon: -74.0060 }
+  ];
+  function w2CodeKey(code) {
+    code = Number(code) || 0;
+    if (code === 0) return 'w2_code_0';
+    if (code === 1) return 'w2_code_1';
+    if (code === 2) return 'w2_code_2';
+    if (code === 3) return 'w2_code_3';
+    if (code === 45 || code === 48) return code === 45 ? 'w2_code_45' : 'w2_code_48';
+    if (code >= 51 && code <= 57) return 'w2_code_51';
+    if (code >= 61 && code <= 67) return 'w2_code_61';
+    if (code >= 71 && code <= 77) return 'w2_code_71';
+    if (code >= 80 && code <= 82) return 'w2_code_80';
+    if (code >= 95) return 'w2_code_95';
+    return 'w2_code_2';
+  }
+  function w2Symbol(code) {
+    code = Number(code) || 0;
+    if (code === 0 || code === 1) return '☀';
+    if (code === 2 || code === 3) return '☁';
+    if (code === 45 || code === 48) return '≋';
+    if (code >= 71 && code <= 77) return '❄';
+    if (code >= 95) return '⚡';
+    return '☂';
+  }
+  function w2Seed(city) {
+    var h = 0, s = String(city || 'city');
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 997;
+    return h;
+  }
+  function w2Simulated(city) {
+    var seed = w2Seed(city), now = new Date(), base = 6 + (seed % 22), hourly = [], daily = [];
+    for (var h = 0; h < 24; h++) {
+      var t = new Date(now.getTime() + h * 3600000);
+      hourly.push({ time: t.getHours() + ':00', temp: +(base + Math.sin((h + seed % 6) / 4) * 4).toFixed(1),
+                    pop: (seed + h * 7) % 70, code: [0, 1, 2, 3, 61][(seed + h) % 5] });
+    }
+    var names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    for (var d = 0; d < 7; d++) {
+      var dt = new Date(now.getTime() + d * 86400000);
+      daily.push({ date: (dt.getMonth() + 1) + '/' + dt.getDate(), day: d === 0 ? v5647T('d2_today') : names[dt.getDay()],
+                   max: +(base + 3 + (d % 3)).toFixed(1), min: +(base - 4 + (d % 2)).toFixed(1),
+                   pop: (seed + d * 11) % 80, code: [0, 2, 61, 1, 3, 71, 2][(seed + d) % 7] });
+    }
+    return { city: city, demo: true, temp: base, feels: base - 1, humidity: 35 + seed % 45,
+             wind: 4 + seed % 18, precip: (seed % 9) / 10, code: hourly[0].code,
+             hourly: hourly, daily: daily, updated: new Date().toLocaleTimeString() };
+  }
+  function w2FetchJson(url, cb) {
+    var done = false;
+    var timer = setTimeout(function () { if (!done) { done = true; cb(null, 'timeout'); } }, 6000);
+    try {
+      fetch(url).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (j) {
+        if (done) return; done = true; clearTimeout(timer); cb(j, null);
+      }).catch(function (e) {
+        if (done) return; done = true; clearTimeout(timer); cb(null, e && e.message || String(e));
+      });
+    } catch (e) { if (!done) { done = true; clearTimeout(timer); cb(null, e.message); } }
+  }
+  function w2LoadCity(city, cb) {
+    city = String(city || '').trim();
+    if (!city) { cb(null, 'empty'); return; }
+    var cached = V5647_WX.cache[city.toLowerCase()];
+    if (cached && Date.now() - cached.at < 600000) { cb(cached.data, null); return; }
+    var url = 'https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(city) +
+      '&count=1&language=zh&format=json';
+    w2FetchJson(url, function (geo, err) {
+      var place = geo && geo.results && geo.results[0];
+      if (!place) { cb(null, err || 'notfound'); return; }
+      var f = 'https://api.open-meteo.com/v1/forecast?latitude=' + place.latitude + '&longitude=' + place.longitude +
+        '&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m' +
+        '&hourly=temperature_2m,precipitation_probability,weather_code' +
+        '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+        '&timezone=auto&forecast_days=7';
+      w2FetchJson(f, function (j, err2) {
+        if (!j || !j.current) { cb(null, err2 || 'forecast'); return; }
+        var c = j.current, hourly = [], daily = [];
+        for (var h = 0; h < 24 && j.hourly && h < j.hourly.time.length; h++) {
+          hourly.push({ time: String(j.hourly.time[h]).slice(11, 16) || String(j.hourly.time[h]).slice(-5),
+                        temp: j.hourly.temperature_2m[h], pop: j.hourly.precipitation_probability[h] || 0,
+                        code: j.hourly.weather_code[h] });
+        }
+        if (j.daily) for (var d = 0; d < j.daily.time.length; d++) {
+          var dt = new Date(j.daily.time[d] + 'T12:00:00');
+          daily.push({ date: j.daily.time[d].slice(5), day: d === 0 ? v5647T('d2_today') :
+            ['d2_mon','d2_tue','d2_wed','d2_thu','d2_fri','d2_sat','d2_sun'][(dt.getDay() + 6) % 7] &&
+            v5647T(['d2_mon','d2_tue','d2_wed','d2_thu','d2_fri','d2_sat','d2_sun'][(dt.getDay() + 6) % 7]),
+                       max: j.daily.temperature_2m_max[d], min: j.daily.temperature_2m_min[d],
+                       pop: j.daily.precipitation_probability_max[d] || 0, code: j.daily.weather_code[d] });
+        }
+        var data = { city: place.name || city, demo: false, temp: c.temperature_2m, feels: c.apparent_temperature,
+                     humidity: c.relative_humidity_2m, wind: c.wind_speed_10m, precip: c.precipitation,
+                     code: c.weather_code, hourly: hourly, daily: daily, updated: new Date().toLocaleTimeString(),
+                     lat: place.latitude, lon: place.longitude };
+        V5647_WX.cache[city.toLowerCase()] = { at: Date.now(), data: data };
+        cb(data, null);
+      });
+    });
+  }
+  function w2Temp(t) {
+    var n = Number(t) || 0;
+    if (V5647_WX.unit === 'F') n = n * 9 / 5 + 32;
+    return Math.round(n) + '°';
+  }
+  function w2Render(body) {
+    if (!body) return;
+    var data = V5647_WX.data || w2Simulated(V5647_WX.city);
+    body.className = 'v29-app v5647-app v5647-weather';
+    body.innerHTML = v5647Head(v5647T('c5_app_weather'), v5647T('wn5647_weather_d'),
+      v5647Chip(v5647T('w2_unit') + ': ' + v5647T(V5647_WX.unit === 'F' ? 'w2_fahrenheit' : 'w2_celsius'), 'green') +
+      v5647Chip(data.demo ? v5647T('w2_demo') : v5647T('w2_updated') + ' ' + v5647Esc(data.updated), data.demo ? 'amber' : '')) +
+      '<div class="v5647-tools"><input id="w2City" class="v5647-input" type="text" value="' + v5647Esc(V5647_WX.city) +
+        '" placeholder="' + v5647Esc(v5647T('w2_search_ph')) + '">' +
+        '<button class="v5647-btn primary" id="w2Go">' + v5647Esc(v5647T('w2_search')) + '</button>' +
+        '<button class="v5647-btn" id="w2Refresh">' + v5647Esc(v5647T('w2_refresh')) + '</button>' +
+        '<button class="v5647-btn tiny" data-w2unit="C">' + v5647Esc(v5647T('w2_celsius')) + '</button>' +
+        '<button class="v5647-btn tiny" data-w2unit="F">' + v5647Esc(v5647T('w2_fahrenheit')) + '</button>' +
+        '<button class="v5647-btn tiny" id="w2Copy">' + v5647Esc(v5647T('w2_copy')) + '</button></div>' +
+      '<div class="w2-citychips">' + W2_PRESETS.map(function (p) {
+        return '<button data-w2city="' + v5647Esc(p.c) + '">' + v5647Esc(p.c) + '</button>'; }).join('') + '</div>' +
+      '<div class="w2-hero" style="margin-top:10px"><div class="w2-icon">' + w2Symbol(data.code) + '</div>' +
+        '<div><div class="w2-temp">' + w2Temp(data.temp) + '</div><small>' + v5647Esc(v5647T(w2CodeKey(data.code))) +
+        ' · ' + v5647Esc(data.city) + '</small></div>' +
+        '<div style="margin-left:auto;font-size:9.5px;line-height:1.9">' +
+          v5647Esc(v5647T('w2_feels')) + ': ' + w2Temp(data.feels) + '<br>' +
+          v5647Esc(v5647T('w2_humidity')) + ': ' + (data.humidity == null ? '—' : data.humidity + '%') + '<br>' +
+          v5647Esc(v5647T('w2_wind')) + ': ' + (data.wind == null ? '—' : data.wind + ' km/h') + '<br>' +
+          v5647Esc(v5647T('w2_precip')) + ': ' + (data.precip == null ? '—' : data.precip + ' mm') +
+        '</div></div>' +
+      (data.demo ? '<div class="v5647-note v5647-warn">' + v5647Esc(v5647T('w2_demo')) + '</div>' : '') +
+      '<h3 style="margin-top:14px">' + v5647Esc(v5647T('w2_hourly')) + '</h3>' +
+      '<div class="w2-hours">' + (data.hourly || []).map(function (h) {
+        return '<div class="w2-hour"><span>' + v5647Esc(h.time) + '</span><div>' + w2Symbol(h.code) +
+          '</div><b>' + w2Temp(h.temp) + '</b><span>' + (h.pop || 0) + '%</span></div>';
+      }).join('') + '</div>' +
+      '<div class="v5647-grid"><div class="v5647-panel"><h3>' + v5647Esc(v5647T('w2_daily')) + '</h3>' +
+        (data.daily || []).map(function (d) {
+          return '<div class="w2-day"><span>' + w2Symbol(d.code) + '</span><span class="d">' + v5647Esc(d.day) +
+            '</span><span class="r">' + (d.pop || 0) + '%</span><b>' + w2Temp(d.max) + '</b><span class="r">' +
+            w2Temp(d.min) + '</span></div>'; }).join('') + '</div>' +
+        '<div class="v5647-panel"><h3>' + v5647Esc(v5647T('wn5647_note')) + '</h3><p>' +
+          v5647Esc(v5647T('wn5647_note_d')) + '</p><div class="v5647-note">' + v5647Esc(v5647T('x2_offline')) +
+          '</div><div class="v5647-tools"><button class="v5647-btn tiny" data-open-app="datehub">' +
+          v5647Esc(v5647T('c5_app_date')) + '</button><button class="v5647-btn tiny" data-open-app="copilotx">' +
+          v5647Esc(v5647T('c5_app_copilot')) + '</button></div></div></div>';
+
+    function go(city) {
+      if (!city || V5647_WX.busy) return;
+      V5647_WX.busy = true; V5647_WX.city = city;
+      w2LoadCity(city, function (data2, err) {
+        V5647_WX.busy = false;
+        if (data2) {
+          V5647_WX.data = data2;
+          if (data2.lat) { V5647_WX.lat = data2.lat; V5647_WX.lon = data2.lon; }
+          v5647Save();
+        } else {
+          V5647_WX.data = w2Simulated(city);
+          v5647Toast(err === 'notfound' ? v5647T('w2_no_city') : v5647T('w2_fail'));
+        }
+        w2Render(body);
+      });
+    }
+    body.querySelector('#w2Go').onclick = function () { go(body.querySelector('#w2City').value); };
+    body.querySelector('#w2City').onkeydown = function (e) { if (e.key === 'Enter') go(this.value); };
+    body.querySelector('#w2Refresh').onclick = function () {
+      V5647_WX.cache = {}; go(V5647_WX.city);
+    };
+    body.querySelector('#w2Copy').onclick = function () {
+      v5647Copy(JSON.stringify(data, null, 2)); v5647Toast(v5647T('w2_copied'));
+    };
+    body.querySelectorAll('[data-w2unit]').forEach(function (b) {
+      b.className = 'v5647-btn tiny' + (V5647_WX.unit === b.dataset.w2unit ? ' on' : '');
+      b.onclick = function () { V5647_WX.unit = b.dataset.w2unit; v5647Save(); w2Render(body); };
+    });
+    body.querySelectorAll('[data-w2city]').forEach(function (b) {
+      b.onclick = function () { go(b.dataset.w2city); };
+    });
+    body.querySelectorAll('[data-open-app]').forEach(function (b) {
+      b.onclick = function () { AppWindows.open(b.dataset.openApp); };
+    });
+  }
+
+  /* ============================================================
+     2. Date hub — month calendar, live clock and local events
+     ============================================================ */
+  function d2Today() { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  if (!V5647_DATE.cursor) V5647_DATE.cursor = d2Today();
+  if (!V5647_DATE.selected) V5647_DATE.selected = d2Today();
+  function d2Key(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function d2Events() {
+    try { return JSON.parse(localStorage.getItem('win11_tester5647_events') || '{}') || {}; } catch (e) { return {}; }
+  }
+  function d2SaveEvents(obj) {
+    try { localStorage.setItem('win11_tester5647_events', JSON.stringify(obj)); } catch (e) {}
+  }
+  function d2WeekNo(d) {
+    var t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    t.setDate(t.getDate() + 4 - (t.getDay() || 7));
+    var y0 = new Date(t.getFullYear(), 0, 1);
+    return Math.ceil((((t - y0) / 86400000) + 1) / 7);
+  }
+  function d2Render(body) {
+    if (!body) return;
+    var cursor = V5647_DATE.cursor, sel = V5647_DATE.selected, events = d2Events();
+    var y = cursor.getFullYear(), m = cursor.getMonth();
+    var first = new Date(y, m, 1), offset = (first.getDay() + 6) % 7;
+    var days = new Date(y, m + 1, 0).getDate(), cells = [];
+    for (var i = 0; i < 42; i++) {
+      var d = new Date(y, m, i - offset + 1), inMonth = d.getMonth() === m;
+      var cls = [inMonth ? '' : 'out', d2Key(d) === d2Key(d2Today()) ? 'today' : '',
+                 d2Key(d) === d2Key(sel) ? 'sel' : '', (events[d2Key(d)] || []).length ? 'has' : ''].join(' ');
+      cells.push('<td class="' + cls.trim() + '" data-d2day="' + d2Key(d) + '">' + d.getDate() + '</td>');
+    }
+    var wd = ['d2_mon','d2_tue','d2_wed','d2_thu','d2_fri','d2_sat','d2_sun'];
+    var selEvents = events[d2Key(sel)] || [];
+    var diff = Math.round((sel - d2Today()) / 86400000);
+    var doy = Math.floor((sel - new Date(sel.getFullYear(), 0, 0)) / 86400000);
+    body.className = 'v29-app v5647-app v5647-date';
+    body.innerHTML = v5647Head(v5647T('c5_app_date'), v5647T('wn5647_date_d'),
+      v5647Chip(v5647T('d2_week') + ' ' + d2WeekNo(sel), 'green')) +
+      '<div class="v5647-grid"><div class="v5647-panel"><div class="d2-clock" id="d2Clock"></div>' +
+        '<div class="d2-datebig" id="d2DateBig"></div>' +
+        '<div class="v5647-row"><b>' + v5647Esc(v5647T('d2_timezone')) + '</b><span>' +
+          v5647Esc(Intl.DateTimeFormat().resolvedOptions().timeZone || 'local') + '</span></div>' +
+        '<div class="v5647-row"><b>' + v5647Esc(v5647T('d2_day_of_year')) + '</b><span>' + doy + '</span></div>' +
+        '<div class="v5647-row"><b>' + v5647Esc(v5647T('d2_days_left')) + '</b><span>' +
+          (diff > 0 ? '+' + diff : diff) + '</span></div>' +
+        '<div class="v5647-tools"><button class="v5647-btn tiny" id="d2Jump">' + v5647Esc(v5647T('d2_jump')) + '</button></div>' +
+      '</div><div class="v5647-panel"><div class="v5647-tools" style="justify-content:space-between">' +
+        '<button class="v5647-btn tiny" id="d2Prev">' + v5647Esc(v5647T('d2_prev')) + '</button>' +
+        '<b style="font-size:11px">' + y + ' / ' + String(m + 1).padStart(2, '0') + '</b>' +
+        '<button class="v5647-btn tiny" id="d2Next">' + v5647Esc(v5647T('d2_next')) + '</button></div>' +
+        '<table class="d2-cal"><thead><tr>' + wd.map(function (k) { return '<th>' + v5647Esc(v5647T(k)) + '</th>'; }).join('') +
+        '</tr></thead><tbody>' + cells.join('') + '</tbody></table></div></div>' +
+      '<div class="v5647-panel wide"><h3>' + v5647Esc(v5647T('d2_selected')) + ': ' + d2Key(sel) + '</h3>' +
+        '<div class="v5647-tools"><input id="d2Event" class="v5647-input" type="text" placeholder="' +
+          v5647Esc(v5647T('d2_event_ph')) + '"><button class="v5647-btn primary" id="d2Add">' +
+          v5647Esc(v5647T('d2_add')) + '</button></div>' +
+        '<div class="v5647-scroll">' + (selEvents.length ? selEvents.map(function (ev, idx) {
+          return '<div class="d2-event"><span>' + v5647Esc(ev) + '</span><button class="v5647-btn tiny danger" data-d2del="' +
+            idx + '">' + v5647Esc(v5647T('d2_delete')) + '</button></div>'; }).join('') :
+          '<div class="v5647-empty">' + v5647Esc(v5647T('d2_no_event')) + '</div>') + '</div></div>';
+    function tick() {
+      var c = body.querySelector('#d2Clock'), b = body.querySelector('#d2DateBig');
+      if (c) c.textContent = new Date().toLocaleTimeString();
+      if (b) b.textContent = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+    }
+    tick();
+    var timer = setInterval(function () { if (!body.isConnected || !body.querySelector('#d2Clock')) { clearInterval(timer); return; } tick(); }, 1000);
+    body.querySelector('#d2Prev').onclick = function () { V5647_DATE.cursor = new Date(y, m - 1, 1); d2Render(body); };
+    body.querySelector('#d2Next').onclick = function () { V5647_DATE.cursor = new Date(y, m + 1, 1); d2Render(body); };
+    body.querySelector('#d2Jump').onclick = function () {
+      V5647_DATE.cursor = d2Today(); V5647_DATE.selected = d2Today(); d2Render(body);
+    };
+    body.querySelectorAll('[data-d2day]').forEach(function (td) {
+      td.onclick = function () {
+        var p = td.dataset.d2day.split('-');
+        V5647_DATE.selected = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        V5647_DATE.cursor = new Date(V5647_DATE.selected.getFullYear(), V5647_DATE.selected.getMonth(), 1);
+        d2Render(body);
+      };
+    });
+    body.querySelector('#d2Add').onclick = function () {
+      var input = body.querySelector('#d2Event'), val = (input.value || '').trim();
+      if (!val) return;
+      var all = d2Events(), k = d2Key(V5647_DATE.selected);
+      if (!all[k]) all[k] = [];
+      all[k].push(val); d2SaveEvents(all); d2Render(body);
+    };
+    body.querySelectorAll('[data-d2del]').forEach(function (b) {
+      b.onclick = function () {
+        var all = d2Events(), k = d2Key(V5647_DATE.selected), idx = Number(b.dataset.d2del);
+        if (all[k]) { all[k].splice(idx, 1); if (!all[k].length) delete all[k]; }
+        d2SaveEvents(all); d2Render(body);
+      };
+    });
+  }
+
+  /* ============================================================
+     3. Copilot Extreme — sessions, suggestions and real actions
+     ============================================================ */
+  function x2Ensure() {
+    if (!V5647_CHAT.sessions.length) {
+      V5647_CHAT.sessions = [{ title: 'Copilot', messages: [{ role: 'ai', text: v5647T('x2_hello'), ts: Date.now() }] }];
+    }
+    if (!V5647_CHAT.sessions[V5647_CHAT.active]) V5647_CHAT.active = 0;
+  }
+  function x2Reply(text) {
+    var low = String(text).toLowerCase();
+    if (/天气|weather|气温|温度/.test(low)) {
+      var m = String(text).match(/([\u4e00-\u9fa5A-Za-z]+)(?:的)?天气/);
+      var city = m ? m[1] : (/shanghai|上海/.test(low) ? 'Shanghai' : 'Beijing');
+      V5647_WX.city = city; V5647_WX.data = null; v5647Save();
+      AppWindows.open('weather2');
+      setTimeout(function () { w2LoadCity(city, function (d) {
+        V5647_WX.data = d || w2Simulated(city);
+        var w = document.querySelector('.app-window[data-type="weather2"] .win-body');
+        if (w) w2Render(w);
+      }); }, 120);
+      return { text: v5647T('x2_weather_reply', city), action: 'weather2' };
+    }
+    if (/日期|今天|date|calendar|日历/.test(low)) {
+      AppWindows.open('datehub');
+      return { text: v5647T('x2_date_reply', new Date().toLocaleDateString()), action: 'datehub' };
+    }
+    if (/安装|install|软件包/.test(low)) {
+      AppWindows.open('installer2');
+      return { text: v5647T('x2_install_reply'), action: 'installer2' };
+    }
+    if (/浏览器|browser|edge|网页/.test(low)) {
+      AppWindows.open('browserx');
+      return { text: v5647T('x2_browser_reply'), action: 'browserx' };
+    }
+    if (/主题|theme|深色|暗色|dark/.test(low)) {
+      document.body.dataset.theme = 'dark';
+      return { text: v5647T('x2_theme'), action: 'theme' };
+    }
+    if (/浅色|亮色|light/.test(low)) {
+      document.body.dataset.theme = 'light';
+      return { text: v5647T('x2_theme'), action: 'theme' };
+    }
+    if (/自动|auto/.test(low)) {
+      document.body.dataset.theme = 'auto';
+      return { text: v5647T('x2_theme'), action: 'theme' };
+    }
+    if (/打开|open/.test(low)) {
+      var map = [['天气', 'weather2'], ['weather', 'weather2'], ['日期', 'datehub'], ['date', 'datehub'],
+                 ['安装', 'installer2'], ['install', 'installer2'], ['浏览器', 'browserx'], ['browser', 'browserx'],
+                 ['诊断', 'debugapi'], ['连接', 'connectionhub']];
+      for (var i = 0; i < map.length; i++) {
+        if (low.indexOf(map[i][0]) >= 0) {
+          AppWindows.open(map[i][1]);
+          return { text: v5647T('x2_opened') + ': ' + map[i][1], action: map[i][1] };
+        }
+      }
+    }
+    if (/诊断|diagnostic|检查/.test(low)) {
+      AppWindows.open('debugapi');
+      return { text: v5647T('x2_opened') + ': debugapi', action: 'debugapi' };
+    }
+    return { text: v5647T('x2_unknown'), action: '' };
+  }
+  function x2Render(body) {
+    if (!body) return;
+    x2Ensure();
+    var s = V5647_CHAT.sessions[V5647_CHAT.active];
+    body.className = 'v29-app v5647-app v5647-copilot';
+    body.innerHTML = v5647Head(v5647T('c5_app_copilot'), v5647T('wn5647_copilot_d'),
+      v5647Chip(v5647T('x2_actions'), 'pink') + v5647Chip(v5647T('x2_offline'), 'green')) +
+      '<div class="x2-wrap"><div class="x2-side"><h4>' + v5647Esc(v5647T('x2_history')) + '</h4>' +
+        V5647_CHAT.sessions.map(function (ss, i) {
+          return '<div class="x2-session' + (i === V5647_CHAT.active ? ' on' : '') + '" data-x2ses="' + i + '">' +
+            v5647Esc(ss.title) + '</div>'; }).join('') +
+        '<div class="v5647-tools" style="flex-direction:column;align-items:stretch">' +
+          '<button class="v5647-btn tiny" id="x2New">' + v5647Esc(v5647T('x2_new')) + '</button>' +
+          '<button class="v5647-btn tiny" id="x2Export">' + v5647Esc(v5647T('x2_export')) + '</button>' +
+          '<button class="v5647-btn tiny danger" id="x2Clear">' + v5647Esc(v5647T('x2_clear')) + '</button>' +
+        '</div></div>' +
+      '<div class="x2-chat"><div class="x2-msgs" id="x2Msgs">' +
+        s.messages.map(function (msg) {
+          return '<div class="x2-msg ' + (msg.role === 'me' ? 'me' : 'ai') + '">' + v5647Esc(msg.text) +
+            '<small>' + v5647Esc(new Date(msg.ts).toLocaleTimeString()) + '</small></div>'; }).join('') +
+        '</div><div class="x2-suggest"><span style="font-size:8.5px;color:#7b8798">' + v5647Esc(v5647T('x2_suggest')) + ':</span>' +
+          ['x2_s1','x2_s2','x2_s3','x2_s4'].map(function (k) {
+            return '<button data-x2ask="' + k + '">' + v5647Esc(v5647T(k)) + '</button>'; }).join('') + '</div>' +
+        '<div class="x2-compose"><input id="x2Input" class="v5647-input" type="text" placeholder="' +
+          v5647Esc(v5647T('x2_placeholder')) + '"><button class="v5647-btn primary" id="x2Send">' +
+          v5647Esc(v5647T('x2_send')) + '</button><button class="v5647-btn" id="x2Copy">' +
+          v5647Esc(v5647T('x2_copy')) + '</button></div></div></div>';
+    var msgs = body.querySelector('#x2Msgs'); msgs.scrollTop = msgs.scrollHeight;
+    function send(text) {
+      text = String(text || '').trim();
+      if (!text || V5647_CHAT.busy) return;
+      var cur = V5647_CHAT.sessions[V5647_CHAT.active];
+      cur.messages.push({ role: 'me', text: text, ts: Date.now() });
+      if (cur.messages.length === 1 || cur.title === 'Copilot') cur.title = text.slice(0, 18);
+      V5647_CHAT.busy = true; x2Render(body);
+      setTimeout(function () {
+        var r = x2Reply(text);
+        V5647_CHAT.sessions[V5647_CHAT.active].messages.push({ role: 'ai', text: r.text, ts: Date.now() });
+        V5647_CHAT.busy = false; v5647Save(); x2Render(body);
+      }, 320);
+    }
+    body.querySelector('#x2Send').onclick = function () { send(body.querySelector('#x2Input').value); };
+    body.querySelector('#x2Input').onkeydown = function (e) { if (e.key === 'Enter') send(this.value); };
+    body.querySelectorAll('[data-x2ask]').forEach(function (b) {
+      b.onclick = function () { send(v5647T(b.dataset.x2ask)); };
+    });
+    body.querySelectorAll('[data-x2ses]').forEach(function (b) {
+      b.onclick = function () { V5647_CHAT.active = Number(b.dataset.x2ses); x2Render(body); };
+    });
+    body.querySelector('#x2New').onclick = function () {
+      V5647_CHAT.sessions.push({ title: 'Copilot', messages: [{ role: 'ai', text: v5647T('x2_hello'), ts: Date.now() }] });
+      V5647_CHAT.active = V5647_CHAT.sessions.length - 1; v5647Save(); x2Render(body);
+    };
+    body.querySelector('#x2Clear').onclick = function () {
+      V5647_CHAT.sessions = []; V5647_CHAT.active = 0; v5647Save(); x2Render(body);
+    };
+    body.querySelector('#x2Export').onclick = function () {
+      v5647Download(JSON.stringify(V5647_CHAT.sessions, null, 2), 'copilot-x-session.json');
+    };
+    body.querySelector('#x2Copy').onclick = function () {
+      var cur = V5647_CHAT.sessions[V5647_CHAT.active];
+      v5647Copy(cur.messages.map(function (m) { return m.role + ': ' + m.text; }).join('\n'));
+      v5647Toast(v5647T('b2_saved'));
+    };
+  }
+
+  /* ============================================================
+     4. Installation Simulation 2.0
+     ============================================================ */
+  var I2_PACKAGES = [
+    { id: 'w2', name: 'i2_p1', desc: 'i2_p1_d', version: '2.0.5647', size: 84, deps: [], color: '#0284c7', glyph: 'WX' },
+    { id: 'd2', name: 'i2_p2', desc: 'i2_p2_d', version: '2.0.5647', size: 61, deps: [], color: '#0f9d58', glyph: 'DT' },
+    { id: 'x2', name: 'i2_p3', desc: 'i2_p3_d', version: '3.1.5647', size: 156, deps: ['w2'], color: '#e3008c', glyph: 'AI' },
+    { id: 'b2', name: 'i2_p4', desc: 'i2_p4_d', version: '4.0.5647', size: 212, deps: [], color: '#0067c0', glyph: 'WB' },
+    { id: 'dev', name: 'i2_p5', desc: 'i2_p5_d', version: '1.8.5647', size: 348, deps: ['b2'], color: '#5a6779', glyph: 'DV' },
+    { id: 'a11y', name: 'i2_p6', desc: 'i2_p6_d', version: '1.2.5647', size: 47, deps: [], color: '#c28200', glyph: 'AC' }
+  ];
+  function i2Log(msg, cls) {
+    V5647_I2.log.unshift({ t: new Date().toLocaleTimeString(), m: String(msg), c: cls || '' });
+    V5647_I2.log = V5647_I2.log.slice(0, 80); v5647Save();
+  }
+  function i2Pkg(id) {
+    for (var i = 0; i < I2_PACKAGES.length; i++) if (I2_PACKAGES[i].id === id) return I2_PACKAGES[i];
+    return null;
+  }
+  function i2Start(id) {
+    var p = i2Pkg(id); if (!p) return;
+    if (V5647_I2.installed.indexOf(id) >= 0) return;
+    for (var q = 0; q < V5647_I2.queue.length; q++) if (V5647_I2.queue[q].id === id) return;
+    for (var d = 0; d < p.deps.length; d++) {
+      if (V5647_I2.installed.indexOf(p.deps[d]) < 0) {
+        i2Log(v5647T('i2_dep_missing') + ' ' + (i2Pkg(p.deps[d]) ? v5647T(i2Pkg(p.deps[d]).name) : p.deps[d]), 'err');
+        v5647Toast(v5647T('i2_dep_missing') + ' ' + p.deps[d]); return;
+      }
+    }
+    V5647_I2.queue.push({ id: id, progress: 0, paused: false });
+    i2Log(v5647T('i2_running') + ': ' + v5647T(p.name), 'ok');
+    if (!V5647_I2.timer) V5647_I2.timer = setInterval(i2Tick, 340);
+  }
+  function i2Tick() {
+    var changed = false;
+    for (var i = 0; i < V5647_I2.queue.length; i++) {
+      var q = V5647_I2.queue[i]; if (q.paused) continue;
+      q.progress = Math.min(100, q.progress + 3 + Math.floor(Math.random() * 7));
+      changed = true;
+      if (q.progress >= 100) {
+        var p = i2Pkg(q.id);
+        if (p) { V5647_I2.diskUsed = Math.min(256, V5647_I2.diskUsed + p.size / 1024); V5647_I2.installed.push(q.id); i2Log(v5647T('i2_done') + ': ' + v5647T(p.name), 'ok'); }
+        V5647_I2.queue.splice(i, 1); i--;
+      }
+    }
+    if (!V5647_I2.queue.length && V5647_I2.timer) { clearInterval(V5647_I2.timer); V5647_I2.timer = null; }
+    if (changed) {
+      v5647Save();
+      var b = document.querySelector('.app-window[data-type="installer2"] .win-body');
+      if (b) i2Render(b);
+    }
+  }
+  function i2Render(body) {
+    if (!body) return;
+    var free = Math.max(0, 256 - V5647_I2.diskUsed);
+    body.className = 'v29-app v5647-app v5647-installer';
+    body.innerHTML = v5647Head(v5647T('c5_app_install'), v5647T('wn5647_install_d'),
+      v5647Chip(v5647T('i2_free') + ': ' + free.toFixed(1) + ' GB', 'green') +
+      v5647Chip(V5647_I2.installed.length + '/' + I2_PACKAGES.length, '')) +
+      '<div class="v5647-panel wide"><div class="v5647-row"><b>' + v5647Esc(v5647T('i2_disk')) + '</b><span>' +
+        V5647_I2.diskUsed.toFixed(1) + ' / 256 GB</span></div><div class="i2-bar"><i style="width:' +
+        Math.min(100, V5647_I2.diskUsed / 256 * 100).toFixed(1) + '%"></i></div></div>' +
+      '<div class="v5647-grid"><div class="v5647-panel"><h3>' + v5647Esc(v5647T('i2_catalog')) + '</h3>' +
+        I2_PACKAGES.map(function (p) {
+          var installed = V5647_I2.installed.indexOf(p.id) >= 0;
+          var queued = null;
+          V5647_I2.queue.forEach(function (q) { if (q.id === p.id) queued = q; });
+          return '<div class="i2-pkg"><div class="ic" style="background:' + p.color + '">' + p.glyph + '</div>' +
+            '<div class="meta"><b>' + v5647Esc(v5647T(p.name)) + '</b><small>' + v5647Esc(v5647T(p.desc)) +
+            ' · ' + p.version + ' · ' + p.size + ' MB · ' + v5647Esc(v5647T('i2_deps')) + ': ' +
+            (p.deps.length ? p.deps.map(function (d) { return v5647T(i2Pkg(d).name); }).join(', ') : '—') + '</small></div>' +
+            (installed ? '<span class="v5647-chip green">' + v5647Esc(v5647T('i2_done')) + '</span>' :
+              queued ? '<span class="v5647-chip amber">' + Math.round(queued.progress) + '%</span>' :
+              '<button class="v5647-btn tiny primary" data-i2inst="' + p.id + '">' + v5647Esc(v5647T('i2_install')) + '</button>') +
+            '</div>'; }).join('') + '</div>' +
+      '<div class="v5647-panel"><h3>' + v5647Esc(v5647T('i2_queue')) + '</h3>' +
+        (V5647_I2.queue.length ? V5647_I2.queue.map(function (q) {
+          var p = i2Pkg(q.id);
+          return '<div class="i2-pkg"><div class="meta"><b>' + v5647Esc(p ? v5647T(p.name) : q.id) + '</b>' +
+            '<div class="i2-bar"><i style="width:' + Math.round(q.progress) + '%"></i></div></div>' +
+            '<div class="i2-prog"><span>' + Math.round(q.progress) + '%</span></div>' +
+            '<button class="v5647-btn tiny" data-i2pause="' + q.id + '">' +
+              v5647Esc(v5647T(q.paused ? 'i2_resume' : 'i2_pause')) + '</button>' +
+            '<button class="v5647-btn tiny danger" data-i2cancel="' + q.id + '">' +
+              v5647Esc(v5647T('i2_cancel')) + '</button></div>'; }).join('') :
+          '<div class="v5647-empty">' + v5647Esc(v5647T('i2_no_queue')) + '</div>') +
+        '<h3 style="margin-top:12px">' + v5647Esc(v5647T('i2_installed')) + '</h3>' +
+        (V5647_I2.installed.length ? V5647_I2.installed.map(function (id) {
+          var p = i2Pkg(id);
+          return '<div class="v5647-row"><b>' + v5647Esc(p ? v5647T(p.name) : id) + '</b>' +
+            '<button class="v5647-btn tiny danger" data-i2un="' + id + '">' + v5647Esc(v5647T('i2_uninstall')) + '</button></div>';
+        }).join('') : '<div class="v5647-empty">' + v5647Esc(v5647T('i2_no_installed')) + '</div>') +
+        '</div></div>' +
+      '<div class="v5647-panel wide"><div class="v5647-tools"><button class="v5647-btn tiny" id="i2Export">' +
+        v5647Esc(v5647T('i2_export')) + '</button><button class="v5647-btn tiny" id="i2Clear">' +
+        v5647Esc(v5647T('i2_clear_log')) + '</button><button class="v5647-btn tiny" id="i2Replay">' +
+        v5647Esc(v5647T('i2_replay')) + '</button></div><h3>' + v5647Esc(v5647T('i2_log')) + '</h3>' +
+        '<div class="i2-log">' + (V5647_I2.log.length ? V5647_I2.log.map(function (l) {
+          return '<div class="' + (l.c === 'ok' ? 'v5647-ok' : l.c === 'err' ? 'v5647-err' : '') + '"><span>' +
+            v5647Esc(l.t) + '</span>' + v5647Esc(l.m) + '</div>'; }).join('') : '') + '</div></div>';
+    body.querySelectorAll('[data-i2inst]').forEach(function (b) {
+      b.onclick = function () { i2Start(b.dataset.i2inst); i2Render(body); };
+    });
+    body.querySelectorAll('[data-i2pause]').forEach(function (b) {
+      b.onclick = function () {
+        V5647_I2.queue.forEach(function (q) { if (q.id === b.dataset.i2pause) q.paused = !q.paused; });
+        i2Render(body);
+      };
+    });
+    body.querySelectorAll('[data-i2cancel]').forEach(function (b) {
+      b.onclick = function () {
+        V5647_I2.queue = V5647_I2.queue.filter(function (q) { return q.id !== b.dataset.i2cancel; });
+        i2Log(v5647T('i2_failed') + ': ' + b.dataset.i2cancel, 'err'); i2Render(body);
+      };
+    });
+    body.querySelectorAll('[data-i2un]').forEach(function (b) {
+      b.onclick = function () {
+        V5647_I2.installed = V5647_I2.installed.filter(function (id) { return id !== b.dataset.i2un; });
+        var p = i2Pkg(b.dataset.i2un);
+        if (p) V5647_I2.diskUsed = Math.max(0, V5647_I2.diskUsed - p.size / 1024);
+        i2Log(v5647T('i2_uninstall') + ': ' + b.dataset.i2un, 'warn'); v5647Save(); i2Render(body);
+      };
+    });
+    body.querySelector('#i2Export').onclick = function () {
+      v5647Download(JSON.stringify({ version: VTESTER5647.version, installed: V5647_I2.installed,
+        diskUsed: V5647_I2.diskUsed, log: V5647_I2.log }, null, 2), 'install-sim-2-report.json');
+    };
+    body.querySelector('#i2Clear').onclick = function () { V5647_I2.log = []; v5647Save(); i2Render(body); };
+    body.querySelector('#i2Replay').onclick = function () {
+      if (typeof go === 'function') { try { go('setup'); } catch (e) {} }
+      else v5647Toast(v5647T('i2_replay'));
+    };
+  }
+
+  /* ============================================================
+     5. Browser Ultra — tabs, groups, reading, split, extensions
+     ============================================================ */
+  var B2_HOME = 'https://example.com/';
+  var B2_ALLOWED = ['example.com', 'www.example.com', 'en.wikipedia.org', 'www.wikipedia.org',
+    'developer.mozilla.org', 'www.mozilla.org', 'github.com', 'www.github.com', 'developer.microsoft.com',
+    'learn.microsoft.com', 'support.microsoft.com', 'www.w3.org', 'open-meteo.com'];
+  function b2Norm(u) {
+    u = String(u || '').trim();
+    if (!u) return B2_HOME;
+    if (!/^https?:\/\//i.test(u)) {
+      if (u.indexOf(' ') >= 0) return 'https://example.com/?q=' + encodeURIComponent(u);
+      u = 'https://' + u;
+    }
+    return u;
+  }
+  function b2Host(u) {
+    try { return new URL(u).hostname; } catch (e) { return ''; }
+  }
+  function b2Allowed(u) {
+    var host = b2Host(u);
+    if (typeof v3105Allowed === 'function') { try { if (v3105Allowed(u)) return true; } catch (e) {} }
+    return B2_ALLOWED.indexOf(host) >= 0 || /\.wikipedia\.org$/.test(host) || /\.mozilla\.org$/.test(host) ||
+      /\.microsoft\.com$/.test(host) || /\.open-meteo\.com$/.test(host);
+  }
+  function b2Active() {
+    for (var i = 0; i < V5647_B2.tabs.length; i++) if (V5647_B2.tabs[i].id === V5647_B2.active) return V5647_B2.tabs[i];
+    return V5647_B2.tabs[0];
+  }
+  function b2NewTab(url) {
+    var id = ++V5647_B2.seq;
+    V5647_B2.tabs.push({ id: id, url: b2Norm(url || B2_HOME), hist: [b2Norm(url || B2_HOME)], hi: 0,
+                         group: 'default' });
+    V5647_B2.active = id; return id;
+  }
+  if (!V5647_B2.tabs.length) b2NewTab(B2_HOME);
+  function b2Record(u) {
+    var h = b2Host(u) || u;
+    V5647_B2.history.unshift({ url: u, host: h, at: new Date().toLocaleString() });
+    V5647_B2.history = V5647_B2.history.slice(0, 60); v5647Save();
+  }
+  function b2Render(body, initialUrl) {
+    if (!body) return;
+    if (initialUrl) {
+      var t = b2Active(); t.url = b2Norm(initialUrl); t.hist = [t.url]; t.hi = 0;
+    }
+    var tab = b2Active(), allowed = b2Allowed(tab.url), host = b2Host(tab.url) || tab.url;
+    var blocked = 0;
+    if (typeof V3105 !== 'undefined' && V3105.s) blocked = V3105.s.blocked || 0;
+    var panel = '';
+    if (V5647_B2.panel === 'history') {
+      panel = '<div class="v5647-panel wide"><h3>' + v5647Esc(v5647T('b2_history')) + '</h3>' +
+        (V5647_B2.history.length ? V5647_B2.history.slice(0, 20).map(function (h) {
+          return '<div class="b2-listitem"><span>' + v5647Esc(h.host) + '</span><span>' + v5647Esc(h.at) +
+            '</span><button class="v5647-btn tiny" data-b2visit="' + v5647Esc(h.url) + '">' + v5647Esc(v5647T('b2_go')) + '</button></div>';
+        }).join('') : '<div class="v5647-empty">' + v5647Esc(v5647T('b2_no_history')) + '</div>') + '</div>';
+    } else if (V5647_B2.panel === 'downloads') {
+      panel = '<div class="v5647-panel wide"><h3>' + v5647Esc(v5647T('b2_downloads')) + '</h3>' +
+        (V5647_B2.downloads.length ? V5647_B2.downloads.slice(0, 15).map(function (d) {
+          return '<div class="b2-listitem"><span>' + v5647Esc(d.name) + '</span><span>' + v5647Esc(d.at) + '</span></div>';
+        }).join('') : '<div class="v5647-empty">' + v5647Esc(v5647T('b2_no_download')) + '</div>') + '</div>';
+    } else if (V5647_B2.panel === 'extensions') {
+      panel = '<div class="v5647-panel wide"><h3>' + v5647Esc(v5647T('b2_ext')) + '</h3><div class="v5647-tools">' +
+        '<button class="v5647-btn tiny" data-b2app="adfilter">SimFilter</button>' +
+        '<button class="v5647-btn tiny" data-b2app="certinspect">' + v5647Esc(v5647T('b2_cert')) + '</button>' +
+        '<button class="v5647-btn tiny" data-b2app="debugapi">' + v5647Esc(v5647T('b2_devtools')) + '</button>' +
+        '<button class="v5647-btn tiny" data-b2app="weather2">Weather 2.0</button>' +
+        '<button class="v5647-btn tiny" data-b2app="copilotx">Copilot</button></div></div>';
+    } else if (V5647_B2.panel === 'shield') {
+      panel = '<div class="v5647-panel wide"><h3>' + v5647Esc(v5647T('b2_shield')) + '</h3>' +
+        '<div class="v5647-row"><b>' + v5647Esc(v5647T('b2_blocked')) + '</b><span>' + blocked + '</span></div>' +
+        '<div class="v5647-row"><b>' + v5647Esc(v5647T('b2_sites')) + '</b><span>' +
+          (typeof V3105_ALLOWED !== 'undefined' ? V3105_ALLOWED.length : B2_ALLOWED.length) + '</span></div>' +
+        '<div class="v5647-row"><b>SimFilter</b><span>' + (typeof V3105 !== 'undefined' && V3105.s && V3105.s.filterOn ? 'ON' : 'OFF') + '</span></div></div>';
+    } else if (V5647_B2.panel === 'snapshots') {
+      panel = '<div class="v5647-panel wide"><h3>' + v5647Esc(v5647T('b2_snapshot')) + '</h3>' +
+        (V5647_B2.snapshots.length ? V5647_B2.snapshots.slice(0, 15).map(function (s) {
+          return '<div class="b2-listitem"><span>' + v5647Esc(s.url) + '</span><span>' + v5647Esc(s.at) + '</span></div>';
+        }).join('') : '<div class="v5647-empty">' + v5647Esc(v5647T('b2_no_history')) + '</div>') + '</div>';
+    } else if (V5647_B2.panel === 'find') {
+      panel = '<div class="v5647-panel wide"><div class="v5647-tools"><input id="b2Find" class="v5647-input" type="text" value="' +
+        v5647Esc(V5647_B2.find) + '" placeholder="' + v5647Esc(v5647T('b2_find_ph')) + '"><span style="font-size:9px;color:#7b8798">' +
+        v5647Esc(v5647T('b2_find_ph')) + '</span></div></div>';
+    }
+    body.className = 'v29-app v5647-app v5647-browser';
+    body.innerHTML = v5647Head(v5647T('c5_app_browser'), v5647T('wn5647_browser_d'),
+      v5647Chip(v5647T('b2_tabgroups') + ': ' + V5647_B2.tabs.length, 'green') +
+      v5647Chip(v5647T('b2_blocked') + ': ' + blocked, 'pink')) +
+      '<div class="b2-tabs">' + V5647_B2.tabs.map(function (t) {
+        return '<div class="b2-tab' + (t.id === V5647_B2.active ? ' on' : '') + '" data-b2tab="' + t.id + '">' +
+          '<span>' + v5647Esc(b2Host(t.url) || 'new tab') + '</span><b data-b2close="' + t.id + '">×</b></div>';
+      }).join('') + '<button class="v5647-btn tiny" id="b2New">' + v5647Esc(v5647T('b2_newtab')) + '</button></div>' +
+      '<div class="b2-toolbar">' +
+        '<button class="v5647-btn tiny" id="b2Back" title="' + v5647Esc(v5647T('b2_back')) + '">‹</button>' +
+        '<button class="v5647-btn tiny" id="b2Fwd" title="' + v5647Esc(v5647T('b2_forward')) + '">›</button>' +
+        '<button class="v5647-btn tiny" id="b2Reload" title="' + v5647Esc(v5647T('b2_reload')) + '">⟳</button>' +
+        '<button class="v5647-btn tiny" id="b2Home" title="' + v5647Esc(v5647T('b2_home')) + '">⌂</button>' +
+        '<input id="b2Url" class="v5647-input" type="text" value="' + v5647Esc(tab.url) + '" placeholder="' +
+          v5647Esc(v5647T('b2_url_ph')) + '">' +
+        '<button class="v5647-btn primary tiny" id="b2Go">' + v5647Esc(v5647T('b2_go')) + '</button>' +
+        '<button class="v5647-btn tiny" data-b2panel="history">' + v5647Esc(v5647T('b2_history')) + '</button>' +
+        '<button class="v5647-btn tiny" data-b2panel="downloads">' + v5647Esc(v5647T('b2_downloads')) + '</button>' +
+        '<button class="v5647-btn tiny" data-b2panel="extensions">' + v5647Esc(v5647T('b2_ext')) + '</button>' +
+        '<button class="v5647-btn tiny" data-b2panel="shield">🛡</button>' +
+        '<button class="v5647-btn tiny' + (V5647_B2.reading ? ' on' : '') + '" id="b2Reading">' +
+          v5647Esc(v5647T('b2_reading')) + '</button>' +
+        '<button class="v5647-btn tiny' + (V5647_B2.dark ? ' on' : '') + '" id="b2Dark">' +
+          v5647Esc(v5647T('b2_dark')) + '</button>' +
+        '<button class="v5647-btn tiny' + (V5647_B2.split ? ' on' : '') + '" id="b2Split">' +
+          v5647Esc(v5647T('b2_split')) + '</button>' +
+        '<button class="v5647-btn tiny" data-b2panel="find">' + v5647Esc(v5647T('b2_find')) + '</button>' +
+        '<button class="v5647-btn tiny" id="b2Snap">' + v5647Esc(v5647T('b2_snapshot')) + '</button>' +
+      '</div>' + panel +
+      '<div class="b2-framewrap' + (V5647_B2.split ? ' split' : '') + (V5647_B2.dark ? ' dark' : '') + '">' +
+        (allowed ? '<iframe id="b2Frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads" src="' +
+          v5647Esc(tab.url) + '" title="Browser Ultra"></iframe>' :
+          '<div class="b2-overlay"><h3>🔒 ' + v5647Esc(v5647T('b2_allow_hint')) + '</h3><code>' +
+          v5647Esc(tab.url) + '</code><button class="v5647-btn tiny primary" id="b2ExtOpen">' +
+          v5647Esc(v5647T('b2_open_ext')) + '</button></div>') +
+        (V5647_B2.split ? '<iframe id="b2Frame2" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads" src="' +
+          v5647Esc(V5647_B2.second || B2_HOME) + '" title="Browser Ultra split"></iframe>' : '') +
+      '</div>' +
+      '<div class="b2-status"><span>' + v5647Esc(v5647T('b2_sites')) + ': ' +
+        (typeof V3105_ALLOWED !== 'undefined' ? V3105_ALLOWED.length : B2_ALLOWED.length) + '</span><span>' +
+        v5647Esc(v5647T('b2_blocked')) + ': ' + blocked + '</span><span>' + v5647Esc(host) + '</span></div>' +
+      '<div class="v5647-note">' + v5647Esc(v5647T('b2_note')) + '</div>' +
+      (V5647_B2.reading ? '<div class="v5647-panel wide"><h3>' + v5647Esc(v5647T('b2_reading')) + '</h3><p>' +
+        v5647Esc(tab.url) + '</p><div class="v5647-note">' + v5647Esc(v5647T('b2_offline')) + '</div></div>' : '');
+
+    function navigate(u, push) {
+      u = b2Norm(u);
+      tab.url = u;
+      if (push !== false) {
+        tab.hist = tab.hist.slice(0, tab.hi + 1); tab.hist.push(u); tab.hi = tab.hist.length - 1;
+        if (tab.hist.length > 40) { tab.hist.shift(); tab.hi--; }
+        b2Record(u);
+      }
+      V5647_B2.panel = ''; v5647Save(); b2Render(body);
+    }
+    body.querySelector('#b2Go').onclick = function () { navigate(body.querySelector('#b2Url').value, true); };
+    body.querySelector('#b2Url').onkeydown = function (e) { if (e.key === 'Enter') navigate(this.value, true); };
+    body.querySelector('#b2Back').onclick = function () { if (tab.hi > 0) { tab.hi--; navigate(tab.hist[tab.hi], false); } };
+    body.querySelector('#b2Fwd').onclick = function () { if (tab.hi < tab.hist.length - 1) { tab.hi++; navigate(tab.hist[tab.hi], false); } };
+    body.querySelector('#b2Reload').onclick = function () { navigate(tab.url, false); };
+    body.querySelector('#b2Home').onclick = function () { navigate(B2_HOME, true); };
+    body.querySelector('#b2New').onclick = function () { b2NewTab(B2_HOME); V5647_B2.panel = ''; b2Render(body); };
+    body.querySelectorAll('[data-b2tab]').forEach(function (el) {
+      el.onclick = function (e) {
+        if (e.target.dataset.b2close) return;
+        V5647_B2.active = Number(el.dataset.b2tab); V5647_B2.panel = ''; b2Render(body);
+      };
+    });
+    body.querySelectorAll('[data-b2close]').forEach(function (el) {
+      el.onclick = function (e) {
+        e.stopPropagation();
+        if (V5647_B2.tabs.length === 1) return;
+        var id = Number(el.dataset.b2close);
+        V5647_B2.tabs = V5647_B2.tabs.filter(function (t) { return t.id !== id; });
+        if (V5647_B2.active === id) V5647_B2.active = V5647_B2.tabs[0].id;
+        b2Render(body);
+      };
+    });
+    body.querySelectorAll('[data-b2panel]').forEach(function (b) {
+      b.onclick = function () {
+        V5647_B2.panel = V5647_B2.panel === b.dataset.b2panel ? '' : b.dataset.b2panel;
+        b2Render(body);
+      };
+    });
+    body.querySelectorAll('[data-b2visit]').forEach(function (b) {
+      b.onclick = function () { navigate(b.dataset.b2visit, true); };
+    });
+    body.querySelectorAll('[data-b2app]').forEach(function (b) {
+      b.onclick = function () { AppWindows.open(b.dataset.b2app); };
+    });
+    body.querySelector('#b2Reading').onclick = function () { V5647_B2.reading = !V5647_B2.reading; b2Render(body); };
+    body.querySelector('#b2Dark').onclick = function () { V5647_B2.dark = !V5647_B2.dark; b2Render(body); };
+    body.querySelector('#b2Split').onclick = function () {
+      V5647_B2.split = !V5647_B2.split;
+      if (V5647_B2.split && !V5647_B2.second) V5647_B2.second = B2_HOME;
+      b2Render(body);
+    };
+    body.querySelector('#b2Snap').onclick = function () {
+      V5647_B2.snapshots.unshift({ url: tab.url, at: new Date().toLocaleString() });
+      V5647_B2.snapshots = V5647_B2.snapshots.slice(0, 30);
+      V5647_B2.downloads.unshift({ name: 'snapshot-' + Date.now() + '.txt', at: new Date().toLocaleString() });
+      v5647Save(); V5647_B2.panel = 'snapshots'; b2Render(body);
+    };
+    var ext = body.querySelector('#b2ExtOpen');
+    if (ext) ext.onclick = function () { window.open(tab.url, '_blank', 'noopener'); };
+    var find = body.querySelector('#b2Find');
+    if (find) find.oninput = function () { V5647_B2.find = this.value; v5647Toast(v5647T('b2_find_ph') + ': ' + this.value); };
+  }
+
+  /* ============================================================
+     6. Register to the shell
+     ============================================================ */
+  var v5647RenderOld = AppWindows._renderContent;
+  AppWindows._renderContent = function (win, type, opts) {
+    var body = win.querySelector('.win-body');
+    if (type === 'weather2') return w2Render(body);
+    if (type === 'datehub') return d2Render(body);
+    if (type === 'copilotx') return x2Render(body);
+    if (type === 'installer2') return i2Render(body);
+    if (type === 'browserx' || type === 'edge') return b2Render(body, opts && opts.url);
+    return v5647RenderOld.call(this, win, type, opts);
+  };
+  var v5647TitleOld = AppWindows._defaultTitle;
+  AppWindows._defaultTitle = function (type) {
+    if (type === 'weather2') return v5647T('c5_app_weather');
+    if (type === 'datehub') return v5647T('c5_app_date');
+    if (type === 'copilotx') return v5647T('c5_app_copilot');
+    if (type === 'installer2') return v5647T('c5_app_install');
+    if (type === 'browserx' || type === 'edge') return v5647T('c5_app_browser');
+    return v5647TitleOld.call(this, type);
+  };
+  var v5647IconOld = AppWindows._defaultIcon;
+  AppWindows._defaultIcon = function (type) {
+    if (type === 'weather2') return v5647Icon('#0284c7', 'WX');
+    if (type === 'datehub') return v5647Icon('#0f9d58', 'DT');
+    if (type === 'copilotx') return v5647Icon('#e3008c', 'AI');
+    if (type === 'installer2') return v5647Icon('#c28200', 'IN');
+    if (type === 'browserx' || type === 'edge') return v5647Icon('#0067c0', 'WB');
+    return v5647IconOld.call(this, type);
+  };
+  if (typeof V27 !== 'undefined') V27.types = V27.types.concat(VTESTER5647.types);
+  if (typeof V231_CATS !== 'undefined') {
+    VTESTER5647.types.forEach(function (t) { V231_CATS[t] = 'system'; });
+  }
+  if (typeof V34B2_PAGES !== 'undefined') {
+    V34B2_PAGES.splice(1, 0, ['tester5647', 'set_tester5647',
+      '<svg viewBox="0 0 16 16"><path d="M2 12h12M3 9l3-4 3 3 4-5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>']);
+  }
+  var v5647BuildOld = v34b2BuildPage;
+  v34b2BuildPage = function (body, page) {
+    if (page === 'tester5647' && typeof v34b2Group === 'function') {
+      var h = {}; V34B2.handlers = h;
+      h.w2 = function () { AppWindows.open('weather2'); };
+      h.d2 = function () { AppWindows.open('datehub'); };
+      h.x2 = function () { AppWindows.open('copilotx'); };
+      h.i2 = function () { AppWindows.open('installer2'); };
+      h.b2 = function () { AppWindows.open('browserx'); };
+      return [v34b2Group(v5647T('set_tester5647'), [
+        v34b2Link('w2', v5647T('c5_app_weather'), v5647T('c5_weather_link_d')),
+        v34b2Link('d2', v5647T('c5_app_date'), v5647T('c5_date_link_d')),
+        v34b2Link('x2', v5647T('c5_app_copilot'), v5647T('c5_copilot_link_d')),
+        v34b2Link('i2', v5647T('c5_app_install'), v5647T('c5_install_link_d')),
+        v34b2Link('b2', v5647T('c5_app_browser'), v5647T('c5_browser_link_d'))
+      ])];
+    }
+    return v5647BuildOld.call(this, body, page);
+  };
+  var v5647ChecksOld = v34bChecks;
+  v34bChecks = function () {
+    return v5647ChecksOld().concat([
+      ['c5_diag_weather', typeof w2LoadCity === 'function' && typeof w2Render === 'function'],
+      ['c5_diag_date', typeof d2Render === 'function' && typeof d2WeekNo === 'function'],
+      ['c5_diag_copilot', typeof x2Reply === 'function' && typeof x2Render === 'function'],
+      ['c5_diag_install', typeof i2Start === 'function' && I2_PACKAGES.length === 6],
+      ['c5_diag_browser', typeof b2Render === 'function' && V5647_B2.tabs.length > 0]
+    ]);
+  };
+  var v5647CmdsOld = v27Commands;
+  v27Commands = function () {
+    return v5647CmdsOld().concat([
+      { id: 'app:weather2', group: 'apps', label: v5647T('c5_app_weather'), mark: 'WX' },
+      { id: 'app:datehub', group: 'apps', label: v5647T('c5_app_date'), mark: 'DT' },
+      { id: 'app:copilotx', group: 'apps', label: v5647T('c5_app_copilot'), mark: 'AI' },
+      { id: 'app:installer2', group: 'apps', label: v5647T('c5_app_install'), mark: 'IN' },
+      { id: 'app:browserx', group: 'apps', label: v5647T('c5_app_browser'), mark: 'WB' }
+    ]);
+  };
+  document.addEventListener('langchange', function () {
+    $$('.app-window').forEach(function (win) {
+      if (VTESTER5647.types.indexOf(win.dataset.type) >= 0 || win.dataset.type === 'edge') {
+        AppWindows._renderContent(win, win.dataset.type, {});
+      }
+    });
+  });
+
+  x2Ensure();
+  if (!V5647_I2.installed.length) i2Log(v5647T('wn5647_install'), 'info');
+  window.__simulator5647 = {
+    version: VTESTER5647.version, weather: V5647_WX, date: V5647_DATE,
+    copilot: V5647_CHAT, installer: V5647_I2, browser: V5647_B2,
+    actions: { weather: w2LoadCity, copilot: x2Reply, install: i2Start, browser: b2Norm }
+  };
+
+/* ============================================================
+     Windows Simulator Tester 26310.6012
+     Reliability & Security Update — Repair Center
+     ============================================================ */
+  var VTESTER6012 = {
+    version: '36.0.26310.6012',
+    types: ['repairhub'],
+    key: 'win11_tester6012_state'
+  };
+  var V6012 = { checks: [], badStore: [], last: 0, applied: 0 };
+
+  function v6012T(k, arg) {
+    var v = _t(k) || k;
+    return arg == null ? v : String(v).replace('{n}', String(arg));
+  }
+  function v6012Esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function v6012SafeParse(raw, fallback) {
+    try {
+      var v = JSON.parse(raw);
+      return v == null ? fallback : v;
+    } catch (e) { return fallback; }
+  }
+  function v6012Load() {
+    var s = v6012SafeParse(localStorage.getItem(VTESTER6012.key) || '{}', {});
+    if (s && typeof s === 'object') {
+      V6012.last = Number(s.last) || 0;
+      V6012.applied = Number(s.applied) || 0;
+    }
+  }
+  function v6012Save() {
+    try {
+      localStorage.setItem(VTESTER6012.key, JSON.stringify({ last: V6012.last, applied: V6012.applied }));
+    } catch (e) {}
+  }
+  function v6012Download(data, name) {
+    try {
+      var url = URL.createObjectURL(new Blob([data], { type: 'application/json;charset=utf-8' }));
+      var a = document.createElement('a'); a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    } catch (e) {}
+  }
+  function v6012Toast(msg) { if (typeof toast === 'function') { try { toast(msg); } catch (e) {} } }
+  function v6012Head(title, sub, extra) {
+    return '<div class="v29-head"><div><h2>' + v6012Esc(title) + '</h2><p>' + v6012Esc(sub) +
+      '</p></div>' + (extra || '') + '</div>';
+  }
+  function v6012Chip(text, cls) {
+    return '<span class="v6012-chip' + (cls ? ' ' + cls : '') + '">' + v6012Esc(text) + '</span>';
+  }
+  function v6012Time(ts) {
+    if (!ts) return v6012T('r6_never');
+    try { return new Date(ts).toLocaleString(); } catch (e) { return String(ts); }
+  }
+
+  /* ---------- 1. Live security / stability audit ---------- */
+  function v6012Audit() {
+    var checks = [];
+    function add(key, ok, detail) {
+      checks.push({ key: key, ok: !!ok, detail: String(detail == null ? '' : detail) });
+    }
+
+    var safeWatch = typeof t4123SafeEval === 'function' && String(t4123SafeEval).indexOf('eval(') < 0;
+    add('r6_c_watch', safeWatch, safeWatch ? v6012T('r6_eval_ok') : v6012T('r6_eval_blocked'));
+
+    var links = document.querySelectorAll('a[target="_blank"]');
+    var badRel = 0, badHref = 0;
+    Array.prototype.forEach.call(links, function (a) {
+      var rel = String(a.getAttribute('rel') || '');
+      if (rel.indexOf('noopener') < 0 || rel.indexOf('noreferrer') < 0) badRel++;
+      var href = String(a.getAttribute('href') || '');
+      if (href && !/^(https?:|mailto:|blob:|#)/i.test(href)) badHref++;
+    });
+    add('r6_c_link', badRel === 0, v6012T('r6_links', badRel));
+    add('r6_c_scheme', badHref === 0, v6012T('r6_href_bad', badHref));
+
+    var safeUrl = typeof v3105SafeHref === 'function' && typeof vDevSafeHref === 'function';
+    add('r6_c_url', safeUrl, safeUrl ? v6012T('r6_href_ok') : v6012T('r6_href_bad', 1));
+
+    var frames = document.querySelectorAll('iframe');
+    var noSandbox = 0;
+    Array.prototype.forEach.call(frames, function (f) { if (!f.hasAttribute('sandbox')) noSandbox++; });
+    add('r6_c_frame', noSandbox === 0, v6012T('r6_iframes', noSandbox));
+
+    var bad = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || !/^(win11_|windows11_)/.test(k)) continue;
+        var raw = localStorage.getItem(k) || '';
+        if (!raw || (raw.charAt(0) !== '{' && raw.charAt(0) !== '[')) continue;
+        if (v6012SafeParse(raw, null) === null) bad.push(k);
+      }
+    } catch (e) {}
+    V6012.badStore = bad;
+    add('r6_c_storage', bad.length === 0, v6012T('r6_storage_bad', bad.length));
+
+    V6012.checks = checks;
+    V6012.last = Date.now();
+    v6012Save();
+    return checks;
+  }
+
+  function v6012Apply() {
+    var fixed = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('a[target="_blank"]'), function (a) {
+      var parts = String(a.getAttribute('rel') || '').split(/\s+/);
+      var rel = [];
+      for (var i = 0; i < parts.length; i++) { if (parts[i] && rel.indexOf(parts[i]) < 0) rel.push(parts[i]); }
+      if (rel.indexOf('noopener') < 0) { rel.push('noopener'); fixed++; }
+      if (rel.indexOf('noreferrer') < 0) { rel.push('noreferrer'); fixed++; }
+      a.setAttribute('rel', rel.join(' '));
+      var href = String(a.getAttribute('href') || '');
+      if (href && !/^(https?:|mailto:|blob:|#)/i.test(href)) { a.setAttribute('href', '#'); fixed++; }
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('iframe'), function (f) {
+      if (!f.hasAttribute('sandbox')) { f.setAttribute('sandbox', 'allow-scripts'); fixed++; }
+    });
+    Array.prototype.forEach.call(V6012.badStore || [], function (k) {
+      try {
+        var old = localStorage.getItem(k) || '';
+        localStorage.setItem(k, old.charAt(0) === '[' ? '[]' : '{}');
+        fixed++;
+      } catch (e) {}
+    });
+    V6012.applied += fixed;
+    v6012Save();
+    v6012Audit();
+    return fixed;
+  }
+
+  /* ---------- 2. Repair Center window ---------- */
+  function v6012Render(body) {
+    body.className = 'v29-app tester6012-app';
+    var checks = v6012Audit();
+    var pass = checks.filter(function (c) { return c.ok; }).length;
+    var fail = checks.length - pass;
+    var rows = checks.map(function (c) {
+      return '<div class="v6012-row"><div><b data-i18n="' + c.key + '_t">' + v6012Esc(v6012T(c.key + '_t')) +
+        '</b><div class="v6012-detail">' + v6012Esc(c.detail) + '</div></div><span class="v6012-state ' +
+        (c.ok ? 'ok' : 'bad') + '">' + v6012Esc(v6012T(c.ok ? 'r6_pass' : 'r6_fail')) + '</span></div>';
+    }).join('');
+    var changes = ['r6_change1', 'r6_change2', 'r6_change3', 'r6_change4', 'r6_change5'].map(function (k) {
+      return '<li data-i18n="' + k + '">' + v6012Esc(v6012T(k)) + '</li>';
+    }).join('');
+
+    body.innerHTML = v6012Head(v6012T('c6_app_repair'), v6012T('r6_sub'),
+      v6012Chip(v6012T('r6_chip'), 'green') + v6012Chip(v6012T('r6_last') + ': ' + v6012Time(V6012.last))) +
+      '<div class="v6012-stats">' +
+      '<div class="v6012-stat"><b>' + pass + '</b><span>' + v6012Esc(v6012T('r6_pass')) + '</span></div>' +
+      '<div class="v6012-stat"><b>' + fail + '</b><span>' + v6012Esc(v6012T('r6_fail')) + '</span></div>' +
+      '<div class="v6012-stat"><b>' + V6012.applied + '</b><span>' + v6012Esc(v6012T('r6_fixed')) + '</span></div>' +
+      '</div>' +
+      '<div class="v6012-tools">' +
+      '<button class="v6012-btn primary" id="r6Run">' + v6012Esc(v6012T('r6_run')) + '</button>' +
+      '<button class="v6012-btn" id="r6Fix">' + v6012Esc(v6012T('r6_fix')) + '</button>' +
+      '<button class="v6012-btn" id="r6Export">' + v6012Esc(v6012T('r6_export')) + '</button>' +
+      '</div>' +
+      '<div class="v6012-grid">' +
+      '<div class="v6012-panel wide"><h3>' + v6012Esc(v6012T('r6_checks')) + '</h3><div class="v6012-list">' + rows + '</div></div>' +
+      '<div class="v6012-panel"><h3>' + v6012Esc(v6012T('r6_changes')) + '</h3><ul class="v6012-changes">' + changes + '</ul></div>' +
+      '<div class="v6012-panel"><h3>' + v6012Esc(v6012T('r6_report')) + '</h3>' +
+      '<div class="v6012-row"><span>' + v6012Esc(v6012T('r6_storage_keys')) + '</span><b>' + localStorage.length + '</b></div>' +
+      '<div class="v6012-row"><span>' + v6012Esc(v6012T('r6_storage_bad', V6012.badStore.length)) + '</span><b>' + V6012.badStore.length + '</b></div>' +
+      '<div class="v6012-note">' + v6012Esc(v6012T('r6_note')) + '</div></div>' +
+      '</div>';
+
+    var rerender = function () {
+      if (body.isConnected) AppWindows._renderContent(body.closest('.app-window'), 'repairhub');
+    };
+    body.querySelector('#r6Run').onclick = function () { v6012Audit(); rerender(); v6012Toast(v6012T('r6_clean')); };
+    body.querySelector('#r6Fix').onclick = function () {
+      var n = v6012Apply(); rerender();
+      v6012Toast(v6012T(n ? 'r6_fix_done' : 'r6_fix_none', n));
+    };
+    body.querySelector('#r6Export').onclick = function () {
+      var report = {
+        version: VTESTER6012.version,
+        generatedAt: new Date().toISOString(),
+        appliedFixes: V6012.applied,
+        storageKeys: localStorage.length,
+        checks: V6012.checks
+      };
+      v6012Download(JSON.stringify(report, null, 2), 'tester-6012-security-report.json');
+      v6012Toast(v6012T('r6_export_done'));
+    };
+  }
+
+  /* ---------- 3. Shell registration ---------- */
+  var v6012RenderOld = AppWindows._renderContent;
+  AppWindows._renderContent = function (win, type, opts) {
+    if (type === 'repairhub') return v6012Render(win.querySelector('.win-body'));
+    return v6012RenderOld.call(this, win, type, opts);
+  };
+  var v6012TitleOld = AppWindows._defaultTitle;
+  AppWindows._defaultTitle = function (type) {
+    if (type === 'repairhub') return v6012T('c6_app_repair');
+    return v6012TitleOld.call(this, type);
+  };
+  var v6012IconOld = AppWindows._defaultIcon;
+  AppWindows._defaultIcon = function (type) {
+    if (type === 'repairhub') {
+      return '<svg viewBox="0 0 24 24"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="5.4" fill="#0f9d58"/>' +
+        '<path d="M12 5l6 2.5v5c0 4-2.6 6.2-6 7.5-3.4-1.3-6-3.5-6-7.5v-5L12 5z" fill="none" stroke="#fff" stroke-width="1.5"/>' +
+        '<path d="M9 12l2 2 4-4" fill="none" stroke="#fff" stroke-width="1.6"/></svg>';
+    }
+    return v6012IconOld.call(this, type);
+  };
+  if (typeof V27 !== 'undefined') V27.types = V27.types.concat(VTESTER6012.types);
+  if (typeof V231_CATS !== 'undefined') V231_CATS.repairhub = 'system';
+  if (typeof V34B2_PAGES !== 'undefined') {
+    V34B2_PAGES.splice(1, 0, ['tester6012', 'set_tester6012',
+      '<svg viewBox="0 0 16 16"><path d="M8 1.7l5 2v4.1c0 3.1-2 4.9-5 5.9-3-1-5-2.8-5-5.9V3.7l5-2z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5.7 8l1.6 1.6 3-3" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>']);
+  }
+  var v6012BuildOld = v34b2BuildPage;
+  v34b2BuildPage = function (body, page) {
+    if (page === 'tester6012' && typeof v34b2Group === 'function') {
+      var h = {}; V34B2.handlers = h;
+      h.r6 = function () { AppWindows.open('repairhub'); };
+      return [v34b2Group(v6012T('set_tester6012'), [
+        v34b2Link('r6', v6012T('c6_app_repair'), v6012T('c6_repair_link_d'))
+      ])];
+    }
+    return v6012BuildOld.call(this, body, page);
+  };
+  var v6012ChecksOld = v34bChecks;
+  v34bChecks = function () {
+    return v6012ChecksOld().concat([
+      ['r6_diag_watch', typeof t4123SafeEval === 'function' && String(t4123SafeEval).indexOf('eval(') < 0],
+      ['r6_diag_href', typeof v3105SafeHref === 'function' && typeof vDevSafeHref === 'function'],
+      ['r6_diag_storage', (V6012.badStore || []).length === 0],
+      ['r6_diag_hub', typeof v6012Render === 'function' && V6012.checks.length === 6]
+    ]);
+  };
+  var v6012CmdsOld = v27Commands;
+  v27Commands = function () {
+    return v6012CmdsOld().concat([
+      { id: 'app:repairhub', group: 'apps', label: v6012T('c6_app_repair'), mark: 'R6' }
+    ]);
+  };
+  document.addEventListener('langchange', function () {
+    $$('.app-window').forEach(function (win) {
+      if (win.dataset.type === 'repairhub') AppWindows._renderContent(win, 'repairhub');
+    });
+  });
+
+  v6012Load();
+  v6012Audit();
+  v6012Apply();
+  window.__simulator6012 = {
+    version: VTESTER6012.version,
+    audit: v6012Audit,
+    apply: v6012Apply,
+    state: V6012
+  };
 
   window.__installer = {
     go: go, state: state,

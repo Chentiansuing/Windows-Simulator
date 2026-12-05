@@ -1,4 +1,6 @@
 Windows Simulator
 Channel: Stable
-Version: 36.0.0
-Repository: Windows-Simulator
+Version: 36.11.0
+Promoted from: Dev 36.0.26320.3104, Tester 36.0.26310.6012
+Update: Feature promotion — real capabilities, feature hub, weather 2.0, date hub, Copilot Extreme, install 2.0, browser ultra, reliability & security, repair center
+Repository: Windows-Simulator (public)

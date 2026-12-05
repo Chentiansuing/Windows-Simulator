@@ -2,7 +2,7 @@
 
 - **Product:** Windows Simulator
 - **Channel:** Stable
-- **Version:** 36.0.0
+- **Version:** 36.11.0
 - **Repository:** Windows-Simulator
 
 WARNING
@@ -10,6 +10,21 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Stable 36.11 — Feature Promotion
+**Promoted from Dev and Tester channels**
+- **Real capabilities**: real file access, USB/CD volumes, browser screenshots, Base64 tools and a simulated browser.
+- **Feature update hub**: feature status, build information, release notes and preview switches in one place.
+- **Weather 2.0**: Open-Meteo city search, live conditions, 24-hour timeline and 7-day forecast with Celsius/Fahrenheit switching.
+- **Date hub**: month calendar with week numbers, live clock and time zone, date selection and local events.
+- **Copilot Extreme**: persistent sessions, suggested prompts, local intent routing and real actions.
+- **Installation Simulation 2.0**: package catalog, pausable install queue, disk usage and uninstall.
+- **Browser Ultra**: tab groups, history and bookmarks, split view, find in page, privacy shield and snapshots.
+- **Reliability & security**: safe arithmetic evaluator instead of eval, external-link hardening, URL guards, storage self-healing and a Repair Center with six live checks.
+
+**Changed**
+- Build identity `36.11.0` with `36.11 Stable` badge; title, welcome page, About, build info, package description and README updated.
+- All new strings localised across the 11 supported languages.
 
 ### 36.0 Beta 1 — Public Beta
 **Added**

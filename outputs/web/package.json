@@ -1,8 +1,8 @@
 {
   "name": "windows-simulator",
-  "version": "36.0.0",
+  "version": "36.11.0",
   "private": true,
-  "description": "Windows Simulator — split project build",
+  "description": "Windows Simulator 36.11 — Stable feature promotion from Dev and Tester channels",
   "scripts": {
     "start": "serve -l 8765 ."
   },

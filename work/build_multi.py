@@ -21,7 +21,7 @@ import json, pathlib, re, runpy, shutil, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PARTS = ROOT / "work" / "parts"
 OUT = ROOT / "outputs" / "web"
-VERSION = "36.0.0"
+VERSION = "36.11.0"
 
 sys.path.insert(0, str(ROOT / "work"))
 from locales_data import LANG_JSON, LANG_CSS, LANG_LABELS, LANG_ORDER  # noqa: E402
@@ -275,6 +275,49 @@ vsplit_js = (ROOT / "work" / "extra_vsplit_web.js").read_text(encoding="utf-8").
 vsplit_wn = (PARTS / "49_vsplit_whatsnew.html").read_text(encoding="utf-8")
 vsplit_tiles = (PARTS / "49_vsplit_tiles.html").read_text(encoding="utf-8")
 
+dev2410_css = (PARTS / "50_dev2410.css").read_text(encoding="utf-8")
+dev2410_js = (ROOT / "work" / "extra_dev2410_web.js").read_text(encoding="utf-8").strip()
+dev2410_wn = (PARTS / "50_dev2410_whatsnew.html").read_text(encoding="utf-8")
+dev2410_tiles = (PARTS / "50_dev2410_tiles.html").read_text(encoding="utf-8")
+
+dev3104_css = (PARTS / "51_dev3104.css").read_text(encoding="utf-8")
+dev3104_js = (ROOT / "work" / "extra_dev3104_web.js").read_text(encoding="utf-8").strip()
+dev3104_wn = (PARTS / "51_dev3104_whatsnew.html").read_text(encoding="utf-8")
+dev3104_tiles = (PARTS / "51_dev3104_tiles.html").read_text(encoding="utf-8")
+
+merge_css = (PARTS / "52_merge.css").read_text(encoding="utf-8")
+merge_js = (ROOT / "work" / "extra_merge_web.js").read_text(encoding="utf-8").strip()
+merge_wn = (PARTS / "52_merge_whatsnew.html").read_text(encoding="utf-8")
+merge_tiles = (PARTS / "52_merge_tiles.html").read_text(encoding="utf-8")
+
+t2102_css = (PARTS / "53_tester2102.css").read_text(encoding="utf-8")
+t2102_js = (ROOT / "work" / "extra_tester2102_web.js").read_text(encoding="utf-8").strip()
+t2102_wn = (PARTS / "53_tester2102_whatsnew.html").read_text(encoding="utf-8")
+t2102_tiles = (PARTS / "53_tester2102_tiles.html").read_text(encoding="utf-8")
+
+t3105_css = (PARTS / "54_tester3105.css").read_text(encoding="utf-8")
+t3105_js = (ROOT / "work" / "extra_tester3105_web.js").read_text(encoding="utf-8").strip()
+t3105_wn = (PARTS / "54_tester3105_whatsnew.html").read_text(encoding="utf-8")
+t3105_tiles = (PARTS / "54_tester3105_tiles.html").read_text(encoding="utf-8")
+
+t4123_css = (PARTS / "55_tester4123.css").read_text(encoding="utf-8")
+t4123_js = (ROOT / "work" / "extra_tester4123_web.js").read_text(encoding="utf-8").strip()
+t4123_wn = (PARTS / "55_tester4123_whatsnew.html").read_text(encoding="utf-8")
+t4123_tiles = (PARTS / "55_tester4123_tiles.html").read_text(encoding="utf-8")
+
+t5647_css = (PARTS / "56_tester5647.css").read_text(encoding="utf-8")
+t5647_js = (ROOT / "work" / "extra_tester5647_web.js").read_text(encoding="utf-8").strip()
+t5647_wn = (PARTS / "56_tester5647_whatsnew.html").read_text(encoding="utf-8")
+t5647_tiles = (PARTS / "56_tester5647_tiles.html").read_text(encoding="utf-8")
+
+t6012_css = (PARTS / "57_tester6012.css").read_text(encoding="utf-8")
+t6012_js = (ROOT / "work" / "extra_tester6012_web.js").read_text(encoding="utf-8").strip()
+t6012_wn = (PARTS / "57_tester6012_whatsnew.html").read_text(encoding="utf-8")
+t6012_tiles = (PARTS / "57_tester6012_tiles.html").read_text(encoding="utf-8")
+
+s3611_css = (PARTS / "58_stable3611.css").read_text(encoding="utf-8")
+s3611_wn = (PARTS / "58_stable3611_whatsnew.html").read_text(encoding="utf-8")
+
 # ---------- 2. 拼 body ----------
 body = ""
 for name in ("03_setup.html", "04_flow.html", "05_oobe_desktop.html"):
@@ -288,20 +331,20 @@ body += v19_body + "\n"
 body += v20_body + "\n"
 
 # v22...v31：新功能页内容、开始菜单磁贴与版本标识
-body = body.replace('<span class="welcome__ver">v12.0</span>', '<span class="welcome__ver">36.0 36.0</span>', 1)
+body = body.replace('<span class="welcome__ver">v12.0</span>', '<span class="welcome__ver">36.11 Stable</span>', 1)
 body = body.replace('<span class="ver-tag" id="wnVerTag">21.0</span>',
-                    '<span class="ver-tag" id="wnVerTag" data-i18n="version_vsplit">36.0 36.0</span>', 1)
+                    '<span class="ver-tag" id="wnVerTag" data-i18n="version_v3611">36.11 Stable</span>', 1)
 _body_wn_marker = '      <h1 class="dlg-h" data-i18n="wn21_title">'
 assert _body_wn_marker in body, "找不到 21.0 新功能页标题"
-body = body.replace(_body_wn_marker, vsplit_wn + v36b1_wn + v36m70a_wn + v36m2_wn + v36m11a_wn + v36m1a_wn + v36pb_wn + v36a5_wn + v36a4_wn + v36a3_wn + v36_wn + v35_wn + v34r_wn + v34b3_wn + v34b2_wn + v34b1_wn + v33_wn + v32_wn + v312_wn + v311_wn + v31_wn + v30_wn + v29_wn + v281_wn + v28_wn + v27_wn + v261_wn + v26_wn + v25_wn + v24_wn + v231_wn + v23_wn + v22_wn + _body_wn_marker, 1)
+body = body.replace(_body_wn_marker, s3611_wn + t6012_wn + t5647_wn + t4123_wn + t3105_wn + t2102_wn + merge_wn + dev3104_wn + dev2410_wn + vsplit_wn + v36b1_wn + v36m70a_wn + v36m2_wn + v36m11a_wn + v36m1a_wn + v36pb_wn + v36a5_wn + v36a4_wn + v36a3_wn + v36_wn + v35_wn + v34r_wn + v34b3_wn + v34b2_wn + v34b1_wn + v33_wn + v32_wn + v312_wn + v311_wn + v31_wn + v30_wn + v29_wn + v281_wn + v28_wn + v27_wn + v261_wn + v26_wn + v25_wn + v24_wn + v231_wn + v23_wn + v22_wn + _body_wn_marker, 1)
 _body_tile_marker = '      <div class="sm-app" data-open="taskmgr">'
 assert _body_tile_marker in body, "找不到开始菜单 taskmgr 磁贴"
-body = body.replace(_body_tile_marker, vsplit_tiles + v36b1_tiles + v36m70a_tiles + v36m2_tiles + v36m11a_tiles + v36m1a_tiles + v36pb_tiles + v36a5_tiles + v36a4_tiles + v36a3_tiles + v36_tiles + v35_tiles + v34r_tiles + v34b1_tiles + v32_tiles + v31_tiles + v30_tiles + v29_tiles + v28_tiles + v27_tiles + v22_tiles + v23_tiles + _body_tile_marker, 1)
+body = body.replace(_body_tile_marker, t6012_tiles + t5647_tiles + t4123_tiles + t3105_tiles + t2102_tiles + merge_tiles + dev3104_tiles + dev2410_tiles + vsplit_tiles + v36b1_tiles + v36m70a_tiles + v36m2_tiles + v36m11a_tiles + v36m1a_tiles + v36pb_tiles + v36a5_tiles + v36a4_tiles + v36a3_tiles + v36_tiles + v35_tiles + v34r_tiles + v34b1_tiles + v32_tiles + v31_tiles + v30_tiles + v29_tiles + v28_tiles + v27_tiles + v22_tiles + v23_tiles + _body_tile_marker, 1)
 body = body.replace(
     'data-i18n="welcome_body_v21">安装已完成。邮件应用现在支持真实 SMTP 发送与 IMAP 收件，配置账户即可使用。',
-    'data-i18n="welcome_body_vsplit">项目拆分完成：Windows Simulator 独立运行于 Stable 通道，版本 36.0.0。', 1)
+    'data-i18n="welcome_body_3611">安装已完成。Windows Simulator Stable 36.11。', 1)
 body = body.replace('<div class="version-badge" id="versionBadge" title="快捷键">v21.0</div>',
-                    '<div class="version-badge" id="versionBadge" title="快捷键">36.0 36.0</div>', 1)
+                    '<div class="version-badge" id="versionBadge" title="快捷键">36.11 Stable</div>', 1)
 
 # ---------- 2.1 给静态文案补 data-i18n ----------
 TAG_RE = re.compile(r'<(/?)([a-zA-Z][a-zA-Z0-9-]*)((?:[^>"\']|"[^"]*"|\'[^\']*\')*)>')
@@ -462,11 +505,11 @@ new_boot = """  window.__installer = {
     bootApp();
   }"""
 assert old_boot in app_js, "主脚本启动段没匹配上，无法改为异步启动"
-app_js = app_js.replace("badge.textContent = 'v21.0';", "badge.textContent = '36.0 36.0';", 1)
-app_js = app_js.replace("_t('about_version') + ' 21.0.0 · '", "_t('about_version') + ' 36.0.0 · '", 1)
+app_js = app_js.replace("badge.textContent = 'v21.0';", "badge.textContent = '36.11 Stable';", 1)
+app_js = app_js.replace("_t('about_version') + ' 21.0.0 · '", "_t('about_version') + ' 36.11.0 · '", 1)
 app_js = app_js.replace("if (tag) tag.textContent = 'v' + (_t('version_v21') || '21.0');",
-                        "if (tag) tag.textContent = 'v' + (_t('version_vsplit') || '36.0 36.0');", 1)
-app_js = app_js.replace(old_boot, v14_js + "\n\n" + v15_js + "\n\n" + v16_js + "\n\n" + v17_js + "\n\n" + v18_js + "\n\n" + v19_js + "\n\n" + v20_js + "\n\n" + v201_js + "\n\n" + v21_js + "\n\n" + v22_js + "\n\n" + v23_js + "\n\n" + v231_js + "\n\n" + v25_js + "\n\n" + v27_js + "\n\n" + v28_js + "\n\n" + v29_js + "\n\n" + v30_js + "\n\n" + v31_js + "\n\n" + v32_js + "\n\n" + v33_js + "\n\n" + v34b1_js + "\n\n" + v34b2_js + "\n\n" + v34b3_js + "\n\n" + v34r_js + "\n\n" + v35_js + "\n\n" + v36_js + "\n\n" + v36a3_js + "\n\n" + v36a4_js + "\n\n" + v36a5_js + "\n\n" + v36pb_js + "\n\n" + v36m1a_js + "\n\n" + v36m11a_js + "\n\n" + v36m2_js + "\n\n" + v36m70a_js + "\n\n" + v36b1_js + "\n\n" + vsplit_js + "\n\n" + new_boot, 1)
+                        "if (tag) tag.textContent = 'v' + (_t('version_v3611') || '36.11 Stable');", 1)
+app_js = app_js.replace(old_boot, v14_js + "\n\n" + v15_js + "\n\n" + v16_js + "\n\n" + v17_js + "\n\n" + v18_js + "\n\n" + v19_js + "\n\n" + v20_js + "\n\n" + v201_js + "\n\n" + v21_js + "\n\n" + v22_js + "\n\n" + v23_js + "\n\n" + v231_js + "\n\n" + v25_js + "\n\n" + v27_js + "\n\n" + v28_js + "\n\n" + v29_js + "\n\n" + v30_js + "\n\n" + v31_js + "\n\n" + v32_js + "\n\n" + v33_js + "\n\n" + v34b1_js + "\n\n" + v34b2_js + "\n\n" + v34b3_js + "\n\n" + v34r_js + "\n\n" + v35_js + "\n\n" + v36_js + "\n\n" + v36a3_js + "\n\n" + v36a4_js + "\n\n" + v36a5_js + "\n\n" + v36pb_js + "\n\n" + v36m1a_js + "\n\n" + v36m11a_js + "\n\n" + v36m2_js + "\n\n" + v36m70a_js + "\n\n" + v36b1_js + "\n\n" + vsplit_js + "\n\n" + dev2410_js + "\n\n" + dev3104_js + "\n\n" + merge_js + "\n\n" + t2102_js + "\n\n" + t3105_js + "\n\n" + t4123_js + "\n\n" + t5647_js + "\n\n" + t6012_js + "\n\n" + new_boot, 1)
 
 # ---------- 5. 组装各文件 ----------
 OUT.mkdir(parents=True, exist_ok=True)
@@ -556,6 +599,15 @@ _wall_data = (ROOT / "work" / "assets" / "wallpapers" / "wallpapers-data.css").r
 (OUT / "styles" / "v36m70a.css").write_text(v36m70a_css, encoding="utf-8")
 (OUT / "styles" / "v36b1.css").write_text(v36b1_css, encoding="utf-8")
 (OUT / "styles" / "vsplit.css").write_text(vsplit_css, encoding="utf-8")
+(OUT / "styles" / "dev2410.css").write_text(dev2410_css, encoding="utf-8")
+(OUT / "styles" / "dev3104.css").write_text(dev3104_css, encoding="utf-8")
+(OUT / "styles" / "merge.css").write_text(merge_css, encoding="utf-8")
+(OUT / "styles" / "tester2102.css").write_text(t2102_css, encoding="utf-8")
+(OUT / "styles" / "tester3105.css").write_text(t3105_css, encoding="utf-8")
+(OUT / "styles" / "tester4123.css").write_text(t4123_css, encoding="utf-8")
+(OUT / "styles" / "tester5647.css").write_text(t5647_css, encoding="utf-8")
+(OUT / "styles" / "tester6012.css").write_text(t6012_css, encoding="utf-8")
+(OUT / "styles" / "stable3611.css").write_text(s3611_css, encoding="utf-8")
 
 # 语言清单 + 各语言包
 manifest = [{"code": code, "label": LANG_LABELS[code]} for code in LANG_ORDER]
@@ -597,6 +649,15 @@ runpy.run_path(str(ROOT / "work" / "add_v36m2_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_v36m70a_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_v36b1_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_vsplit_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_dev2410_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_dev3104_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_merge_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester2102_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester3105_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester4123_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester5647_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester6012_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_stable3611_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_locales_extended.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_locales_v29.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_locales_v30.py"), run_name="__main__")
@@ -621,6 +682,12 @@ runpy.run_path(str(ROOT / "work" / "add_locales_v36m2.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_locales_v36m70a.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_locales_v36b1.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_locales_vsplit.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_dev2410.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_dev3104.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_merge.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_tester2102.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_tester3105.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_tester4123.py"), run_name="__main__")
 
 I18N_JS = r"""/* 语言包加载器 v4.0 —— 依赖外部 locales/index.json + locales/<code>.json
  * 必须通过 http/https 访问（file:// 下 fetch 会被浏览器拦截）。
@@ -784,7 +851,7 @@ index_html = f"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Windows Simulator 36.0</title>
+<title>Windows Simulator 36.11</title>
 
 <!-- 外部依赖：样式（带版本号，避免更新后仍命中旧缓存） -->
 <link rel="stylesheet" href="styles/app.css?v={VERSION}">
@@ -828,6 +895,15 @@ index_html = f"""<!DOCTYPE html>
 <link rel="stylesheet" href="styles/v36m70a.css?v={VERSION}">
 <link rel="stylesheet" href="styles/v36b1.css?v={VERSION}">
 <link rel="stylesheet" href="styles/vsplit.css?v={VERSION}">
+<link rel="stylesheet" href="styles/dev2410.css?v={VERSION}">
+<link rel="stylesheet" href="styles/dev3104.css?v={VERSION}">
+<link rel="stylesheet" href="styles/merge.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester2102.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester3105.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester4123.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester5647.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester6012.css?v={VERSION}">
+<link rel="stylesheet" href="styles/stable3611.css?v={VERSION}">
 </head>
 <body>
 {body}
@@ -1186,7 +1262,7 @@ with socketserver.TCPServer(("127.0.0.1", PORT), Handler) as httpd:
     "name": "windows-simulator",
     "version": VERSION,
     "private": True,
-    "description": "Windows Simulator — split project build",
+    "description": "Windows Simulator 36.11 — Stable feature promotion from Dev and Tester channels",
     "scripts": {"start": "serve -l 8765 ."},
     "devDependencies": {"serve": "^14.2.1"},
 }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

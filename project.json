@@ -1,8 +1,9 @@
 {
   "name": "Windows Simulator",
   "channel": "Stable",
-  "version": "36.0.0",
-  "displayVersion": "36.0",
+  "version": "36.11.0",
+  "displayVersion": "36.11",
   "repository": "Windows-Simulator",
-  "source": "36.0 Beta 1"
+  "source": "36.0.0",
+  "promotedFrom": ["Dev", "Tester"]
 }
