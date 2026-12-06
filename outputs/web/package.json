@@ -1,8 +1,8 @@
 {
   "name": "windows-simulator",
-  "version": "36.11.0",
+  "version": "37.0.0",
   "private": true,
-  "description": "Windows Simulator 36.11 — Stable feature promotion from Dev and Tester channels",
+  "description": "Windows Simulator 37.0 — Tester validated features promoted to Stable",
   "scripts": {
     "start": "serve -l 8765 ."
   },

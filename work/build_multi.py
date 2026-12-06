@@ -21,7 +21,7 @@ import json, pathlib, re, runpy, shutil, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PARTS = ROOT / "work" / "parts"
 OUT = ROOT / "outputs" / "web"
-VERSION = "36.11.0"
+VERSION = "37.0.0"
 
 sys.path.insert(0, str(ROOT / "work"))
 from locales_data import LANG_JSON, LANG_CSS, LANG_LABELS, LANG_ORDER  # noqa: E402
@@ -317,6 +317,53 @@ t6012_tiles = (PARTS / "57_tester6012_tiles.html").read_text(encoding="utf-8")
 
 s3611_css = (PARTS / "58_stable3611.css").read_text(encoding="utf-8")
 s3611_wn = (PARTS / "58_stable3611_whatsnew.html").read_text(encoding="utf-8")
+s37_wn = (PARTS / "67_stable37_whatsnew.html").read_text(encoding="utf-8")
+
+t6051_css = (PARTS / "58_tester6051.css").read_text(encoding="utf-8")
+t6051_js = (ROOT / "work" / "extra_tester6051_web.js").read_text(encoding="utf-8").strip()
+t6051_wn = (PARTS / "58_tester6051_whatsnew.html").read_text(encoding="utf-8")
+t6051_tiles = (PARTS / "58_tester6051_tiles.html").read_text(encoding="utf-8")
+
+t6438_css = (PARTS / "59_tester6438.css").read_text(encoding="utf-8")
+t6438_js = (ROOT / "work" / "extra_tester6438_web.js").read_text(encoding="utf-8").strip()
+t6438_wn = (PARTS / "59_tester6438_whatsnew.html").read_text(encoding="utf-8")
+t6438_tiles = (PARTS / "59_tester6438_tiles.html").read_text(encoding="utf-8")
+
+t7130_css = (PARTS / "60_tester7130.css").read_text(encoding="utf-8")
+t7130_js = (ROOT / "work" / "extra_tester7130_web.js").read_text(encoding="utf-8").strip()
+t7130_wn = (PARTS / "60_tester7130_whatsnew.html").read_text(encoding="utf-8")
+t7130_tiles = (PARTS / "60_tester7130_tiles.html").read_text(encoding="utf-8")
+
+t9001_css = (PARTS / "61_tester9001.css").read_text(encoding="utf-8")
+t9001_js = (ROOT / "work" / "extra_tester9001_web.js").read_text(encoding="utf-8").strip()
+t9001_wn = (PARTS / "61_tester9001_whatsnew.html").read_text(encoding="utf-8")
+t9001_tiles = (PARTS / "61_tester9001_tiles.html").read_text(encoding="utf-8")
+
+t0123_css = (PARTS / "62_tester0123.css").read_text(encoding="utf-8")
+t0123_js = (ROOT / "work" / "extra_tester0123_web.js").read_text(encoding="utf-8").strip()
+t0123_wn = (PARTS / "62_tester0123_whatsnew.html").read_text(encoding="utf-8")
+t0123_tiles = (PARTS / "62_tester0123_tiles.html").read_text(encoding="utf-8")
+
+t26312_css = (PARTS / "63_tester26312.css").read_text(encoding="utf-8")
+t26312_js = (ROOT / "work" / "extra_tester26312_web.js").read_text(encoding="utf-8").strip()
+t26312_wn = (PARTS / "63_tester26312_whatsnew.html").read_text(encoding="utf-8")
+t26312_tiles = (PARTS / "63_tester26312_tiles.html").read_text(encoding="utf-8")
+
+t26330_css = (PARTS / "64_tester26330.css").read_text(encoding="utf-8")
+t26330_js = (ROOT / "work" / "extra_tester26330_web.js").read_text(encoding="utf-8").strip()
+t26330_wn = (PARTS / "64_tester26330_whatsnew.html").read_text(encoding="utf-8")
+t26330_tiles = (PARTS / "64_tester26330_tiles.html").read_text(encoding="utf-8")
+
+t2139a_css = (PARTS / "65_tester2139a.css").read_text(encoding="utf-8")
+t2139a_js = (ROOT / "work" / "extra_tester2139a_web.js").read_text(encoding="utf-8").strip()
+t2139a_wn = (PARTS / "65_tester2139a_whatsnew.html").read_text(encoding="utf-8")
+t2139a_tiles = (PARTS / "65_tester2139a_tiles.html").read_text(encoding="utf-8")
+
+t3265_css = (PARTS / "66_tester3265.css").read_text(encoding="utf-8")
+t3265_js = (ROOT / "work" / "extra_tester3265_web.js").read_text(encoding="utf-8").strip()
+t3265_wn = (PARTS / "66_tester3265_whatsnew.html").read_text(encoding="utf-8")
+t3265_tiles = (PARTS / "66_tester3265_tiles.html").read_text(encoding="utf-8")
+
 
 # ---------- 2. 拼 body ----------
 body = ""
@@ -331,20 +378,20 @@ body += v19_body + "\n"
 body += v20_body + "\n"
 
 # v22...v31：新功能页内容、开始菜单磁贴与版本标识
-body = body.replace('<span class="welcome__ver">v12.0</span>', '<span class="welcome__ver">36.11 Stable</span>', 1)
+body = body.replace('<span class="welcome__ver">v12.0</span>', '<span class="welcome__ver">37.0 Stable</span>', 1)
 body = body.replace('<span class="ver-tag" id="wnVerTag">21.0</span>',
-                    '<span class="ver-tag" id="wnVerTag" data-i18n="version_v3611">36.11 Stable</span>', 1)
+                    '<span class="ver-tag" id="wnVerTag" data-i18n="version_v37">37.0 Stable</span>', 1)
 _body_wn_marker = '      <h1 class="dlg-h" data-i18n="wn21_title">'
 assert _body_wn_marker in body, "找不到 21.0 新功能页标题"
-body = body.replace(_body_wn_marker, s3611_wn + t6012_wn + t5647_wn + t4123_wn + t3105_wn + t2102_wn + merge_wn + dev3104_wn + dev2410_wn + vsplit_wn + v36b1_wn + v36m70a_wn + v36m2_wn + v36m11a_wn + v36m1a_wn + v36pb_wn + v36a5_wn + v36a4_wn + v36a3_wn + v36_wn + v35_wn + v34r_wn + v34b3_wn + v34b2_wn + v34b1_wn + v33_wn + v32_wn + v312_wn + v311_wn + v31_wn + v30_wn + v29_wn + v281_wn + v28_wn + v27_wn + v261_wn + v26_wn + v25_wn + v24_wn + v231_wn + v23_wn + v22_wn + _body_wn_marker, 1)
+body = body.replace(_body_wn_marker, s37_wn + t3265_wn + t2139a_wn + t26330_wn + t26312_wn + t0123_wn + t9001_wn + t7130_wn + t6438_wn + t6051_wn + s3611_wn + t6012_wn + t5647_wn + t4123_wn + t3105_wn + t2102_wn + merge_wn + dev3104_wn + dev2410_wn + vsplit_wn + v36b1_wn + v36m70a_wn + v36m2_wn + v36m11a_wn + v36m1a_wn + v36pb_wn + v36a5_wn + v36a4_wn + v36a3_wn + v36_wn + v35_wn + v34r_wn + v34b3_wn + v34b2_wn + v34b1_wn + v33_wn + v32_wn + v312_wn + v311_wn + v31_wn + v30_wn + v29_wn + v281_wn + v28_wn + v27_wn + v261_wn + v26_wn + v25_wn + v24_wn + v231_wn + v23_wn + v22_wn + _body_wn_marker, 1)
 _body_tile_marker = '      <div class="sm-app" data-open="taskmgr">'
 assert _body_tile_marker in body, "找不到开始菜单 taskmgr 磁贴"
-body = body.replace(_body_tile_marker, t6012_tiles + t5647_tiles + t4123_tiles + t3105_tiles + t2102_tiles + merge_tiles + dev3104_tiles + dev2410_tiles + vsplit_tiles + v36b1_tiles + v36m70a_tiles + v36m2_tiles + v36m11a_tiles + v36m1a_tiles + v36pb_tiles + v36a5_tiles + v36a4_tiles + v36a3_tiles + v36_tiles + v35_tiles + v34r_tiles + v34b1_tiles + v32_tiles + v31_tiles + v30_tiles + v29_tiles + v28_tiles + v27_tiles + v22_tiles + v23_tiles + _body_tile_marker, 1)
+body = body.replace(_body_tile_marker, t3265_tiles + t2139a_tiles + t26330_tiles + t26312_tiles + t0123_tiles + t9001_tiles + t7130_tiles + t6438_tiles + t6051_tiles + t6012_tiles + t5647_tiles + t4123_tiles + t3105_tiles + t2102_tiles + merge_tiles + dev3104_tiles + dev2410_tiles + vsplit_tiles + v36b1_tiles + v36m70a_tiles + v36m2_tiles + v36m11a_tiles + v36m1a_tiles + v36pb_tiles + v36a5_tiles + v36a4_tiles + v36a3_tiles + v36_tiles + v35_tiles + v34r_tiles + v34b1_tiles + v32_tiles + v31_tiles + v30_tiles + v29_tiles + v28_tiles + v27_tiles + v22_tiles + v23_tiles + _body_tile_marker, 1)
 body = body.replace(
     'data-i18n="welcome_body_v21">安装已完成。邮件应用现在支持真实 SMTP 发送与 IMAP 收件，配置账户即可使用。',
-    'data-i18n="welcome_body_3611">安装已完成。Windows Simulator Stable 36.11。', 1)
+    'data-i18n="welcome_body_37">安装已完成。Windows Simulator Stable 37.0。', 1)
 body = body.replace('<div class="version-badge" id="versionBadge" title="快捷键">v21.0</div>',
-                    '<div class="version-badge" id="versionBadge" title="快捷键">36.11 Stable</div>', 1)
+                    '<div class="version-badge" id="versionBadge" title="快捷键">37.0 Stable</div>', 1)
 
 # ---------- 2.1 给静态文案补 data-i18n ----------
 TAG_RE = re.compile(r'<(/?)([a-zA-Z][a-zA-Z0-9-]*)((?:[^>"\']|"[^"]*"|\'[^\']*\')*)>')
@@ -505,11 +552,11 @@ new_boot = """  window.__installer = {
     bootApp();
   }"""
 assert old_boot in app_js, "主脚本启动段没匹配上，无法改为异步启动"
-app_js = app_js.replace("badge.textContent = 'v21.0';", "badge.textContent = '36.11 Stable';", 1)
-app_js = app_js.replace("_t('about_version') + ' 21.0.0 · '", "_t('about_version') + ' 36.11.0 · '", 1)
+app_js = app_js.replace("badge.textContent = 'v21.0';", "badge.textContent = '37.0 Stable';", 1)
+app_js = app_js.replace("_t('about_version') + ' 21.0.0 · '", "_t('about_version') + ' 37.0.0 · '", 1)
 app_js = app_js.replace("if (tag) tag.textContent = 'v' + (_t('version_v21') || '21.0');",
-                        "if (tag) tag.textContent = 'v' + (_t('version_v3611') || '36.11 Stable');", 1)
-app_js = app_js.replace(old_boot, v14_js + "\n\n" + v15_js + "\n\n" + v16_js + "\n\n" + v17_js + "\n\n" + v18_js + "\n\n" + v19_js + "\n\n" + v20_js + "\n\n" + v201_js + "\n\n" + v21_js + "\n\n" + v22_js + "\n\n" + v23_js + "\n\n" + v231_js + "\n\n" + v25_js + "\n\n" + v27_js + "\n\n" + v28_js + "\n\n" + v29_js + "\n\n" + v30_js + "\n\n" + v31_js + "\n\n" + v32_js + "\n\n" + v33_js + "\n\n" + v34b1_js + "\n\n" + v34b2_js + "\n\n" + v34b3_js + "\n\n" + v34r_js + "\n\n" + v35_js + "\n\n" + v36_js + "\n\n" + v36a3_js + "\n\n" + v36a4_js + "\n\n" + v36a5_js + "\n\n" + v36pb_js + "\n\n" + v36m1a_js + "\n\n" + v36m11a_js + "\n\n" + v36m2_js + "\n\n" + v36m70a_js + "\n\n" + v36b1_js + "\n\n" + vsplit_js + "\n\n" + dev2410_js + "\n\n" + dev3104_js + "\n\n" + merge_js + "\n\n" + t2102_js + "\n\n" + t3105_js + "\n\n" + t4123_js + "\n\n" + t5647_js + "\n\n" + t6012_js + "\n\n" + new_boot, 1)
+                        "if (tag) tag.textContent = 'v' + (_t('version_v37') || '37.0 Stable');", 1)
+app_js = app_js.replace(old_boot, v14_js + "\n\n" + v15_js + "\n\n" + v16_js + "\n\n" + v17_js + "\n\n" + v18_js + "\n\n" + v19_js + "\n\n" + v20_js + "\n\n" + v201_js + "\n\n" + v21_js + "\n\n" + v22_js + "\n\n" + v23_js + "\n\n" + v231_js + "\n\n" + v25_js + "\n\n" + v27_js + "\n\n" + v28_js + "\n\n" + v29_js + "\n\n" + v30_js + "\n\n" + v31_js + "\n\n" + v32_js + "\n\n" + v33_js + "\n\n" + v34b1_js + "\n\n" + v34b2_js + "\n\n" + v34b3_js + "\n\n" + v34r_js + "\n\n" + v35_js + "\n\n" + v36_js + "\n\n" + v36a3_js + "\n\n" + v36a4_js + "\n\n" + v36a5_js + "\n\n" + v36pb_js + "\n\n" + v36m1a_js + "\n\n" + v36m11a_js + "\n\n" + v36m2_js + "\n\n" + v36m70a_js + "\n\n" + v36b1_js + "\n\n" + vsplit_js + "\n\n" + dev2410_js + "\n\n" + dev3104_js + "\n\n" + merge_js + "\n\n" + t2102_js + "\n\n" + t3105_js + "\n\n" + t4123_js + "\n\n" + t5647_js + "\n\n" + t6012_js + "\n\n" + t3265_js + "\n\n" + t2139a_js + "\n\n" + t26330_js + "\n\n" + t26312_js + "\n\n" + t0123_js + "\n\n" + t9001_js + "\n\n" + t7130_js + "\n\n" + t6438_js + "\n\n" + t6051_js + "\n\n" + new_boot, 1)
 
 # ---------- 5. 组装各文件 ----------
 OUT.mkdir(parents=True, exist_ok=True)
@@ -608,6 +655,15 @@ _wall_data = (ROOT / "work" / "assets" / "wallpapers" / "wallpapers-data.css").r
 (OUT / "styles" / "tester5647.css").write_text(t5647_css, encoding="utf-8")
 (OUT / "styles" / "tester6012.css").write_text(t6012_css, encoding="utf-8")
 (OUT / "styles" / "stable3611.css").write_text(s3611_css, encoding="utf-8")
+(OUT / "styles" / "tester6051.css").write_text(t6051_css, encoding="utf-8")
+(OUT / "styles" / "tester6438.css").write_text(t6438_css, encoding="utf-8")
+(OUT / "styles" / "tester7130.css").write_text(t7130_css, encoding="utf-8")
+(OUT / "styles" / "tester9001.css").write_text(t9001_css, encoding="utf-8")
+(OUT / "styles" / "tester0123.css").write_text(t0123_css, encoding="utf-8")
+(OUT / "styles" / "tester26312.css").write_text(t26312_css, encoding="utf-8")
+(OUT / "styles" / "tester26330.css").write_text(t26330_css, encoding="utf-8")
+(OUT / "styles" / "tester2139a.css").write_text(t2139a_css, encoding="utf-8")
+(OUT / "styles" / "tester3265.css").write_text(t3265_css, encoding="utf-8")
 
 # 语言清单 + 各语言包
 manifest = [{"code": code, "label": LANG_LABELS[code]} for code in LANG_ORDER]
@@ -658,6 +714,16 @@ runpy.run_path(str(ROOT / "work" / "add_tester4123_locales.py"), run_name="__mai
 runpy.run_path(str(ROOT / "work" / "add_tester5647_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_tester6012_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_stable3611_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_stable37_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester6051_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester6438_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester7130_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester9001_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester0123_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester26312_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester26330_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester2139a_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester3265_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_locales_extended.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_locales_v29.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_locales_v30.py"), run_name="__main__")
@@ -689,17 +755,18 @@ runpy.run_path(str(ROOT / "work" / "add_locales_tester2102.py"), run_name="__mai
 runpy.run_path(str(ROOT / "work" / "add_locales_tester3105.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_locales_tester4123.py"), run_name="__main__")
 
-I18N_JS = r"""/* 语言包加载器 v4.0 —— 依赖外部 locales/index.json + locales/<code>.json
- * 必须通过 http/https 访问（file:// 下 fetch 会被浏览器拦截）。
+I18N_JS = r"""/* 语言包加载器 v5.0 —— 内嵌字典优先 + 外部 locales/*.json 热更新。
+ * file:// 双击打开时用 scripts/locales_builtin.js 的内嵌字典；http 下 fetch 成功后覆盖为最新语言包。
  */
 (function () {
   'use strict';
 
   var MANIFEST = 'locales/index.json';
   var FALLBACK = 'zh-CN';
-  var dict = {};
+  var BUILTIN = window.__I18N_BUILTIN__ || { meta: [], dicts: {} };
+  var dict = JSON.parse(JSON.stringify(BUILTIN.dicts || {}));
   var failed = [];
-  var langs = [];          // [{code,label}]
+  var langs = (BUILTIN.meta || []).slice();   // [{code,label}] — file:// 也能显示 11 种语言
   var current = FALLBACK;
 
   try {
@@ -806,8 +873,8 @@ I18N_JS = r"""/* 语言包加载器 v4.0 —— 依赖外部 locales/index.json 
     })
     .catch(function (err) {
       failed.push('index.json');
-      console.error('[i18n] 语言清单加载失败：' + MANIFEST + ' —', err.message);
-      langs = [{ code: 'zh-CN', label: '简体中文' }];
+      console.warn('[i18n] 语言清单加载失败：' + MANIFEST + ' — 使用内嵌清单', err.message);
+      langs = langs.length ? langs : [{ code: 'zh-CN', label: '简体中文' }];
     })
     .then(function () {
       var codes = langs.map(function (x) { return x.code; });
@@ -824,7 +891,7 @@ I18N_JS = r"""/* 语言包加载器 v4.0 —— 依赖外部 locales/index.json 
           .then(function (json) { dict[item.code] = json; })
           .catch(function (err) {
             failed.push(item.code);
-            console.error('[i18n] 语言包加载失败：locales/' + item.code + '.json —', err.message);
+            console.warn('[i18n] 语言包热更新失败：locales/' + item.code + '.json — 沿用内嵌字典', err.message);
           });
       }));
     })
@@ -843,6 +910,21 @@ I18N_JS = r"""/* 语言包加载器 v4.0 —— 依赖外部 locales/index.json 
   window.__i18n.ready = ready;
 })();
 """
+# 3265 hotfix: embed all locale packs as a plain script. <script src> survives file://,
+# whereas fetch() does not — so double-clicking index.html no longer leaks raw i18n keys.
+_builtin_meta = json.loads((OUT / "locales" / "index.json").read_text(encoding="utf-8"))
+_builtin_dicts = {}
+for _item in _builtin_meta:
+    _p = OUT / "locales" / (_item["code"] + ".json")
+    if _p.is_file():
+        _builtin_dicts[_item["code"]] = json.loads(_p.read_text(encoding="utf-8"))
+_builtin_js = (
+    "/* Tester 26330.3265 — embedded locale dictionary (file:// safe). */\n"
+    "window.__I18N_BUILTIN__ = "
+    + json.dumps({"meta": _builtin_meta, "dicts": _builtin_dicts}, ensure_ascii=False, separators=(",", ":"))
+    + ";\n"
+)
+(OUT / "scripts" / "locales_builtin.js").write_text(_builtin_js, encoding="utf-8")
 (OUT / "scripts" / "i18n.js").write_text(I18N_JS, encoding="utf-8")
 (OUT / "scripts" / "app.js").write_text(app_js + "\n", encoding="utf-8")
 
@@ -851,7 +933,7 @@ index_html = f"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Windows Simulator 36.11</title>
+<title>Windows Simulator 37.0</title>
 
 <!-- 外部依赖：样式（带版本号，避免更新后仍命中旧缓存） -->
 <link rel="stylesheet" href="styles/app.css?v={VERSION}">
@@ -904,12 +986,22 @@ index_html = f"""<!DOCTYPE html>
 <link rel="stylesheet" href="styles/tester5647.css?v={VERSION}">
 <link rel="stylesheet" href="styles/tester6012.css?v={VERSION}">
 <link rel="stylesheet" href="styles/stable3611.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester6051.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester6438.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester7130.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester9001.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester0123.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester26312.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester26330.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester2139a.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester3265.css?v={VERSION}">
 </head>
 <body>
 {body}
 
 <!-- 外部依赖：语言包加载器 + 主逻辑（语言包为 locales/*.json，需通过本地服务器访问） -->
-<script src="scripts/i18n.js?v={VERSION}"></script>
+<script src="scripts/locales_builtin.js?v={VERSION}-i18nfix1"></script>
+<script src="scripts/i18n.js?v={VERSION}-i18nfix1"></script>
 <script src="scripts/app.js?v={VERSION}"></script>
 </body>
 </html>
@@ -922,14 +1014,24 @@ SERVE_PY = r'''r"""Windows 11 Setup Simulator __VERSION__ — 本地服务器。
   POST /api/save   {"name": "notes.txt", "content": "..."}  → %TEMP%\windows11-sim\notes.txt
   GET  /api/list                                        → 列出该目录
   GET  /api/load?name=notes.txt                         → 读取文件内容
+26330.2139a: GET /api/bridge/status|/api/bridge/roots|/api/local/commands;
+  POST /api/bridge/request | /api/local/run | /api/local/search | /api/local/tree.
 语言包与脚本通过 fetch 加载，必须走 http://127.0.0.1 。
 """
 import http.server
 import imaplib
 import json
+import locale
 import os
 import re
 import smtplib
+import urllib.request
+import urllib.error
+import time
+import sys
+import subprocess
+import shlex
+import socket
 import socketserver
 import ssl
 import tempfile
@@ -1148,6 +1250,181 @@ def mail_inbox(data):
             pass
 
 
+
+# ---------- 26330.2139a: network bridge / local runtime / disk search (127.0.0.1 only) ----------
+BRIDGE_TIMEOUT = 12
+BRIDGE_MAX_BYTES = 256 * 1024
+BRIDGE_ALLOWED_HOSTS = {
+    "api.github.com", "github.com", "www.github.com", "raw.githubusercontent.com",
+    "example.com", "www.example.com", "www.baidu.com", "baidu.com",
+    "www.bing.com", "bing.com", "learn.microsoft.com", "www.microsoft.com",
+    "pypi.org", "www.python.org", "nodejs.org", "registry.npmjs.org",
+}
+# Whitelist maps a browser key to a fixed argv. No arbitrary arguments are accepted.
+LOCAL_COMMANDS = {
+    "ver": ["cmd", "/c", "ver"], "systeminfo": ["systeminfo"], "ipconfig": ["ipconfig"],
+    "hostname": ["hostname"], "whoami": ["whoami"], "date": ["cmd", "/c", "date", "/t"],
+    "tasklist": ["tasklist"], "python": [sys.executable, "--version"],
+    "node": ["node", "--version"], "npm": ["npm", "--version"],
+    "git": ["git", "--version"], "pingLocal": ["ping", "-n", "2", "127.0.0.1"],
+}
+SEARCH_EXCLUDE = {".git", "__pycache__", "node_modules", ".workbuddy", "AppData",
+                  ".cache", ".vscode", "dist", "build"}
+SEARCH_TEXT_EXT = {".txt", ".md", ".json", ".py", ".js", ".css", ".html", ".log", ".csv", ".bat"}
+
+
+def _bridge_roots():
+    home = os.path.expanduser("~")
+    candidates = [WEBROOT, os.path.dirname(WEBROOT), os.path.join(home, "Documents"), STORE]
+    roots = []
+    for p in candidates:
+        try:
+            rp = os.path.realpath(p)
+            if os.path.isdir(rp) and rp not in roots:
+                roots.append(rp)
+        except OSError:
+            pass
+    return roots
+
+
+def bridge_status():
+    info = {"ok": True, "hostname": socket.gethostname(), "fqdn": socket.getfqdn(),
+            "proxies": urllib.request.getproxies(), "dns": {}, "localIp": ""}
+    try:
+        info["localIp"] = socket.gethostbyname(socket.gethostname())
+    except OSError as exc:
+        info["localIp"] = "unavailable: " + str(exc)
+    for host in ("api.github.com", "www.baidu.com", "pypi.org"):
+        t0 = time.time()
+        try:
+            info["dns"][host] = {"ok": True, "ip": socket.gethostbyname(host),
+                                 "ms": round((time.time() - t0) * 1000, 1)}
+        except OSError as exc:
+            info["dns"][host] = {"ok": False, "error": str(exc)}
+    return info
+
+
+def bridge_request(data):
+    url = str(data.get("url") or "").strip()
+    try:
+        parsed = urllib.parse.urlparse(url)
+    except ValueError:
+        return {"ok": False, "error": "invalid url"}
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        return {"ok": False, "error": "only http/https urls are allowed"}
+    host = parsed.hostname.lower()
+    if host in ("localhost", "127.0.0.1", "::1", "0.0.0.0") or host.startswith(("10.", "192.168.", "172.")):
+        return {"ok": False, "error": "private network target blocked"}
+    if host not in BRIDGE_ALLOWED_HOSTS:
+        return {"ok": False, "error": "host not in bridge whitelist: " + host}
+    req = urllib.request.Request(url, headers={"User-Agent": "WindowsSimulatorBridge/2139a"})
+    t0 = time.time()
+    try:
+        with urllib.request.urlopen(req, timeout=BRIDGE_TIMEOUT) as resp:
+            raw = resp.read(BRIDGE_MAX_BYTES + 1)
+            status = getattr(resp, "status", 200)
+            ctype = resp.headers.get("Content-Type", "")
+    except urllib.error.HTTPError as exc:
+        return {"ok": False, "error": "http error %s" % exc.code, "status": exc.code}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+    truncated = len(raw) > BRIDGE_MAX_BYTES
+    body = raw[:BRIDGE_MAX_BYTES].decode("utf-8", errors="replace")
+    return {"ok": True, "status": status, "url": url, "host": host,
+            "contentType": ctype, "bytes": len(raw), "truncated": truncated,
+            "ms": round((time.time() - t0) * 1000, 1), "body": body}
+
+
+def local_run(data):
+    key = str(data.get("cmd") or "").strip()
+    argv = LOCAL_COMMANDS.get(key)
+    if not argv:
+        return {"ok": False, "error": "command not in whitelist", "allowed": sorted(LOCAL_COMMANDS)}
+    t0 = time.time()
+    try:
+        proc = subprocess.run(argv, cwd=WEBROOT, capture_output=True, timeout=20, shell=False)
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+    def decode_out(raw):
+        try:
+            text = raw.decode("utf-8")
+            if "\ufffd" not in text:
+                return text
+        except UnicodeDecodeError:
+            pass
+        try:
+            return raw.decode("mbcs", errors="replace")
+        except (LookupError, AttributeError):
+            return raw.decode(locale.getpreferredencoding(False), errors="replace")
+    stdout, stderr = decode_out(proc.stdout), decode_out(proc.stderr)
+    return {"ok": True, "cmd": key, "argv": argv, "code": proc.returncode,
+            "stdout": stdout[:BRIDGE_MAX_BYTES], "stderr": stderr[:BRIDGE_MAX_BYTES],
+            "ms": round((time.time() - t0) * 1000, 1)}
+
+
+def local_tree(data):
+    roots = _bridge_roots()
+    raw = str((data.get("root") or (roots[0] if roots else "")))
+    root = os.path.realpath(raw)
+    if root not in roots:
+        return {"ok": False, "error": "root outside allowed directories", "roots": roots}
+    items = []
+    try:
+        for name in sorted(os.listdir(root)):
+            if name.startswith(".") or name in SEARCH_EXCLUDE:
+                continue
+            path = os.path.join(root, name)
+            items.append({"name": name, "isDir": os.path.isdir(path),
+                          "size": 0 if os.path.isdir(path) else os.path.getsize(path)})
+    except OSError as exc:
+        return {"ok": False, "error": str(exc), "roots": roots}
+    return {"ok": True, "root": root, "items": items[:400], "roots": roots}
+
+
+def local_search(data):
+    roots = _bridge_roots()
+    raw = str((data.get("root") or (roots[0] if roots else "")))
+    root = os.path.realpath(raw)
+    if root not in roots:
+        return {"ok": False, "error": "root outside allowed directories", "roots": roots}
+    q = str(data.get("q") or "").strip().lower()
+    mode = str(data.get("mode") or "name")
+    if not q:
+        return {"ok": False, "error": "empty query"}
+    hits, scanned = [], 0
+    t0 = time.time()
+    for base, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in SEARCH_EXCLUDE and not d.startswith(".")]
+        for name in files:
+            scanned += 1
+            if scanned > 6000:
+                break
+            path = os.path.join(base, name)
+            matched = q in name.lower()
+            preview = ""
+            if not matched and mode == "content" and os.path.splitext(name)[1].lower() in SEARCH_TEXT_EXT:
+                try:
+                    if os.path.getsize(path) <= 256 * 1024:
+                        with open(path, "r", encoding="utf-8", errors="replace") as fh:
+                            text = fh.read()
+                        idx = text.lower().find(q)
+                        if idx >= 0:
+                            matched = True
+                            preview = text[max(0, idx - 60):idx + 120].replace("\n", " ")
+                except OSError:
+                    pass
+            if matched:
+                hits.append({"name": name, "path": path,
+                             "size": os.path.getsize(path), "preview": preview})
+                if len(hits) >= 60:
+                    break
+        if len(hits) >= 60 or scanned > 6000:
+            break
+    return {"ok": True, "root": root, "q": q, "mode": mode,
+            "scanned": scanned, "count": len(hits), "hits": hits,
+            "ms": round((time.time() - t0) * 1000, 1)}
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     extensions_map = {
         **http.server.SimpleHTTPRequestHandler.extensions_map,
@@ -1192,6 +1469,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 content = fh.read()
             self._json({"ok": True, "name": name, "content": content, "dir": STORE})
             return
+        if url.path == "/api/bridge/status":
+            self._json(bridge_status())
+            return
+        if url.path == "/api/bridge/roots":
+            self._json({"ok": True, "roots": _bridge_roots()})
+            return
+        if url.path == "/api/local/commands":
+            self._json({"ok": True, "commands": sorted(LOCAL_COMMANDS),
+                        "hosts": sorted(BRIDGE_ALLOWED_HOSTS)})
+            return
         return super().do_GET()
 
     def do_POST(self):
@@ -1215,6 +1502,30 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 self._json(mail_test(data))
             else:
                 self._json(mail_inbox(data))
+            return
+        if url.path in ("/api/bridge/request", "/api/local/run",
+                        "/api/local/search", "/api/local/tree"):
+            length = int(self.headers.get("Content-Length") or 0)
+            if length > MAX_CONTENT:
+                self._json({"ok": False, "error": "too large"}, 413)
+                return
+            try:
+                data = json.loads(self.rfile.read(length) or b"{}")
+            except Exception:
+                self._json({"ok": False, "error": "bad json"}, 400)
+                return
+            if not isinstance(data, dict):
+                self._json({"ok": False, "error": "bad json"}, 400)
+                return
+            if url.path == "/api/bridge/request":
+                result = bridge_request(data)
+            elif url.path == "/api/local/run":
+                result = local_run(data)
+            elif url.path == "/api/local/search":
+                result = local_search(data)
+            else:
+                result = local_tree(data)
+            self._json(result)
             return
         if url.path != "/api/save":
             self.send_error(404)
@@ -1262,7 +1573,7 @@ with socketserver.TCPServer(("127.0.0.1", PORT), Handler) as httpd:
     "name": "windows-simulator",
     "version": VERSION,
     "private": True,
-    "description": "Windows Simulator 36.11 — Stable feature promotion from Dev and Tester channels",
+    "description": "Windows Simulator 37.0 — Tester validated features promoted to Stable",
     "scripts": {"start": "serve -l 8765 ."},
     "devDependencies": {"serve": "^14.2.1"},
 }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

@@ -2,7 +2,7 @@
 
 - **Product:** Windows Simulator
 - **Channel:** Stable
-- **Version:** 36.11.0
+- **Version:** 37.0.0
 - **Repository:** Windows-Simulator
 
 WARNING
@@ -10,6 +10,20 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Stable 37.0 — Tester Feature Promotion
+
+Nine builds validated in the Tester channel are promoted to Stable: 26310.6051 / 6438 / 7130 / 9001, 26311.0123, 26312.0123, 26330.0123 / 2139a / 3265.
+
+- **Feedback & power actions** — issue feedback, shutdown / restart / install-update animations and sounds, 0.5% blue-screen simulation, real hardware information and optional hardware-scaled experience.
+- **Feature flags rewrite** — a large default-on flag framework with audit and diagnostics, plus a rebuilt code path.
+- **Icon pack 3.0 & lucent Fluent UI** — refreshed icon set, translucent Fluent surfaces and additional detail polish.
+- **Devices, audio & Bang search** — real device connection, audio playback and import, Night mode 2.0, the Bang search engine and headphone playback.
+- **AI / security / cloud / games** — AI companion, privacy center, local cloud/account simulation and game hub.
+- **Localhost bridge** — real whitelisted HTTP relay, local command execution, filesystem search, request history/retry/failover, latency probes, run queue and search cache.
+- **Super Hub** — Bridge Lab, Run Queue, Search Lab, AI Companion 4, Privacy Shield, Sync Center, Game Vault, 30 feature flags and the original 61 Debugging API parameters plus 12 new 3265 commands.
+- **Stability & security carried over** — all 11 language packs embedded in `scripts/locales_builtin.js` so `file://` double-click never leaks raw i18n keys; cache-busted loader; bridge host/command allowlists, private-network rejection, payload cap and local-only runtime.
+- **Verification** — build, JS syntax, 11-language key parity (5513 keys), 14-case i18n test across `file://` and HTTP, HTTP resource and bridge API smoke, all passing.
 
 ### Stable 36.11 — Feature Promotion
 **Promoted from Dev and Tester channels**

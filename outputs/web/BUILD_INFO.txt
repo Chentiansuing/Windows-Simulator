@@ -1,6 +1,6 @@
 Windows Simulator
 Channel: Stable
-Version: 36.11.0
-Promoted from: Dev 36.0.26320.3104, Tester 36.0.26310.6012
-Update: Feature promotion — real capabilities, feature hub, weather 2.0, date hub, Copilot Extreme, install 2.0, browser ultra, reliability & security, repair center
+Version: 37.0.0
+Promoted from: Tester 26310.6051 / 6438 / 7130 / 9001, 26311.0123, 26312.0123, 26330.0123 / 26330.2139a / 26330.3265
+Update: Tester validated features promoted to Stable — feedback, power actions, hardware info, feature flags, icon pack 3.0, fluent UI, devices/audio/Bang search, AI/security/cloud/games, localhost bridge with local run & search, super hub, and offline i18n (embedded 11-language dictionary)
 Repository: Windows-Simulator (public)
