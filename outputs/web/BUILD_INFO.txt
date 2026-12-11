@@ -1,6 +1,6 @@
 Windows Simulator
 Channel: Stable
-Version: 37.0.0
-Promoted from: Tester 26310.6051 / 6438 / 7130 / 9001, 26311.0123, 26312.0123, 26330.0123 / 26330.2139a / 26330.3265
-Update: Tester validated features promoted to Stable — feedback, power actions, hardware info, feature flags, icon pack 3.0, fluent UI, devices/audio/Bang search, AI/security/cloud/games, localhost bridge with local run & search, super hub, and offline i18n (embedded 11-language dictionary)
+Version: 38.0.0
+Promoted from: Tester 26310.6051 / 6438 / 7130 / 9001, 26311.0123, 26312.0123, 26330.0123 / 2139a / 3265 / 5032 / 6012, 26330.7001 / 8001 / 8130 / 8709 / 9876, 26340.0564 / 2901 / 5013 / 9513, 26341.0283 / 8832 / 9263
+Update: fourteen more Tester-validated builds promoted — everyday tools (photo viewer, archive tool, disk cleaner with 9263 faults disabled), AI butler 2.0, File Explorer Pro, multi-user lock, Widget Studio, smart pen, phone link, Wi-Fi, screenshots, AI vision, BIOS, layouts, games, fonts, accounts, AI mail fill and the full local bridge API set; offline 11-language i18n carried forward
 Repository: Windows-Simulator (public)

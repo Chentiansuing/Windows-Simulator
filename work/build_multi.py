@@ -21,7 +21,7 @@ import json, pathlib, re, runpy, shutil, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PARTS = ROOT / "work" / "parts"
 OUT = ROOT / "outputs" / "web"
-VERSION = "37.0.0"
+VERSION = "38.0.0"
 
 sys.path.insert(0, str(ROOT / "work"))
 from locales_data import LANG_JSON, LANG_CSS, LANG_LABELS, LANG_ORDER  # noqa: E402
@@ -364,6 +364,58 @@ t3265_js = (ROOT / "work" / "extra_tester3265_web.js").read_text(encoding="utf-8
 t3265_wn = (PARTS / "66_tester3265_whatsnew.html").read_text(encoding="utf-8")
 t3265_tiles = (PARTS / "66_tester3265_tiles.html").read_text(encoding="utf-8")
 
+# Stable 38.0: promote 5032..9263 from the Tester channel (37.0 promoted up to 3265).
+s38_wn = (PARTS / "81_stable38_whatsnew.html").read_text(encoding="utf-8")
+t5032_css = (PARTS / "67_tester5032.css").read_text(encoding="utf-8")
+t5032_js = (ROOT / "work" / "extra_tester5032_web.js").read_text(encoding="utf-8").strip()
+t5032_wn = (PARTS / "67_tester5032_whatsnew.html").read_text(encoding="utf-8")
+t5032_tiles = (PARTS / "67_tester5032_tiles.html").read_text(encoding="utf-8")
+t6012n_css = (PARTS / "68_tester6012n.css").read_text(encoding="utf-8")
+t6012n_js = (ROOT / "work" / "extra_tester6012n_web.js").read_text(encoding="utf-8").strip()
+t6012n_wn = (PARTS / "68_tester6012n_whatsnew.html").read_text(encoding="utf-8")
+t6012n_tiles = (PARTS / "68_tester6012n_tiles.html").read_text(encoding="utf-8")
+t7001_css = (PARTS / "69_tester7001.css").read_text(encoding="utf-8")
+t7001_js = (ROOT / "work" / "extra_tester7001_web.js").read_text(encoding="utf-8").strip()
+t7001_wn = (PARTS / "69_tester7001_whatsnew.html").read_text(encoding="utf-8")
+t7001_tiles = (PARTS / "69_tester7001_tiles.html").read_text(encoding="utf-8")
+t8001_css = (PARTS / "70_tester8001.css").read_text(encoding="utf-8")
+t8001_js = (ROOT / "work" / "extra_tester8001_web.js").read_text(encoding="utf-8").strip()
+t8001_wn = (PARTS / "70_tester8001_whatsnew.html").read_text(encoding="utf-8")
+t8001_tiles = (PARTS / "70_tester8001_tiles.html").read_text(encoding="utf-8")
+t8130_css = (PARTS / "71_tester8130.css").read_text(encoding="utf-8")
+t8130_js = (ROOT / "work" / "extra_tester8130_web.js").read_text(encoding="utf-8").strip()
+t8130_wn = (PARTS / "71_tester8130_whatsnew.html").read_text(encoding="utf-8")
+t8130_tiles = (PARTS / "71_tester8130_tiles.html").read_text(encoding="utf-8")
+t8709_css = (PARTS / "72_tester8709.css").read_text(encoding="utf-8")
+t8709_js = (ROOT / "work" / "extra_tester8709_web.js").read_text(encoding="utf-8").strip()
+t8709_wn = (PARTS / "72_tester8709_whatsnew.html").read_text(encoding="utf-8")
+t8709_tiles = (PARTS / "72_tester8709_tiles.html").read_text(encoding="utf-8")
+t9876_css = (PARTS / "73_tester9876.css").read_text(encoding="utf-8")
+t9876_js = (ROOT / "work" / "extra_tester9876_web.js").read_text(encoding="utf-8").strip()
+t9876_wn = (PARTS / "73_tester9876_whatsnew.html").read_text(encoding="utf-8")
+t9876_tiles = (PARTS / "73_tester9876_tiles.html").read_text(encoding="utf-8")
+t0564_css = (PARTS / "74_tester0564.css").read_text(encoding="utf-8")
+t0564_js = (ROOT / "work" / "extra_tester0564_web.js").read_text(encoding="utf-8").strip()
+t0564_wn = (PARTS / "74_tester0564_whatsnew.html").read_text(encoding="utf-8")
+t0564_tiles = (PARTS / "74_tester0564_tiles.html").read_text(encoding="utf-8")
+t2901_wn = (PARTS / "75_tester2901_whatsnew.html").read_text(encoding="utf-8")
+t5013_wn = (PARTS / "76_tester5013_whatsnew.html").read_text(encoding="utf-8")
+t9513_css = (PARTS / "77_tester9513.css").read_text(encoding="utf-8")
+t9513_js = (ROOT / "work" / "extra_tester9513_web.js").read_text(encoding="utf-8").strip()
+t9513_wn = (PARTS / "77_tester9513_whatsnew.html").read_text(encoding="utf-8")
+t9513_tiles = (PARTS / "77_tester9513_tiles.html").read_text(encoding="utf-8")
+t0283_css = (PARTS / "78_tester0283.css").read_text(encoding="utf-8")
+t0283_wn = (PARTS / "78_tester0283_whatsnew.html").read_text(encoding="utf-8")
+t0283_tiles = (PARTS / "78_tester0283_tiles.html").read_text(encoding="utf-8")
+t8832_css = (PARTS / "79_tester8832.css").read_text(encoding="utf-8")
+t8832_js = (ROOT / "work" / "extra_tester8832_web.js").read_text(encoding="utf-8").strip()
+t8832_wn = (PARTS / "79_tester8832_whatsnew.html").read_text(encoding="utf-8")
+t8832_tiles = (PARTS / "79_tester8832_tiles.html").read_text(encoding="utf-8")
+t9263_css = (PARTS / "80_tester9263.css").read_text(encoding="utf-8")
+t9263_js = (ROOT / "work" / "extra_tester9263_web.js").read_text(encoding="utf-8").strip()
+t9263_wn = (PARTS / "80_tester9263_whatsnew.html").read_text(encoding="utf-8")
+t9263_tiles = (PARTS / "80_tester9263_tiles.html").read_text(encoding="utf-8")
+
 
 # ---------- 2. 拼 body ----------
 body = ""
@@ -378,20 +430,20 @@ body += v19_body + "\n"
 body += v20_body + "\n"
 
 # v22...v31：新功能页内容、开始菜单磁贴与版本标识
-body = body.replace('<span class="welcome__ver">v12.0</span>', '<span class="welcome__ver">37.0 Stable</span>', 1)
+body = body.replace('<span class="welcome__ver">v12.0</span>', '<span class="welcome__ver">38.0 Stable</span>', 1)
 body = body.replace('<span class="ver-tag" id="wnVerTag">21.0</span>',
-                    '<span class="ver-tag" id="wnVerTag" data-i18n="version_v37">37.0 Stable</span>', 1)
+                    '<span class="ver-tag" id="wnVerTag" data-i18n="version_v38">38.0 Stable</span>', 1)
 _body_wn_marker = '      <h1 class="dlg-h" data-i18n="wn21_title">'
 assert _body_wn_marker in body, "找不到 21.0 新功能页标题"
-body = body.replace(_body_wn_marker, s37_wn + t3265_wn + t2139a_wn + t26330_wn + t26312_wn + t0123_wn + t9001_wn + t7130_wn + t6438_wn + t6051_wn + s3611_wn + t6012_wn + t5647_wn + t4123_wn + t3105_wn + t2102_wn + merge_wn + dev3104_wn + dev2410_wn + vsplit_wn + v36b1_wn + v36m70a_wn + v36m2_wn + v36m11a_wn + v36m1a_wn + v36pb_wn + v36a5_wn + v36a4_wn + v36a3_wn + v36_wn + v35_wn + v34r_wn + v34b3_wn + v34b2_wn + v34b1_wn + v33_wn + v32_wn + v312_wn + v311_wn + v31_wn + v30_wn + v29_wn + v281_wn + v28_wn + v27_wn + v261_wn + v26_wn + v25_wn + v24_wn + v231_wn + v23_wn + v22_wn + _body_wn_marker, 1)
+body = body.replace(_body_wn_marker, s38_wn + t9263_wn + t8832_wn + t0283_wn + t9513_wn + t5013_wn + t2901_wn + t0564_wn + t9876_wn + t8709_wn + t8130_wn + t8001_wn + t7001_wn + t6012n_wn + t5032_wn + s37_wn + t3265_wn + t2139a_wn + t26330_wn + t26312_wn + t0123_wn + t9001_wn + t7130_wn + t6438_wn + t6051_wn + s3611_wn + t6012_wn + t5647_wn + t4123_wn + t3105_wn + t2102_wn + merge_wn + dev3104_wn + dev2410_wn + vsplit_wn + v36b1_wn + v36m70a_wn + v36m2_wn + v36m11a_wn + v36m1a_wn + v36pb_wn + v36a5_wn + v36a4_wn + v36a3_wn + v36_wn + v35_wn + v34r_wn + v34b3_wn + v34b2_wn + v34b1_wn + v33_wn + v32_wn + v312_wn + v311_wn + v31_wn + v30_wn + v29_wn + v281_wn + v28_wn + v27_wn + v261_wn + v26_wn + v25_wn + v24_wn + v231_wn + v23_wn + v22_wn + _body_wn_marker, 1)
 _body_tile_marker = '      <div class="sm-app" data-open="taskmgr">'
 assert _body_tile_marker in body, "找不到开始菜单 taskmgr 磁贴"
-body = body.replace(_body_tile_marker, t3265_tiles + t2139a_tiles + t26330_tiles + t26312_tiles + t0123_tiles + t9001_tiles + t7130_tiles + t6438_tiles + t6051_tiles + t6012_tiles + t5647_tiles + t4123_tiles + t3105_tiles + t2102_tiles + merge_tiles + dev3104_tiles + dev2410_tiles + vsplit_tiles + v36b1_tiles + v36m70a_tiles + v36m2_tiles + v36m11a_tiles + v36m1a_tiles + v36pb_tiles + v36a5_tiles + v36a4_tiles + v36a3_tiles + v36_tiles + v35_tiles + v34r_tiles + v34b1_tiles + v32_tiles + v31_tiles + v30_tiles + v29_tiles + v28_tiles + v27_tiles + v22_tiles + v23_tiles + _body_tile_marker, 1)
+body = body.replace(_body_tile_marker, t9263_tiles + t8832_tiles + t0283_tiles + t9513_tiles + t0564_tiles + t9876_tiles + t8709_tiles + t8130_tiles + t8001_tiles + t7001_tiles + t6012n_tiles + t5032_tiles + t3265_tiles + t2139a_tiles + t26330_tiles + t26312_tiles + t0123_tiles + t9001_tiles + t7130_tiles + t6438_tiles + t6051_tiles + t6012_tiles + t5647_tiles + t4123_tiles + t3105_tiles + t2102_tiles + merge_tiles + dev3104_tiles + dev2410_tiles + vsplit_tiles + v36b1_tiles + v36m70a_tiles + v36m2_tiles + v36m11a_tiles + v36m1a_tiles + v36pb_tiles + v36a5_tiles + v36a4_tiles + v36a3_tiles + v36_tiles + v35_tiles + v34r_tiles + v34b1_tiles + v32_tiles + v31_tiles + v30_tiles + v29_tiles + v28_tiles + v27_tiles + v22_tiles + v23_tiles + _body_tile_marker, 1)
 body = body.replace(
     'data-i18n="welcome_body_v21">安装已完成。邮件应用现在支持真实 SMTP 发送与 IMAP 收件，配置账户即可使用。',
-    'data-i18n="welcome_body_37">安装已完成。Windows Simulator Stable 37.0。', 1)
+    'data-i18n="welcome_body_38">安装已完成。Windows Simulator Stable 38.0。', 1)
 body = body.replace('<div class="version-badge" id="versionBadge" title="快捷键">v21.0</div>',
-                    '<div class="version-badge" id="versionBadge" title="快捷键">37.0 Stable</div>', 1)
+                    '<div class="version-badge" id="versionBadge" title="快捷键">38.0 Stable</div>', 1)
 
 # ---------- 2.1 给静态文案补 data-i18n ----------
 TAG_RE = re.compile(r'<(/?)([a-zA-Z][a-zA-Z0-9-]*)((?:[^>"\']|"[^"]*"|\'[^\']*\')*)>')
@@ -552,11 +604,11 @@ new_boot = """  window.__installer = {
     bootApp();
   }"""
 assert old_boot in app_js, "主脚本启动段没匹配上，无法改为异步启动"
-app_js = app_js.replace("badge.textContent = 'v21.0';", "badge.textContent = '37.0 Stable';", 1)
-app_js = app_js.replace("_t('about_version') + ' 21.0.0 · '", "_t('about_version') + ' 37.0.0 · '", 1)
+app_js = app_js.replace("badge.textContent = 'v21.0';", "badge.textContent = '38.0 Stable';", 1)
+app_js = app_js.replace("_t('about_version') + ' 21.0.0 · '", "_t('about_version') + ' 38.0.0 · '", 1)
 app_js = app_js.replace("if (tag) tag.textContent = 'v' + (_t('version_v21') || '21.0');",
-                        "if (tag) tag.textContent = 'v' + (_t('version_v37') || '37.0 Stable');", 1)
-app_js = app_js.replace(old_boot, v14_js + "\n\n" + v15_js + "\n\n" + v16_js + "\n\n" + v17_js + "\n\n" + v18_js + "\n\n" + v19_js + "\n\n" + v20_js + "\n\n" + v201_js + "\n\n" + v21_js + "\n\n" + v22_js + "\n\n" + v23_js + "\n\n" + v231_js + "\n\n" + v25_js + "\n\n" + v27_js + "\n\n" + v28_js + "\n\n" + v29_js + "\n\n" + v30_js + "\n\n" + v31_js + "\n\n" + v32_js + "\n\n" + v33_js + "\n\n" + v34b1_js + "\n\n" + v34b2_js + "\n\n" + v34b3_js + "\n\n" + v34r_js + "\n\n" + v35_js + "\n\n" + v36_js + "\n\n" + v36a3_js + "\n\n" + v36a4_js + "\n\n" + v36a5_js + "\n\n" + v36pb_js + "\n\n" + v36m1a_js + "\n\n" + v36m11a_js + "\n\n" + v36m2_js + "\n\n" + v36m70a_js + "\n\n" + v36b1_js + "\n\n" + vsplit_js + "\n\n" + dev2410_js + "\n\n" + dev3104_js + "\n\n" + merge_js + "\n\n" + t2102_js + "\n\n" + t3105_js + "\n\n" + t4123_js + "\n\n" + t5647_js + "\n\n" + t6012_js + "\n\n" + t3265_js + "\n\n" + t2139a_js + "\n\n" + t26330_js + "\n\n" + t26312_js + "\n\n" + t0123_js + "\n\n" + t9001_js + "\n\n" + t7130_js + "\n\n" + t6438_js + "\n\n" + t6051_js + "\n\n" + new_boot, 1)
+                        "if (tag) tag.textContent = 'v' + (_t('version_v38') || '38.0 Stable');", 1)
+app_js = app_js.replace(old_boot, v14_js + "\n\n" + v15_js + "\n\n" + v16_js + "\n\n" + v17_js + "\n\n" + v18_js + "\n\n" + v19_js + "\n\n" + v20_js + "\n\n" + v201_js + "\n\n" + v21_js + "\n\n" + v22_js + "\n\n" + v23_js + "\n\n" + v231_js + "\n\n" + v25_js + "\n\n" + v27_js + "\n\n" + v28_js + "\n\n" + v29_js + "\n\n" + v30_js + "\n\n" + v31_js + "\n\n" + v32_js + "\n\n" + v33_js + "\n\n" + v34b1_js + "\n\n" + v34b2_js + "\n\n" + v34b3_js + "\n\n" + v34r_js + "\n\n" + v35_js + "\n\n" + v36_js + "\n\n" + v36a3_js + "\n\n" + v36a4_js + "\n\n" + v36a5_js + "\n\n" + v36pb_js + "\n\n" + v36m1a_js + "\n\n" + v36m11a_js + "\n\n" + v36m2_js + "\n\n" + v36m70a_js + "\n\n" + v36b1_js + "\n\n" + vsplit_js + "\n\n" + dev2410_js + "\n\n" + dev3104_js + "\n\n" + merge_js + "\n\n" + t2102_js + "\n\n" + t3105_js + "\n\n" + t4123_js + "\n\n" + t5647_js + "\n\n" + t6012_js + "\n\n" + t3265_js + "\n\n" + t2139a_js + "\n\n" + t26330_js + "\n\n" + t26312_js + "\n\n" + t0123_js + "\n\n" + t9001_js + "\n\n" + t7130_js + "\n\n" + t6438_js + "\n\n" + t6051_js + "\n\n" + t5032_js + "\n\n" + t6012n_js + "\n\n" + t7001_js + "\n\n" + t8001_js + "\n\n" + t8130_js + "\n\n" + t8709_js + "\n\n" + t9876_js + "\n\n" + t0564_js + "\n\n" + t9513_js + "\n\n" + t8832_js + "\n\n" + t9263_js + "\n\n" + new_boot, 1)
 
 # ---------- 5. 组装各文件 ----------
 OUT.mkdir(parents=True, exist_ok=True)
@@ -664,6 +716,18 @@ _wall_data = (ROOT / "work" / "assets" / "wallpapers" / "wallpapers-data.css").r
 (OUT / "styles" / "tester26330.css").write_text(t26330_css, encoding="utf-8")
 (OUT / "styles" / "tester2139a.css").write_text(t2139a_css, encoding="utf-8")
 (OUT / "styles" / "tester3265.css").write_text(t3265_css, encoding="utf-8")
+(OUT / "styles" / "tester5032.css").write_text(t5032_css, encoding="utf-8")
+(OUT / "styles" / "tester6012n.css").write_text(t6012n_css, encoding="utf-8")
+(OUT / "styles" / "tester7001.css").write_text(t7001_css, encoding="utf-8")
+(OUT / "styles" / "tester8001.css").write_text(t8001_css, encoding="utf-8")
+(OUT / "styles" / "tester8130.css").write_text(t8130_css, encoding="utf-8")
+(OUT / "styles" / "tester8709.css").write_text(t8709_css, encoding="utf-8")
+(OUT / "styles" / "tester9876.css").write_text(t9876_css, encoding="utf-8")
+(OUT / "styles" / "tester0564.css").write_text(t0564_css, encoding="utf-8")
+(OUT / "styles" / "tester9513.css").write_text(t9513_css, encoding="utf-8")
+(OUT / "styles" / "tester0283.css").write_text(t0283_css, encoding="utf-8")
+(OUT / "styles" / "tester8832.css").write_text(t8832_css, encoding="utf-8")
+(OUT / "styles" / "tester9263.css").write_text(t9263_css, encoding="utf-8")
 
 # 语言清单 + 各语言包
 manifest = [{"code": code, "label": LANG_LABELS[code]} for code in LANG_ORDER]
@@ -724,6 +788,21 @@ runpy.run_path(str(ROOT / "work" / "add_tester26312_locales.py"), run_name="__ma
 runpy.run_path(str(ROOT / "work" / "add_tester26330_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_tester2139a_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_tester3265_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester5032_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester6012n_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester7001_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester8001_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester8130_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester8709_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester9876_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester0564_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester2901_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester5013_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester9513_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester0283_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester8832_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester9263_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_stable38_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_locales_extended.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_locales_v29.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_locales_v30.py"), run_name="__main__")
@@ -933,7 +1012,7 @@ index_html = f"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Windows Simulator 37.0</title>
+<title>Windows Simulator 38.0</title>
 
 <!-- 外部依赖：样式（带版本号，避免更新后仍命中旧缓存） -->
 <link rel="stylesheet" href="styles/app.css?v={VERSION}">
@@ -995,6 +1074,18 @@ index_html = f"""<!DOCTYPE html>
 <link rel="stylesheet" href="styles/tester26330.css?v={VERSION}">
 <link rel="stylesheet" href="styles/tester2139a.css?v={VERSION}">
 <link rel="stylesheet" href="styles/tester3265.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester5032.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester6012n.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester7001.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester8001.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester8130.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester8709.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester9876.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester0564.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester9513.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester0283.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester8832.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester9263.css?v={VERSION}">
 </head>
 <body>
 {body}
@@ -1016,7 +1107,15 @@ SERVE_PY = r'''r"""Windows 11 Setup Simulator __VERSION__ — 本地服务器。
   GET  /api/load?name=notes.txt                         → 读取文件内容
 26330.2139a: GET /api/bridge/status|/api/bridge/roots|/api/local/commands;
   POST /api/bridge/request | /api/local/run | /api/local/search | /api/local/tree.
-语言包与脚本通过 fetch 加载，必须走 http://127.0.0.1 。
+26330.9876: GET /api/phone/list | /api/phone/commands;
+  POST /api/phone/status | /api/phone/files | /api/phone/read | /api/phone/charge.
+  Phone access uses opaque tokens, a /sdcard/ directory whitelist and a fixed ADB
+  argv; charging is simulator state only and never changes real USB power.
+26340.0564: GET /api/pen/list | /api/pen/commands | /api/theme/dark;
+  POST /api/pen/pair | /api/pen/ink | /api/net/sslhandshake | /api/net/http200 |
+  /api/theme/dark. Pen IDs are masked; TLS/HTTP hosts are whitelisted; W11SIM_DARK=1
+  (or the hidden --dark launcher argument) enables the easter egg until Ctrl+R.
+语言包与脚本通过 fetch 加载，必须走 http://127.0.0.1:8765/index.html ；端口 8765 不能省略。
 """
 import http.server
 import imaplib
@@ -1043,7 +1142,13 @@ import email.header
 import email.utils
 import email.policy
 
-PORT = 8765
+PORT = int(os.environ.get("W11SIM_PORT", "8765"))
+# Hidden 26340.0564 easter egg: set by `启动（需本地服务器）.bat --dark`.
+DARK_STATE = os.environ.get("W11SIM_DARK", "") == "1"
+# One-shot arming: only the first GET after a --dark launch may arm the theme.
+# Ctrl+R (POST off) or that first read consumes it, so it never comes back
+# on reload or in a later normal (non --dark) session.
+DARK_INITIAL_PENDING = DARK_STATE
 WEBROOT = os.path.dirname(os.path.abspath(__file__))
 os.chdir(WEBROOT)
 STORE = os.path.join(tempfile.gettempdir(), "windows11-sim")
@@ -1181,6 +1286,24 @@ def mail_test(data):
     return {"ok": True}
 
 
+def ai_mailfill(data):
+    """26340.9513: simulated AI email drafting. Offline, deterministic,
+    clearly labelled — never sends anything and never reads real mail."""
+    hint = re.sub(r"[\x00-\x1f\x7f]", " ", _mstr(data, "hint"))[:120].strip() or "项目进度"
+    to = _mstr(data, "to").strip()
+    if not to or "@" not in to:
+        to = "team@example.com"
+    return {
+        "ok": True, "simulated": True, "hint": hint,
+        "to": to,
+        "subject": "关于「" + hint + "」的更新",
+        "body": ("你好，\n\n这里有一份关于「" + hint + "」的简要更新：\n\n"
+                 "1. 当前进展：按计划推进中。\n"
+                 "2. 下一步：确认细节并同步给相关同事。\n\n"
+                 "如有补充，欢迎回复。\n\n谢谢！")
+    }
+
+
 def _decode_hdr(raw):
     if not raw:
         return ""
@@ -1267,6 +1390,10 @@ LOCAL_COMMANDS = {
     "tasklist": ["tasklist"], "python": [sys.executable, "--version"],
     "node": ["node", "--version"], "npm": ["npm", "--version"],
     "git": ["git", "--version"], "pingLocal": ["ping", "-n", "2", "127.0.0.1"],
+    # 26330.8130: fixed-argv device / Wi-Fi readouts (no arbitrary arguments accepted).
+    "wifiList": ["netsh", "wlan", "show", "networks"],
+    "wifiStatus": ["netsh", "wlan", "show", "interfaces"],
+    "wifiProfiles": ["netsh", "wlan", "show", "profiles"],
 }
 SEARCH_EXCLUDE = {".git", "__pycache__", "node_modules", ".workbuddy", "AppData",
                   ".cache", ".vscode", "dist", "build"}
@@ -1360,6 +1487,729 @@ def local_run(data):
     return {"ok": True, "cmd": key, "argv": argv, "code": proc.returncode,
             "stdout": stdout[:BRIDGE_MAX_BYTES], "stderr": stderr[:BRIDGE_MAX_BYTES],
             "ms": round((time.time() - t0) * 1000, 1)}
+
+
+# ---------- 26330.8130: real Wi-Fi / network mode (127.0.0.1, explicit user action) ----------
+NET_MODE_FILE = os.path.join(STORE, "v8130-net-mode.json")
+NET_MODES = ("bridge", "direct", "system", "offline")
+
+
+def net_mode_get():
+    try:
+        with open(NET_MODE_FILE, "r", encoding="utf-8") as fh:
+            mode = json.load(fh).get("mode", "bridge")
+    except Exception:
+        mode = "bridge"
+    return mode if mode in NET_MODES else "bridge"
+
+
+def net_mode_set(mode):
+    mode = str(mode or "").strip()
+    if mode not in NET_MODES:
+        return {"ok": False, "error": "unknown mode", "allowed": list(NET_MODES)}
+    try:
+        with open(NET_MODE_FILE, "w", encoding="utf-8") as fh:
+            json.dump({"mode": mode}, fh)
+    except OSError as exc:
+        return {"ok": False, "error": str(exc)}
+    return {"ok": True, "mode": mode}
+
+
+def wifi_action(data):
+    """Connect/disconnect through netsh. Password lives only in a temp profile
+    that is deleted immediately; it is never written to a log or a response."""
+    action = str(data.get("action") or "").strip()
+    if action == "list":
+        return local_run({"cmd": "wifiList"})
+    if action == "status":
+        return local_run({"cmd": "wifiStatus"})
+    if action == "disconnect":
+        proc = subprocess.run(["netsh", "wlan", "disconnect"], cwd=WEBROOT,
+                              capture_output=True, timeout=20, shell=False)
+        return {"ok": proc.returncode == 0, "code": proc.returncode, "action": "disconnect"}
+    if action != "connect":
+        return {"ok": False, "error": "unknown wifi action"}
+    ssid = str(data.get("ssid") or "").strip()
+    password = str(data.get("password") or "")
+    if not ssid or len(ssid) > 32 or any(c in ssid for c in ('"', "&", "<")):
+        return {"ok": False, "error": "invalid SSID"}
+    if len(password) < 8 or len(password) > 63:
+        return {"ok": False, "error": "password must be 8-63 characters"}
+    profile_name = "W11SIM_" + re.sub(r"[^A-Za-z0-9_-]", "_", ssid)[:24]
+    xml = ('<?xml version="1.0"?>'
+           '<WLANProfile xmlns="http://www.microsoft.com/networking/WLAN/profile/v1">'
+           '<name>{n}</name><SSIDConfig><SSID><hex>{hex}</hex><name>{n}</name></SSID></SSIDConfig>'
+           '<connectionType>ESS</connectionType><connectionMode>auto</connectionMode>'
+           '<MSM><security><authEncryption><authentication>WPA2PSK</authentication>'
+           '<encryption>AES</encryption><useOneX>false</useOneX></authEncryption>'
+           '<sharedKey><keyType>passPhrase</keyType><protected>false</protected>'
+           '<keyMaterial>{pw}</keyMaterial></sharedKey></security></MSM></WLANProfile>').format(
+               n=xml_escape(profile_name), hex=ssid.encode("utf-8").hex().upper(),
+               pw=xml_escape(password))
+    profile_path = os.path.join(STORE, "v8130-" + profile_name + ".xml")
+    try:
+        with open(profile_path, "w", encoding="utf-8") as fh:
+            fh.write(xml)
+        add = subprocess.run(["netsh", "wlan", "add", "profile", "filename=" + profile_path, "user=current"],
+                             cwd=WEBROOT, capture_output=True, timeout=25, shell=False)
+        conn = subprocess.run(["netsh", "wlan", "connect", "name=" + profile_name],
+                              cwd=WEBROOT, capture_output=True, timeout=25, shell=False)
+        ok = add.returncode == 0 and conn.returncode == 0
+        return {"ok": ok, "ssid": ssid, "added": add.returncode == 0,
+                "connected": conn.returncode == 0, "code": conn.returncode}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+    finally:
+        try:
+            os.remove(profile_path)
+        except OSError:
+            pass
+
+
+def xml_escape(text):
+    return (str(text).replace("&", "&amp;").replace("<", "&lt;")
+            .replace(">", "&gt;").replace('"', "&quot;").replace("'", "&apos;"))
+
+
+# ---------- 26330.8709: capture / AI vision / document preview ----------
+AI_ALLOWED_HOSTS = ("api.openai.com", "api.anthropic.com", "api.deepseek.com", "dashscope.aliyuncs.com")
+DOC_TEXT_EXT = {".csv", ".svg", ".txt", ".md"}
+
+
+def capture_screen(data):
+    """Real screenshot via PowerShell + .NET, saved under %TEMP%; returns a small data URL."""
+    name = re.sub(r"[^A-Za-z0-9_-]", "_", str(data.get("name") or "shot"))[:40] or "shot"
+    path = os.path.join(STORE, "v8709-" + name + ".png")
+    ps = ("Add-Type -AssemblyName System.Windows.Forms,System.Drawing; "
+          "$b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; "
+          "$bmp=New-Object System.Drawing.Bitmap($b.Width,$b.Height); "
+          "$g=[System.Drawing.Graphics]::FromImage($bmp); "
+          "$g.CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size); "
+          "$bmp.Save('" + path.replace("'", "''") + "',[System.Drawing.Imaging.ImageFormat]::Png); "
+          "$g.Dispose(); $bmp.Dispose()")
+    try:
+        proc = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
+                              cwd=WEBROOT, capture_output=True, timeout=30, shell=False)
+        if not os.path.isfile(path):
+            return {"ok": False, "error": "capture failed", "detail": proc.stderr.decode("mbcs", "replace")[:300]}
+        import base64
+        with open(path, "rb") as fh:
+            raw = fh.read()
+        data_url = "data:image/png;base64," + base64.b64encode(raw).decode("ascii")
+        return {"ok": True, "name": os.path.basename(path), "path": path, "bytes": len(raw), "dataUrl": data_url}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
+def ai_vision(data):
+    endpoint = str(data.get("endpoint") or "").strip()
+    key = str(data.get("key") or "").strip()
+    model = str(data.get("model") or "gpt-4o-mini").strip()
+    image = str(data.get("image") or "")
+    prompt = str(data.get("prompt") or "What is in this image?")[:1000]
+    try:
+        host = urllib.parse.urlparse(endpoint).hostname or ""
+    except ValueError:
+        host = ""
+    if host.lower() not in AI_ALLOWED_HOSTS:
+        return {"ok": False, "error": "endpoint host not allowed", "allowed": list(AI_ALLOWED_HOSTS)}
+    if not key or not image.startswith("data:image/"):
+        return {"ok": False, "error": "missing key or image"}
+    body = json.dumps({"model": model, "messages": [{"role": "user", "content": [
+        {"type": "text", "text": prompt},
+        {"type": "image_url", "image_url": {"url": image[:2 * 1024 * 1024]}}]}]}).encode("utf-8")
+    req = urllib.request.Request(endpoint, data=body, headers={
+        "Content-Type": "application/json", "Authorization": "Bearer " + key,
+        "User-Agent": "WindowsSimulatorAI/8709"})
+    try:
+        with urllib.request.urlopen(req, timeout=40) as resp:
+            payload = json.loads(resp.read(1024 * 1024).decode("utf-8", "replace"))
+        text = payload.get("choices", [{}])[0].get("message", {}).get("content", "")
+        return {"ok": True, "text": str(text)[:BRIDGE_MAX_BYTES], "model": model, "host": host}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
+def file_preview(data):
+    raw_path = str(data.get("path") or "").strip()
+    if not raw_path:
+        return {"ok": False, "error": "empty path"}
+    path = os.path.realpath(os.path.expanduser(raw_path))
+    allowed = _bridge_roots()
+    if not any(path == r or path.startswith(r + os.sep) for r in allowed):
+        return {"ok": False, "error": "path outside allowed roots", "roots": allowed}
+    if not os.path.isfile(path) or os.path.getsize(path) > 8 * 1024 * 1024:
+        return {"ok": False, "error": "missing or too large (>8MB)"}
+    ext = os.path.splitext(path)[1].lower()
+    try:
+        if ext in DOC_TEXT_EXT:
+            with open(path, "r", encoding="utf-8", errors="replace") as fh:
+                return {"ok": True, "path": path, "kind": ext[1:], "text": fh.read(200000)}
+        if ext in (".docx", ".pptx", ".ppt"):
+            import zipfile
+            from xml.etree import ElementTree as ET
+            with zipfile.ZipFile(path) as zf:
+                names = [n for n in zf.namelist() if n.endswith(".xml") and
+                         ("document" in n or "slide" in n or "header" in n or "footer" in n)]
+                parts = []
+                for n in sorted(names)[:40]:
+                    try:
+                        root = ET.fromstring(zf.read(n))
+                        texts = [e.text or "" for e in root.iter() if e.tag.split("}")[-1] == "t"]
+                        if texts:
+                            parts.append("[%s]\n%s" % (n, " ".join(texts)))
+                    except Exception:
+                        continue
+            return {"ok": True, "path": path, "kind": ext[1:], "text": "\n\n".join(parts)[:200000] or "(no text found)"}
+        if ext in (".doc",):
+            # Legacy binary .doc: best-effort printable-string extraction.
+            with open(path, "rb") as fh:
+                blob = fh.read(2 * 1024 * 1024)
+            chunks = re.findall(rb"[\x20-\x7e\xa1-\xff]{6,}", blob)
+            text = "\n".join(c.decode("mbcs", "replace") for c in chunks[:400])
+            return {"ok": True, "path": path, "kind": "doc", "text": text[:100000] or "(no text found)"}
+        return {"ok": False, "error": "unsupported preview type: " + ext}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
+# ---------- 26330.9876: phone link / device read / simulated charging ----------
+# Device identifiers are replaced by opaque tokens before they reach the browser.
+# ADB arguments are restricted to a fixed serial regex and /sdcard/ directory
+# whitelist; no arbitrary shell string is ever accepted.
+PHONE_SERIAL_RE = re.compile(r"^[A-Za-z0-9_.-]{4,64}$")
+PHONE_DIR_WHITELIST = {
+    "/sdcard/", "/sdcard/DCIM/", "/sdcard/Download/",
+    "/sdcard/Documents/", "/sdcard/Pictures/",
+}
+PHONE_TEXT_EXT = {".txt", ".md", ".csv", ".json", ".log", ".xml"}
+PHONE_TOKENS = {}
+PHONE_STATE = {"on": False, "level": 0, "status": "unknown", "events": []}
+PHONE_API_COMMANDS = ["phoneScan", "phoneStatus", "phoneFiles", "phoneRead",
+                      "phoneCharge", "chargeProbe", "dataSync", "audit9876"]
+# 26340.0564: smart pen tokens and a hidden dark-theme state.
+PEN_TOKENS = {}
+PEN_STATE = {"paired": {}, "ink": [], "events": []}
+PEN_API_COMMANDS = ["penScan", "penPair", "penInk", "sslProbe", "http200",
+                    "startCompact", "darkOn", "audit0564"]
+PHONE_DEMO_FILES = {
+    "/sdcard/DCIM/": [{"name": "IMG_0001.jpg", "size": 2841600, "isDir": False},
+                      {"name": "IMG_0002.jpg", "size": 3122176, "isDir": False},
+                      {"name": "notes.txt", "size": 412, "isDir": False}],
+    "/sdcard/Download/": [{"name": "report.csv", "size": 2048, "isDir": False},
+                          {"name": "readme.md", "size": 918, "isDir": False},
+                          {"name": "setup.apk", "size": 8421376, "isDir": False}],
+    "/sdcard/Documents/": [{"name": "meeting.txt", "size": 736, "isDir": False},
+                           {"name": "todo.md", "size": 284, "isDir": False},
+                           {"name": "contacts.csv", "size": 1560, "isDir": False}],
+    "/sdcard/Pictures/": [{"name": "wallpaper.png", "size": 1245184, "isDir": False},
+                          {"name": "capture.jpg", "size": 655360, "isDir": False}],
+    "/sdcard/": [{"name": "DCIM", "size": 0, "isDir": True},
+                 {"name": "Download", "size": 0, "isDir": True},
+                 {"name": "Documents", "size": 0, "isDir": True},
+                 {"name": "Pictures", "size": 0, "isDir": True}],
+}
+
+
+def _phone_mask(serial):
+    s = str(serial or "")
+    if len(s) > 8:
+        return s[:4] + "****" + s[-4:]
+    return s[:2] + "**" if s else ""
+
+
+def _phone_token(serial):
+    key = str(serial or "")
+    for token, value in list(PHONE_TOKENS.items()):
+        if value == key:
+            return token
+    import secrets
+    token = secrets.token_hex(6)
+    PHONE_TOKENS[token] = key
+    while len(PHONE_TOKENS) > 64:
+        PHONE_TOKENS.pop(next(iter(PHONE_TOKENS)))
+    return token
+
+
+def phone_resolve(token):
+    return PHONE_TOKENS.get(str(token or ""), "")
+
+
+def _adb_path():
+    import shutil
+    found = shutil.which("adb")
+    if found:
+        return found
+    candidates = [
+        os.path.join(os.environ.get("LOCALAPPDATA", ""), "Android", "Sdk", "platform-tools", "adb.exe"),
+        os.path.join(os.environ.get("ProgramFiles", ""), "Android", "platform-tools", "adb.exe"),
+    ]
+    for path in candidates:
+        if path and os.path.isfile(path):
+            return path
+    return ""
+
+
+def _adb_devices():
+    exe = _adb_path()
+    if not exe:
+        return [], False
+    try:
+        proc = subprocess.run([exe, "devices"], cwd=WEBROOT, capture_output=True, timeout=12, shell=False)
+        text = proc.stdout.decode("utf-8", "replace")
+        serials = []
+        for line in text.splitlines()[1:]:
+            cells = line.split()
+            if len(cells) >= 2 and cells[1] == "device" and PHONE_SERIAL_RE.match(cells[0]):
+                serials.append(cells[0])
+        return serials, True
+    except Exception:
+        return [], False
+
+
+def _wmi_phones():
+    ps = ("Get-PnpDevice -PresentOnly | Where-Object { $_.Class -in @('AndroidUsbDeviceClass','MTP','WPD') "
+          "-or $_.FriendlyName -match 'Phone|Android|iPhone|MTP|Portable Device|ADB Interface' } | "
+          "Select-Object -First 40 | ForEach-Object { \"$($_.Status)|$($_.Class)|$($_.FriendlyName)|$($_.InstanceId)\" }")
+    devices = []
+    try:
+        proc = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
+                              cwd=WEBROOT, capture_output=True, timeout=25, shell=False)
+        text = proc.stdout.decode("mbcs", "replace")
+    except Exception as exc:
+        return devices, str(exc)
+    for line in text.splitlines():
+        cells = [c.strip() for c in line.strip().split("|")]
+        if len(cells) < 4 or not cells[3]:
+            continue
+        instance = "|".join(cells[3:])[:160]
+        token = _phone_token(instance)
+        devices.append({"token": token, "name": (cells[2] or "Portable device")[:60],
+                        "masked": _phone_mask(instance), "via": "USB",
+                        "status": cells[0] or "unknown", "kind": cells[1] or "USB"})
+    return devices, ""
+
+
+def phone_list(data=None):
+    usb, wmi_error = _wmi_phones()
+    adb_serials, adb_ok = _adb_devices()
+    devices = list(usb)
+    for serial in adb_serials:
+        masked = _phone_mask(serial)
+        if any(d.get("masked") == masked for d in devices):
+            continue
+        devices.append({"token": _phone_token(serial), "name": "ADB Android phone",
+                        "masked": masked, "via": "ADB", "status": "device", "kind": "adb"})
+    demo_only = not devices
+    if demo_only:
+        devices.append({"token": _phone_token("demo-phone"), "name": "Demo phone (no device)",
+                        "masked": "DEMO****9876", "via": "DEMO", "status": "demo", "kind": "demo"})
+    return {"ok": True, "devices": devices[:20], "adb": adb_ok, "demoOnly": demo_only,
+            "wmiError": wmi_error, "total": len(devices)}
+
+
+def phone_status(data):
+    token = str(data.get("token") or data.get("serial") or "")
+    serial = phone_resolve(token)
+    if not serial:
+        return {"ok": False, "error": "unknown device token"}
+    exe = _adb_path()
+    if exe and PHONE_SERIAL_RE.match(serial):
+        try:
+            proc = subprocess.run([exe, "-s", serial, "shell", "dumpsys", "battery"],
+                                  cwd=WEBROOT, capture_output=True, timeout=15, shell=False)
+            text = proc.stdout.decode("utf-8", "replace")
+            level_match = re.search(r"level:(\d+)", text)
+            status_match = re.search(r"status:(\d+)", text)
+            plugged_match = re.search(r"plugged:(\d+)", text)
+            status_code = int(status_match.group(1)) if status_match else 0
+            status = {1: "charging", 2: "discharging", 3: "not-charging", 4: "full"}.get(status_code, "unknown")
+            level = int(level_match.group(1)) if level_match else PHONE_STATE["level"]
+            PHONE_STATE["level"] = max(0, min(100, level))
+            PHONE_STATE["status"] = status
+            return {"ok": True, "level": PHONE_STATE["level"], "status": status,
+                    "plugged": plugged_match.group(1) if plugged_match else "0",
+                    "simulated": False, "source": "adb"}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+    return {"ok": True, "level": PHONE_STATE["level"], "status": PHONE_STATE["status"],
+            "simulated": True, "source": "simulation",
+            "note": "ADB is unavailable for this device; showing simulator state only."}
+
+
+def phone_files(data):
+    token = str(data.get("token") or data.get("serial") or "")
+    if not phone_resolve(token):
+        return {"ok": False, "error": "unknown device token"}
+    directory = str(data.get("dir") or "/sdcard/DCIM/")
+    if directory not in PHONE_DIR_WHITELIST:
+        return {"ok": False, "error": "directory outside /sdcard whitelist",
+                "allowed": sorted(PHONE_DIR_WHITELIST)}
+    serial = phone_resolve(token)
+    exe = _adb_path()
+    if not exe or not PHONE_SERIAL_RE.match(serial):
+        return {"ok": True, "dir": directory, "demo": True,
+                "items": PHONE_DEMO_FILES.get(directory, []),
+                "note": "ADB unavailable; sample listing shown, not real phone data."}
+    try:
+        proc = subprocess.run([exe, "-s", serial, "shell", "ls", "-la", directory],
+                              cwd=WEBROOT, capture_output=True, timeout=15, shell=False)
+        text = proc.stdout.decode("utf-8", "replace")
+        items = []
+        for line in text.splitlines()[1:]:
+            cells = line.split(None, 7)
+            if len(cells) < 8 or not cells[0][:1] in ("-", "d"):
+                continue
+            name = cells[7].strip()
+            if not name or name in (".", "..") or "/" in name:
+                continue
+            try:
+                size = int(cells[4])
+            except ValueError:
+                size = 0
+            items.append({"name": name[:120], "size": size, "isDir": cells[0].startswith("d")})
+        return {"ok": True, "dir": directory, "items": items[:80], "demo": False}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
+def phone_read(data):
+    token = str(data.get("token") or data.get("serial") or "")
+    if not phone_resolve(token):
+        return {"ok": False, "error": "unknown device token"}
+    path = str(data.get("path") or "").strip()
+    if (not path.startswith("/sdcard/") or ".." in path or "\\" in path or
+            ";" in path or "|" in path or "`" in path or "$" in path):
+        return {"ok": False, "error": "phone path outside /sdcard or contains shell metacharacters"}
+    ext = os.path.splitext(path)[1].lower()
+    if ext not in PHONE_TEXT_EXT:
+        return {"ok": False, "error": "unsupported phone file type", "allowed": sorted(PHONE_TEXT_EXT)}
+    serial = phone_resolve(token)
+    exe = _adb_path()
+    if not exe or not PHONE_SERIAL_RE.match(serial):
+        demo = ("[DEMO] " + path + "\nThis is a sample phone file shown because ADB is unavailable.\n" +
+                "No real phone data was read.\n")
+        return {"ok": True, "path": path, "text": demo, "bytes": len(demo), "demo": True}
+    try:
+        proc = subprocess.run([exe, "-s", serial, "shell", "cat", path],
+                              cwd=WEBROOT, capture_output=True, timeout=15, shell=False)
+        raw = proc.stdout[:65536]
+        return {"ok": True, "path": path, "text": raw.decode("utf-8", "replace"),
+                "bytes": len(raw), "demo": False}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
+def phone_charge(data):
+    token = str(data.get("token") or data.get("serial") or "")
+    serial = phone_resolve(token)
+    on = bool(data.get("on"))
+    PHONE_STATE["on"] = on
+    PHONE_STATE["events"].insert(0, {"at": time.time(), "token": token[:12],
+                                     "masked": _phone_mask(serial), "on": on})
+    PHONE_STATE["events"] = PHONE_STATE["events"][:30]
+    return {"ok": True, "on": on, "simulated": True, "source": "simulation",
+            "level": PHONE_STATE["level"], "status": PHONE_STATE["status"],
+            "note": "Simulator state only; real USB power delivery is never changed."}
+
+
+# ---------- 26340.0564: smart pen, TLS/HTTP200 probe, hidden dark state ----------
+def _wmi_pens():
+    ps = ("Get-PnpDevice -PresentOnly | Where-Object { $_.FriendlyName -match "
+          "'Pen|Stylus|Wacom|Surface Pen|Digitizer' } | "
+          "Select-Object Status,Class,FriendlyName,InstanceId | ConvertTo-Json -Compress")
+    try:
+        proc = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
+                              cwd=WEBROOT, capture_output=True, timeout=15, shell=False)
+        text = proc.stdout.decode("utf-8", "replace").strip()
+        rows = json.loads(text) if text else []
+    except Exception as exc:
+        return [], str(exc)
+    if isinstance(rows, dict):
+        rows = [rows]
+    devices = []
+    for row in rows if isinstance(rows, list) else []:
+        if not isinstance(row, dict):
+            continue
+        instance = str(row.get("InstanceId") or "")
+        token = _phone_token(instance)
+        PEN_TOKENS[token] = instance
+        devices.append({"token": token, "name": str(row.get("FriendlyName") or "Stylus")[:60],
+                        "masked": _phone_mask(instance), "via": "WMI",
+                        "status": str(row.get("Status") or "unknown"),
+                        "kind": str(row.get("Class") or "HID")})
+    return devices, ""
+
+
+def pen_list(data=None):
+    pens, err = _wmi_pens()
+    demo_only = not pens
+    if demo_only:
+        token = _phone_token("demo-pen")
+        PEN_TOKENS[token] = "demo-pen"
+        pens = [{"token": token, "name": "Demo pen (no device)", "masked": "PEN****0564",
+                 "via": "DEMO", "status": "demo", "kind": "demo"}]
+    return {"ok": True, "devices": pens[:20], "demoOnly": demo_only,
+            "wmiError": err, "total": len(pens)}
+
+
+def pen_pair(data):
+    token = str(data.get("token") or data.get("pen") or "")
+    if token not in PEN_TOKENS:
+        return {"ok": False, "error": "unknown pen token"}
+    PEN_STATE["paired"][token] = True
+    PEN_STATE["events"].insert(0, {"at": time.time(), "token": token[:12], "on": True})
+    PEN_STATE["events"] = PEN_STATE["events"][:30]
+    return {"ok": True, "token": token, "paired": True, "simulated": True,
+            "note": "Simulator pairing only; no radio or HID state is changed."}
+
+
+def pen_ink(data):
+    token = str(data.get("token") or data.get("pen") or "")
+    if token not in PEN_TOKENS:
+        return {"ok": False, "error": "unknown pen token"}
+    seed = sum(ord(c) for c in token) % 5
+    ys = [44, 32, 26, 34, 50, 64, 58, 40, 28, 36, 52, 44]
+    points = [{"x": 10 + i * 7, "y": ys[i] + seed} for i in range(len(ys))]
+    PEN_STATE["ink"] = points
+    return {"ok": True, "token": token, "points": points,
+            "simulated": True, "source": "simulation"}
+
+
+def ssl_handshake(data):
+    host = str(data.get("host") or "example.com").strip().lower()
+    if host not in BRIDGE_ALLOWED_HOSTS:
+        return {"ok": False, "error": "host outside whitelist", "allowed": sorted(BRIDGE_ALLOWED_HOSTS)}
+    if str(data.get("port") or "443") != "443":
+        return {"ok": False, "error": "only port 443 is allowed"}
+    started = time.time()
+    try:
+        ctx = ssl.create_default_context()
+        with socket.create_connection((host, 443), timeout=8) as raw:
+            with ctx.wrap_socket(raw, server_hostname=host) as conn:
+                cert = conn.getpeercert() or {}
+                parts = []
+                for rdn in cert.get("subject", ()):
+                    for key, value in rdn:
+                        parts.append("%s=%s" % (key, value))
+                cipher = conn.cipher()
+                return {"ok": True, "host": host, "protocol": conn.version(),
+                        "cipher": cipher[0] if cipher else "",
+                        "subject": ", ".join(parts)[:200],
+                        "ms": int((time.time() - started) * 1000), "sent": 0}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc), "host": host,
+                "ms": int((time.time() - started) * 1000)}
+
+
+def http200(data):
+    host = str(data.get("host") or "example.com").strip().lower()
+    path = str(data.get("path") or "/")
+    if host not in BRIDGE_ALLOWED_HOSTS or path.startswith("//") or \
+            ".." in path or re.search(r"%2e", path, re.I) or \
+            not re.match(r"^/[A-Za-z0-9/_.?=&%-]{0,120}$", path):
+        return {"ok": False, "error": "host or path outside whitelist",
+                "allowed": sorted(BRIDGE_ALLOWED_HOSTS)}
+    url = "https://" + host + path
+    started = time.time()
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "W11SIM/0564"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            status = int(getattr(resp, "status", 0) or resp.getcode() or 0)
+            chunk = resp.read(4096)
+            ctype = resp.headers.get("Content-Type", "")[:120]
+        return {"ok": status == 200, "status": status, "bytes": len(chunk),
+                "contentType": ctype, "url": url,
+                "ms": int((time.time() - started) * 1000)}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc), "url": url,
+                "ms": int((time.time() - started) * 1000)}
+
+
+# ---------- 26341.8832: Power Tools Edition ----------
+# File browsing is read-anywhere-inside-whitelist, write/delete only inside STORE.
+V8832_FS_ROOTS = {
+    "store": STORE,
+    "desktop": os.path.join(os.path.expanduser("~"), "Desktop"),
+    "documents": os.path.join(os.path.expanduser("~"), "Documents"),
+    "downloads": os.path.join(os.path.expanduser("~"), "Downloads"),
+}
+
+def _8832_base(root):
+    key = str(root or "store")
+    if key not in V8832_FS_ROOTS:
+        return None, None
+    return key, os.path.realpath(V8832_FS_ROOTS[key])
+
+def _8832_join(base, path):
+    rel = str(path or "").replace("\\", "/").strip("/")
+    parts = [p for p in rel.split("/") if p]
+    if any(p in ("..", ".") or "%2e" in p.lower() for p in parts):
+        return None, None
+    target = os.path.realpath(os.path.join(base, *parts)) if parts else base
+    if target != base and not target.startswith(base + os.sep):
+        return None, None
+    return target, "/".join(parts)
+
+def fs_roots():
+    return {"ok": True, "roots": {k: os.path.isdir(p) for k, p in V8832_FS_ROOTS.items()}}
+
+def fs_list(query):
+    root = (query.get("root") or ["store"])[0]
+    key, base = _8832_base(root)
+    if not base:
+        return {"ok": False, "error": "unknown root"}
+    target, rel = _8832_join(base, (query.get("path") or [""])[0])
+    if not target or not os.path.isdir(target):
+        return {"ok": False, "error": "invalid path"}
+    items = []
+    try:
+        names = sorted(os.listdir(target))[:500]
+    except OSError as exc:
+        return {"ok": False, "error": str(exc)}
+    for name in names:
+        full = os.path.join(target, name)
+        try:
+            is_dir = os.path.isdir(full)
+            size = 0 if is_dir else os.path.getsize(full)
+            ext = os.path.splitext(name)[1].lower()
+            kind = "dir" if is_dir else (ext[1:] if ext else "file")
+        except OSError:
+            continue
+        items.append({"name": name[:200], "type": "dir" if is_dir else "file",
+                      "size": size, "kind": kind})
+    return {"ok": True, "root": key, "path": rel, "items": items}
+
+def fs_read(data):
+    _, base = _8832_base(data.get("root"))
+    if not base:
+        return {"ok": False, "error": "unknown root"}
+    target, _ = _8832_join(base, data.get("path"))
+    if not target or not os.path.isfile(target):
+        return {"ok": False, "error": "not found"}
+    if os.path.getsize(target) > MAX_CONTENT:
+        return {"ok": False, "error": "too large"}
+    with open(target, "r", encoding="utf-8", errors="replace") as fh:
+        content = fh.read(MAX_CONTENT)
+    return {"ok": True, "name": os.path.basename(target), "content": content}
+
+def fs_write(data):
+    _, base = _8832_base("store")
+    target, rel = _8832_join(base, data.get("path"))
+    if not target or not os.path.isdir(target):
+        return {"ok": False, "error": "invalid path"}
+    name = safe_name(data.get("name"))
+    full = os.path.realpath(os.path.join(target, name))
+    if os.path.commonpath([full, base]) != base:
+        return {"ok": False, "error": "outside store"}
+    content = str(data.get("content") or "")
+    if len(content.encode("utf-8")) > MAX_CONTENT:
+        return {"ok": False, "error": "too large"}
+    with open(full, "w", encoding="utf-8") as fh:
+        fh.write(content)
+    return {"ok": True, "name": name, "path": (rel + "/" + name if rel else name)}
+
+def fs_delete(data):
+    _, base = _8832_base("store")
+    target, _ = _8832_join(base, data.get("path"))
+    if not target or not os.path.isdir(target):
+        return {"ok": False, "error": "invalid path"}
+    names = data.get("names")
+    if not isinstance(names, list):
+        return {"ok": False, "error": "bad names"}
+    removed = []
+    for raw in names[:50]:
+        full = os.path.realpath(os.path.join(target, safe_name(raw)))
+        if os.path.commonpath([full, base]) != base or not os.path.isfile(full):
+            continue
+        try:
+            os.remove(full)
+            removed.append(os.path.basename(full))
+        except OSError:
+            pass
+    return {"ok": True, "removed": removed}
+
+def sys_stats():
+    mem = "unavailable"
+    try:
+        import ctypes
+        class MEMORYSTATUSEX(ctypes.Structure):
+            _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong),
+                        ("ullTotalPhys", ctypes.c_ulonglong), ("ullAvailPhys", ctypes.c_ulonglong),
+                        ("ullTotalPageFile", ctypes.c_ulonglong), ("ullAvailPageFile", ctypes.c_ulonglong),
+                        ("ullTotalVirtual", ctypes.c_ulonglong), ("ullAvailVirtual", ctypes.c_ulonglong),
+                        ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
+        st = MEMORYSTATUSEX()
+        st.dwLength = ctypes.sizeof(MEMORYSTATUSEX)
+        ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(st))
+        mem = "%d%% used, %.1f GB total" % (st.dwMemoryLoad, st.ullTotalPhys / 1073741824.0)
+    except Exception:
+        pass
+    return {"ok": True, "cpu_count": os.cpu_count(), "memory": mem, "simulated": False}
+
+V8832_BUTLER_RULES = [
+    ("open", r"(打开|open|启动)\s*(.*)"),
+    ("theme_dark", r"(暗色|暗黑|夜间|dark|阴森)"),
+    ("theme_light", r"(亮色|浅色|白天|light)"),
+    ("mail", r"(邮件|邮箱|mail|写信)"),
+    ("files", r"(文件|目录|资源管理器|files)"),
+    ("widgets", r"(小组件|桌面|widget)"),
+    ("users", r"(用户|登录|锁屏|user)"),
+    ("diagnose", r"(诊断|检查|状态|diagnos|status)"),
+    ("settings", r"(设置|settings)")
+]
+V8832_APP_ALIAS = {
+    "邮件": "mailhub", "mail": "mailhub", "邮箱": "mailhub",
+    "文件": "fileexplorer8832", "资源管理器": "fileexplorer8832", "files": "fileexplorer8832",
+    "小组件": "widgetstudio8832", "桌面": "widgetstudio8832", "widget": "widgetstudio8832",
+    "用户": "usersession8832", "锁屏": "usersession8832", "user": "usersession8832",
+    "设置": "settings", "settings": "settings", "cmd": "cmd", "终端": "cmd",
+    "账号": "accountcenter9513", "高效": "efficiencyhub9513"
+}
+
+def ai_butler(data):
+    q = str(data.get("q") or "").strip()[:200]
+    if not q:
+        return {"ok": True, "simulated": True, "intent": "empty", "action": None, "reply": "Say something."}
+    for intent, pattern in V8832_BUTLER_RULES:
+        m = re.search(pattern, q, re.I)
+        if not m:
+            continue
+        action, target = None, ""
+        if intent == "open":
+            raw = (m.group(2) or "").strip()
+            target = V8832_APP_ALIAS.get(raw) or V8832_APP_ALIAS.get(raw.lower()) or ""
+            if target:
+                action = {"type": "open", "app": target}
+        elif intent in ("mail", "files", "widgets", "users", "settings"):
+            target = {"mail": "mailhub", "files": "fileexplorer8832",
+                      "widgets": "widgetstudio8832", "users": "usersession8832",
+                      "settings": "settings"}[intent]
+            action = {"type": "open", "app": target}
+        elif intent in ("theme_dark", "theme_light"):
+            action = {"type": "theme", "on": intent == "theme_dark"}
+        elif intent == "diagnose":
+            action = {"type": "diagnose"}
+        return {"ok": True, "simulated": True, "intent": intent, "action": action,
+                "target": target, "reply": "intent: " + intent + (" -> " + target if target else "")}
+    return {"ok": True, "simulated": True, "intent": "chat", "action": None,
+            "reply": "Received: " + q}
+
+
+def dark_get():
+    # `on` is the live state (Ctrl+R can flip it off for good); `initial` is a
+    # one-shot arming flag fixed at process boot, consumed on first read.
+    global DARK_INITIAL_PENDING
+    initial = bool(DARK_INITIAL_PENDING)
+    DARK_INITIAL_PENDING = False
+    return {"ok": True, "on": bool(DARK_STATE), "initial": initial}
+
+
+def dark_set(data):
+    global DARK_STATE, DARK_INITIAL_PENDING
+    DARK_STATE = bool(data.get("on"))
+    DARK_INITIAL_PENDING = False
+    return {"ok": True, "on": DARK_STATE}
 
 
 def local_tree(data):
@@ -1479,6 +2329,45 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self._json({"ok": True, "commands": sorted(LOCAL_COMMANDS),
                         "hosts": sorted(BRIDGE_ALLOWED_HOSTS)})
             return
+        if url.path == "/api/wifi/list":
+            self._json(wifi_action({"action": "list"}))
+            return
+        if url.path == "/api/wifi/status":
+            self._json(wifi_action({"action": "status"}))
+            return
+        if url.path == "/api/net/mode":
+            self._json({"ok": True, "mode": net_mode_get(), "allowed": list(NET_MODES)})
+            return
+        if url.path == "/api/phone/list":
+            self._json(phone_list())
+            return
+        if url.path == "/api/phone/commands":
+            self._json({"ok": True, "commands": PHONE_API_COMMANDS})
+            return
+        if url.path == "/api/pen/list":
+            self._json(pen_list())
+            return
+        if url.path == "/api/pen/commands":
+            self._json({"ok": True, "commands": PEN_API_COMMANDS})
+            return
+        if url.path == "/api/ai/mailfill":
+            self._json({"ok": True, "simulated": True, "usage": "POST {hint, to}"})
+            return
+        if url.path == "/api/theme/dark":
+            self._json(dark_get())
+            return
+        if url.path == "/api/fs/roots":
+            self._json(fs_roots())
+            return
+        if url.path == "/api/fs/list":
+            self._json(fs_list(urllib.parse.parse_qs(url.query)))
+            return
+        if url.path == "/api/sys/stats":
+            self._json(sys_stats())
+            return
+        if url.path == "/api/ai/butler":
+            self._json({"ok": True, "simulated": True, "usage": "POST {q}"})
+            return
         return super().do_GET()
 
     def do_POST(self):
@@ -1504,7 +2393,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 self._json(mail_inbox(data))
             return
         if url.path in ("/api/bridge/request", "/api/local/run",
-                        "/api/local/search", "/api/local/tree"):
+                        "/api/local/search", "/api/local/tree",
+                        "/api/wifi/connect", "/api/wifi/disconnect", "/api/net/mode",
+                        "/api/capture/screen", "/api/ai/vision", "/api/file/preview",
+                        "/api/phone/status", "/api/phone/files",
+                        "/api/phone/read", "/api/phone/charge",
+                        "/api/pen/pair", "/api/pen/ink",
+                        "/api/net/sslhandshake", "/api/net/http200",
+                        "/api/theme/dark", "/api/ai/mailfill",
+                        "/api/ai/butler", "/api/fs/read", "/api/fs/write",
+                        "/api/fs/delete", "/api/sys/stats"):
             length = int(self.headers.get("Content-Length") or 0)
             if length > MAX_CONTENT:
                 self._json({"ok": False, "error": "too large"}, 413)
@@ -1523,8 +2421,51 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 result = local_run(data)
             elif url.path == "/api/local/search":
                 result = local_search(data)
-            else:
+            elif url.path == "/api/local/tree":
                 result = local_tree(data)
+            elif url.path == "/api/wifi/connect":
+                result = wifi_action(dict(data, action="connect"))
+            elif url.path == "/api/wifi/disconnect":
+                result = wifi_action({"action": "disconnect"})
+            elif url.path == "/api/net/mode":
+                data.setdefault("mode", net_mode_get())
+                result = net_mode_set(data.get("mode"))
+            elif url.path == "/api/capture/screen":
+                result = capture_screen(data)
+            elif url.path == "/api/ai/vision":
+                result = ai_vision(data)
+            elif url.path == "/api/phone/status":
+                result = phone_status(data)
+            elif url.path == "/api/phone/files":
+                result = phone_files(data)
+            elif url.path == "/api/phone/read":
+                result = phone_read(data)
+            elif url.path == "/api/phone/charge":
+                result = phone_charge(data)
+            elif url.path == "/api/pen/pair":
+                result = pen_pair(data)
+            elif url.path == "/api/pen/ink":
+                result = pen_ink(data)
+            elif url.path == "/api/net/sslhandshake":
+                result = ssl_handshake(data)
+            elif url.path == "/api/net/http200":
+                result = http200(data)
+            elif url.path == "/api/theme/dark":
+                result = dark_set(data)
+            elif url.path == "/api/ai/mailfill":
+                result = ai_mailfill(data)
+            elif url.path == "/api/ai/butler":
+                result = ai_butler(data)
+            elif url.path == "/api/fs/read":
+                result = fs_read(data)
+            elif url.path == "/api/fs/write":
+                result = fs_write(data)
+            elif url.path == "/api/fs/delete":
+                result = fs_delete(data)
+            elif url.path == "/api/sys/stats":
+                result = sys_stats()
+            else:
+                result = file_preview(data)
             self._json(result)
             return
         if url.path != "/api/save":
@@ -1555,11 +2496,22 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self._json({"ok": True, "name": name, "path": path, "dir": STORE, "bytes": size})
 
 
-with socketserver.TCPServer(("127.0.0.1", PORT), Handler) as httpd:
+try:
+    httpd = socketserver.TCPServer(("127.0.0.1", PORT), Handler)
+except OSError as exc:
+    print(f"启动失败：端口 {PORT} 不可用（{exc}）。")
+    print(f"可换端口启动：set W11SIM_PORT=8791 && python serve.py")
+    raise SystemExit(1)
+
+with httpd:
     url = f"http://127.0.0.1:{PORT}/index.html"
-    print(f"Windows 11 Setup Simulator __VERSION__ 已启动：{url}")
+    print("=" * 72)
+    print(f"Windows 11 Setup Simulator __VERSION__ 已启动")
+    print(f"请在浏览器打开：{url}")
+    print(f"注意：不要访问 http://127.0.0.1（那是 80 端口），必须带 :{PORT}")
     print(f"Temp 目录：{STORE}")
     print("按 Ctrl+C 停止服务")
+    print("=" * 72)
     if os.environ.get("W11SIM_NO_BROWSER") != "1":
         try:
             webbrowser.open(url)
@@ -1573,7 +2525,7 @@ with socketserver.TCPServer(("127.0.0.1", PORT), Handler) as httpd:
     "name": "windows-simulator",
     "version": VERSION,
     "private": True,
-    "description": "Windows Simulator 37.0 — Tester validated features promoted to Stable",
+    "description": "Windows Simulator 38.0 — Tester validated features promoted to Stable",
     "scripts": {"start": "serve -l 8765 ."},
     "devDependencies": {"serve": "^14.2.1"},
 }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -1581,12 +2533,44 @@ with socketserver.TCPServer(("127.0.0.1", PORT), Handler) as httpd:
 BAT = """@echo off
 chcp 65001 >nul
 cd /d "%~dp0"
+set PYTHONUNBUFFERED=1
 set W11SIM_NO_BROWSER=1
-echo 正在启动本地服务器（样式、语言包与 Temp 文件接口需要 http 环境）...
-start "" /min python serve.py
-timeout /t 2 >nul
+if /I "%~1"=="--dark" set W11SIM_DARK=1
+
+rem === Find a REAL Python; never trust the Microsoft Store stub in WindowsApps ===
+set "PYEXE="
+if exist "%LOCALAPPDATA%\\Python\\bin\\python.exe" set "PYEXE=%LOCALAPPDATA%\\Python\\bin\\python.exe"
+if not defined PYEXE if exist "%USERPROFILE%\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe" set "PYEXE=%USERPROFILE%\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe"
+if not defined PYEXE (
+  for /f "delims=" %%P in ('where python 2^>nul ^| findstr /I /V /C:"WindowsApps"') do if not defined PYEXE set "PYEXE=%%P"
+)
+if not defined PYEXE (
+  echo [ERROR] No real Python found. Install Python from python.org, then retry.
+  pause
+  exit /b 1
+)
+
+echo Using Python: %PYEXE%
+start "Windows11Sim" /min cmd /c ""%PYEXE%" serve.py > "%~dp0server.log" 2>&1"
+echo Server starting in background (minimized window).
+echo Open http://127.0.0.1:8765/index.html
+echo Do not open http://127.0.0.1 - that is port 80.
+
+rem === Verify the port is really listening before claiming success ===
+set /a W11SIM_TRIES=0
+:check
+ping -n 2 127.0.0.1 >nul
+netstat -ano | findstr /C:":8765" | findstr /I /C:"LISTENING" >nul
+if not errorlevel 1 goto ok
+set /a W11SIM_TRIES+=1
+if %W11SIM_TRIES% LSS 10 goto check
+echo [ERROR] Server did not start. Read %~dp0server.log for details.
+pause
+exit /b 1
+:ok
+echo Server is running. Happy browsing, master.
 start "" msedge --app=http://127.0.0.1:8765/index.html
-exit
+exit /b 0
 """
 (OUT / "启动（需本地服务器）.bat").write_text(BAT, encoding="utf-8")
 

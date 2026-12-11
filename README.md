@@ -2,7 +2,7 @@
 
 - **Product:** Windows Simulator
 - **Channel:** Stable
-- **Version:** 37.0.0
+- **Version:** 38.0.0
 - **Repository:** Windows-Simulator
 
 WARNING
@@ -10,6 +10,18 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Stable 38.0 — Full Toolchain
+
+Fourteen more builds validated in the Tester channel are promoted to Stable: 26330.5032 / 26330.6012, 26330.7001 / 8001 / 8130 / 8709 / 9876, 26340.0564 / 2901 / 5013 / 9513, 26341.0283 / 8832 / 9263.
+
+- **Everyday tools** — Photo Viewer, Archive Tool and Disk Cleaner join Stable. The deliberate simulated faults from Tester 9263 are disabled here: scanning, self-extracting packages, full-screen viewing, rotation, old-log cleanup and restart all complete normally.
+- **Power tools** — AI butler 2.0 (natural-language app/theme/diagnostics/mail), File Explorer Pro (whitelisted folders, safe writes), multi-user lock and Widget Studio (clock, calendar, live CPU/memory, notes, three themes).
+- **Devices & network** — smart pen, secure TLS/HTTP whitelist checks, phone link with simulated charging, real Wi-Fi scan/connect, screenshots (Ctrl+PrtSc), AI vision, PowerShell and document previews.
+- **System & productivity** — simulated BIOS, four desktop layouts, Run/Settings 2.0, Arcade games, Wallpaper Plus, Widget Lab, Font Studio, Unified Settings Hub, app cleanup, local accounts, AI mail fill and snap layouts.
+- **Server parity** — the local bridge now exposes the full Tester API set (WiFi, phone, pen, capture/vision, AI mail fill and butler, filesystem and system stats) with the same allowlists and local-only guards.
+- **Identity & i18n** — `38.0 Stable` across title, welcome, About, badges, build info, package description and all 11 language packs; embedded dictionary keeps `file://` free of raw keys.
+- **Verification** — build, JS syntax, 11-language key parity, HTTP page/API smoke and stable-tool behaviour checks all passing.
 
 ### Stable 37.0 — Tester Feature Promotion
 

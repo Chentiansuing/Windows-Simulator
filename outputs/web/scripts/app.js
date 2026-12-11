@@ -140,7 +140,7 @@
   function updateVersionBadge() {
     var badge = $('#versionBadge');
     if (!badge) return;
-    badge.textContent = '37.0 Stable';
+    badge.textContent = '38.0 Stable';
   }
 
   /* ============================================================
@@ -1740,7 +1740,7 @@
           '<h2>' + _t('about_title') + '</h2>' +
           '<div class="about-hero">' +
             '<div class="about-logo"><svg viewBox="0 0 64 64"><g fill="#fff"><rect x="2" y="2" width="27" height="27"/><rect x="35" y="2" width="27" height="27"/><rect x="2" y="35" width="27" height="27"/><rect x="35" y="35" width="27" height="27"/></g></svg></div>' +
-            '<div><div class="about-name">Windows 11</div><div class="about-ver">' + _t('about_version') + ' 37.0.0 · ' + _t('about_edition') + ': ' + (state.edition || 'Pro') + '</div></div>' +
+            '<div><div class="about-name">Windows 11</div><div class="about-ver">' + _t('about_version') + ' 38.0.0 · ' + _t('about_edition') + ': ' + (state.edition || 'Pro') + '</div></div>' +
           '</div>' +
           '<div class="about-rows">' +
             '<div class="about-row"><b>' + _t('about_os') + '</b><span>25H2</span></div>' +
@@ -3539,7 +3539,7 @@
     whatsnew: function () {
       _apply();
       var tag = $('#wnVerTag');
-      if (tag) tag.textContent = 'v' + (_t('version_v37') || '37.0 Stable');
+      if (tag) tag.textContent = 'v' + (_t('version_v38') || '38.0 Stable');
     },
     hist: function () {
       _apply();
@@ -26964,6 +26964,7266 @@ window.__v21 = {
     audit: v6051CheckStatus,
     state: V6051
   };
+
+/* ============================================================
+     Windows Simulator Tester 26330.5032
+     Windows Sandbox availability / Mouse Focus / Icon Pack 4.0.
+     Real sandbox detection goes through the localhost bridge;
+     focus and icon effects stay entirely in the browser.
+     ============================================================ */
+  var VTESTER5032 = {
+    version: '36.0.26330.5032',
+    release: 'Windows Sandbox · Mouse Focus · Icon Pack 4.0',
+    types: ['sandboxlab', 'focuslab', 'iconstudio', 'superhub5032'],
+    key: 'win11_tester5032_state'
+  };
+
+  var V5032_GROUPS = {
+    sandbox: ['sbDetect', 'sbConfig', 'sbSession', 'sbExport'],
+    focus: ['focusRing', 'focusHover', 'focusKeys', 'focusSound'],
+    icon: ['iconPack4', 'iconTheme', 'iconPreview', 'iconExport'],
+    hub: ['hubAudit', 'hubFlags']
+  };
+  var V5032_ORDER = ['sandbox', 'focus', 'icon', 'hub'];
+  var V5032_DEFAULT = {};
+  V5032_ORDER.forEach(function (g) {
+    V5032_GROUPS[g].forEach(function (k) { V5032_DEFAULT[k] = true; });
+  });
+  var V5032_KEYS = Object.keys(V5032_DEFAULT);
+
+  function v5032Blank() {
+    return {
+      flags: {},
+      sandbox: { available: null, detail: [], config: { memory: 4096, network: true, clipboard: true, audio: true }, sessions: [], lastProbe: '' },
+      focus: { history: [], ring: 'soft', hover: true, sound: false, last: '' },
+      icon: { pack: 'fluent', applied: {}, history: [], selected: 'sandbox' }
+    };
+  }
+  var V5032 = { s: v5032Blank(), timer: null };
+
+  function v5032T(k, ctx) {
+    var v = _t(k, ctx) || k;
+    if (ctx && typeof ctx === 'object') {
+      Object.keys(ctx).forEach(function (key) {
+        v = String(v).split('{' + key + '}').join(String(ctx[key]));
+      });
+    }
+    return v;
+  }
+  function v5032Esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function v5032Toast(msg) { if (typeof toast === 'function') { try { toast(msg); } catch (e) {} } }
+  function v5032Flag(k) {
+    return Object.prototype.hasOwnProperty.call(V5032.s.flags, k)
+      ? V5032.s.flags[k] === true : V5032_DEFAULT[k] === true;
+  }
+  function v5032SetFlag(k, on) {
+    if (V5032_KEYS.indexOf(k) < 0) return false;
+    V5032.s.flags[k] = !!on;
+    v5032Save();
+    v5032ApplyFocus();
+    v5032ApplyTheme();
+    return true;
+  }
+  function v5032OnCount() { return V5032_KEYS.filter(v5032Flag).length; }
+  function v5032Save() { try { localStorage.setItem(VTESTER5032.key, JSON.stringify(V5032.s)); } catch (e) {} }
+  function v5032Load() {
+    V5032.s = v5032Blank();
+    V5032_KEYS.forEach(function (k) { V5032.s.flags[k] = true; });
+    try {
+      var raw = JSON.parse(localStorage.getItem(VTESTER5032.key) || '{}');
+      if (raw && typeof raw === 'object') {
+        V5032_KEYS.forEach(function (k) {
+          if (raw.flags && typeof raw.flags[k] === 'boolean') V5032.s.flags[k] = raw.flags[k];
+        });
+        Object.keys(V5032.s).forEach(function (g) {
+          if (g === 'flags' || !raw[g] || typeof raw[g] !== 'object') return;
+          Object.keys(V5032.s[g]).forEach(function (k) {
+            var want = V5032.s[g][k];
+            var got = raw[g][k];
+            if (Array.isArray(want) && Array.isArray(got)) V5032.s[g][k] = got;
+            else if (want && typeof want === 'object' && got && typeof got === 'object') {
+              Object.keys(want).forEach(function (x) { if (got[x] !== undefined) want[x] = got[x]; });
+            } else if (typeof got === typeof want) V5032.s[g][k] = got;
+          });
+        });
+      }
+    } catch (e) {}
+    v5032Save();
+  }
+  function v5032Download(data, name) {
+    try {
+      var url = URL.createObjectURL(new Blob([data], { type: 'application/octet-stream;charset=utf-8' }));
+      var a = document.createElement('a'); a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    } catch (e) {}
+  }
+  function v5032Api(path, data, cb) {
+    if (typeof fetch !== 'function') { cb({ ok: false, error: 'fetch unavailable' }); return; }
+    var opts = {};
+    if (data) {
+      opts.method = 'POST';
+      opts.headers = { 'Content-Type': 'application/json' };
+      opts.body = JSON.stringify(data);
+    }
+    try {
+      fetch(path, opts).then(function (r) { return r.json(); })
+        .then(function (j) { cb(j || { ok: false, error: 'empty response' }); })
+        .catch(function (e) { cb({ ok: false, error: String(e) }); });
+    } catch (e) { cb({ ok: false, error: String(e) }); }
+  }
+  function v5032Head(title, sub, chip) {
+    return '<div class="v5032-head"><div><h2>' + v5032Esc(title) + '</h2><p>' +
+      v5032Esc(sub) + '</p></div><span class="v5032-chip">' + v5032Esc(chip || '5032') + '</span></div>';
+  }
+  function v5032Body(body, cls, html) {
+    if (!body) return;
+    body.className = 'v29-app tester5032-app ' + cls;
+    body.innerHTML = html;
+  }
+  function v5032Rows(items, empty) {
+    if (!items || !items.length) return '<p class="v5032-empty">' + v5032Esc(empty || v5032T('v5032_empty')) + '</p>';
+    return items.map(function (x) {
+      return '<div class="v5032-row"><b>' + v5032Esc(x.a) + '</b><span>' + v5032Esc(x.b || '') +
+        '</span><em>' + v5032Esc(x.c || '') + '</em></div>';
+    }).join('');
+  }
+  function v5032Bind(body, id, fn) {
+    var el = body && body.querySelector ? body.querySelector(id) : null;
+    if (el) el.onclick = fn;
+  }
+  function v5032Export(body, id, fn, name) {
+    v5032Bind(body, id, function () {
+      v5032Download(JSON.stringify(fn(), null, 2), 'tester-5032-' + name + '.json');
+      v5032Toast(v5032T('v5032_exported'));
+    });
+  }
+
+  /* ============================================================
+     1. Sandbox Lab — real availability probe, .wsb config, sessions
+     ============================================================ */
+  function v5032SandboxProbe(body) {
+    var info = body && body.querySelector ? body.querySelector('#v5032SbInfo') : null;
+    if (info) info.textContent = v5032T('v5032_loading');
+    var s = V5032.s.sandbox;
+    v5032Api('/api/local/run', { cmd: 'systeminfo' }, function (j) {
+      var text = (j && j.stdout) || '';
+      var notes = [];
+      var ok = !!(j && j.ok);
+      var verMatch = String(text).match(/(?:OS Version|操作系统版本)\s*:\s*([^\r\n]+)/i);
+      var build = verMatch ? String(verMatch[1]).trim() : '';
+      var major = 0;
+      var b = String(build).match(/(\d+)\.(\d+)\.(\d+)/);
+      if (b) major = parseInt(b[3], 10);
+      if (!ok) notes.push(v5032T('v5032_sb_noapi'));
+      if (ok && major && major >= 18362) notes.push(v5032T('v5032_sb_build_ok', { n: build }));
+      else if (ok && major) notes.push(v5032T('v5032_sb_build_old', { n: build }));
+      else if (ok) notes.push(v5032T('v5032_sb_build_unknown'));
+      var ua = typeof navigator !== 'undefined' ? String(navigator.userAgent || '') : '';
+      if (/Windows NT 10\.0|Windows NT 11\.0/.test(ua)) notes.push(v5032T('v5032_sb_nt_ok'));
+      else notes.push(v5032T('v5032_sb_nt_sim'));
+      notes.push(v5032T('v5032_sb_edition_note'));
+      s.available = ok && (!major || major >= 18362);
+      s.detail = notes;
+      s.lastProbe = new Date().toLocaleString();
+      v5032Save();
+      if (info) info.textContent = notes.join('\n');
+      if (body) v5032RenderSandbox(body);
+    });
+  }
+
+  function v5032WsbXml() {
+    var c = V5032.s.sandbox.config;
+    return '<Configuration>\n' +
+      '  <MemoryInMB>' + (Number(c.memory) || 4096) + '</MemoryInMB>\n' +
+      '  <Networking>' + (c.network ? 'Enable' : 'Disable') + '</Networking>\n' +
+      '  <VGAChecking>' + (c.audio ? 'Enable' : 'Disable') + '</VGAChecking>\n' +
+      '  <ClipboardRedirection>' + (c.clipboard ? 'Enable' : 'Disable') + '</ClipboardRedirection>\n' +
+      '  <AudioInput>' + (c.audio ? 'Enable' : 'Disable') + '</AudioInput>\n' +
+      '</Configuration>\n';
+  }
+  function v5032Session(body, action) {
+    var s = V5032.s.sandbox;
+    if (!v5032Flag('sbSession')) { v5032Toast(v5032T('v5032_off')); return; }
+    var stamp = new Date().toLocaleString();
+    if (action === 'start') {
+      s.sessions.unshift({ a: v5032T('v5032_sb_started'), b: stamp, c: (s.config.memory || 4096) + 'MB' });
+    } else {
+      s.sessions.unshift({ a: v5032T('v5032_sb_stopped'), b: stamp, c: '-' });
+    }
+    s.sessions = s.sessions.slice(0, 30);
+    v5032Save();
+    v5032Toast(v5032T('v5032_sb_session_note'));
+    if (body) v5032RenderSandbox(body);
+  }
+
+  function v5032RenderSandbox(body) {
+    if (!body) return;
+    var s = V5032.s.sandbox;
+    var c = s.config;
+    var state = s.available === null ? v5032T('v5032_sb_unknown')
+      : (s.available ? v5032T('v5032_sb_ready') : v5032T('v5032_sb_unavailable'));
+    v5032Body(body, 'v5032-sandbox',
+      v5032Head(v5032T('app_sandboxlab'), v5032T('v5032_note_sandbox'), 'SANDBOX') +
+      '<div class="v5032-stats"><div><b>' + v5032Esc(state) + '</b><span>' + v5032Esc(v5032T('v5032_sb_state')) + '</span></div>' +
+      '<div><b>' + s.sessions.length + '</b><span>' + v5032Esc(v5032T('v5032_sb_sessions')) + '</span></div>' +
+      '<div><b>' + (c.memory || 4096) + 'MB</b><span>' + v5032Esc(v5032T('v5032_sb_memory')) + '</span></div></div>' +
+      '<section class="v5032-card"><div class="v5032-input">' +
+      '<button id="v5032SbProbe">' + v5032Esc(v5032T('v5032_sb_probe')) + '</button>' +
+      '<button id="v5032SbStart">' + v5032Esc(v5032T('v5032_sb_start')) + '</button>' +
+      '<button id="v5032SbStop">' + v5032Esc(v5032T('v5032_sb_stop')) + '</button>' +
+      '<button id="v5032SbExport">' + v5032Esc(v5032T('v5032_sb_export')) + '</button>' +
+      '<button id="v5032SbJson">' + v5032Esc(v5032T('v5032_export')) + '</button></div>' +
+      '<div class="v5032-chips">' + [2048, 4096, 8192, 16384].map(function (m) {
+        return '<button class="v5032-chip' + (c.memory === m ? ' on' : '') + '" data-sb-mem="' + m + '">' + m + ' MB</button>';
+      }).join('') + '</div>' +
+      '<div class="v5032-chips">' + ['network', 'clipboard', 'audio'].map(function (k) {
+        var label = k === 'network' ? v5032T('v5032_sb_net') : (k === 'clipboard' ? v5032T('v5032_sb_clip') : v5032T('v5032_sb_audio'));
+        return '<button class="v5032-chip' + (c[k] ? ' on' : '') + '" data-sb-toggle="' + k + '">' + v5032Esc(label) + '</button>';
+      }).join('') + '</div>' +
+      '<pre class="v5032-out" id="v5032SbInfo">' + v5032Esc(s.detail.length ? s.detail.join('\n') : v5032T('v5032_idle')) + '</pre>' +
+      '<p class="v5032-note">' + v5032Esc(v5032T('v5032_sb_last', { t: s.lastProbe || '-' })) + '</p></section>' +
+      '<div class="v5032-grid2"><section class="v5032-card"><h3>' + v5032Esc(v5032T('v5032_sb_config')) + '</h3>' +
+      '<pre class="v5032-out">' + v5032Esc(v5032WsbXml()) + '</pre></section>' +
+      '<section class="v5032-card"><h3>' + v5032Esc(v5032T('v5032_history')) + '</h3>' +
+      v5032Rows(s.sessions) + '</section></div>' +
+      '<p class="v5032-note">' + v5032Esc(v5032T('v5032_sb_note')) + '</p>');
+    v5032Bind(body, '#v5032SbProbe', function () { v5032SandboxProbe(body); });
+    v5032Bind(body, '#v5032SbStart', function () { v5032Session(body, 'start'); });
+    v5032Bind(body, '#v5032SbStop', function () { v5032Session(body, 'stop'); });
+    v5032Bind(body, '#v5032SbExport', function () {
+      if (!v5032Flag('sbExport')) { v5032Toast(v5032T('v5032_off')); return; }
+      v5032Download(v5032WsbXml(), 'sandbox-5032.wsb');
+      v5032Toast(v5032T('v5032_exported'));
+    });
+    var mems = body.querySelectorAll ? body.querySelectorAll('[data-sb-mem]') : [];
+    for (var i = 0; i < mems.length; i++) {
+      mems[i].onclick = function () {
+        if (!v5032Flag('sbConfig')) { v5032Toast(v5032T('v5032_off')); return; }
+        c.memory = parseInt(this.getAttribute('data-sb-mem'), 10) || 4096;
+        v5032Save(); v5032RenderSandbox(body);
+      };
+    }
+    var toggles = body.querySelectorAll ? body.querySelectorAll('[data-sb-toggle]') : [];
+    for (var j = 0; j < toggles.length; j++) {
+      toggles[j].onclick = function () {
+        if (!v5032Flag('sbConfig')) { v5032Toast(v5032T('v5032_off')); return; }
+        var k = this.getAttribute('data-sb-toggle');
+        c[k] = !c[k]; v5032Save(); v5032RenderSandbox(body);
+      };
+    }
+    v5032Export(body, '#v5032SbJson', function () { return { build: VTESTER5032.version, sandbox: V5032.s.sandbox }; }, 'sandbox');
+  }
+
+  /* ============================================================
+     2. Focus Lab — mouse focus ring, hover spotlight, keyboard nav
+     ============================================================ */
+  function v5032Beep() {
+    if (!v5032Flag('focusSound')) return;
+    try {
+      var AC = typeof AudioContext !== 'undefined' ? AudioContext
+        : (typeof webkitAudioContext !== 'undefined' ? webkitAudioContext : null);
+      if (!AC) return;
+      var ac = new AC();
+      var osc = ac.createOscillator(); var gain = ac.createGain();
+      osc.type = 'sine'; osc.frequency.value = 880;
+      gain.gain.setValueAtTime(0.03, 0);
+      gain.gain.exponentialRampToValueAtTime(0.0001, 0.08);
+      osc.connect(gain); gain.connect(ac.destination);
+      osc.start(); osc.stop(0.08);
+    } catch (e) {}
+  }
+  function v5032ApplyFocus() {
+    try {
+      var root = document.documentElement || document.body;
+      if (!root || !root.setAttribute) return;
+      if (v5032Flag('focusRing')) root.setAttribute('data-focus-ring', V5032.s.focus.ring || 'soft');
+      else root.removeAttribute('data-focus-ring');
+      if (v5032Flag('focusHover')) root.setAttribute('data-focus-hover', '1');
+      else root.removeAttribute('data-focus-hover');
+    } catch (e) {}
+  }
+  function v5032ApplyTheme() {
+    try {
+      var root = document.documentElement || document.body;
+      if (!root || !root.setAttribute) return;
+      if (v5032Flag('iconTheme')) root.setAttribute('data-icon-pack', V5032.s.icon.pack || 'fluent');
+      else root.removeAttribute('data-icon-pack');
+    } catch (e) {}
+  }
+  function v5032TrackFocus(kind, target) {
+    var f = V5032.s.focus;
+    f.last = kind + ':' + (target || '-');
+    f.history.unshift({ a: kind, b: String(target || '-').slice(0, 60), c: new Date().toLocaleTimeString() });
+    f.history = f.history.slice(0, 30);
+    v5032Beep();
+    v5032Save();
+  }
+  function v5032InstallFocusHooks() {
+    try {
+      if (!document || typeof document.addEventListener !== 'function') return;
+      document.addEventListener('focusin', function (e) {
+        if (!v5032Flag('focusRing')) return;
+        var t = e && e.target ? (e.target.id || e.target.className || e.target.tagName) : '';
+        v5032TrackFocus('focus', String(t || ''));
+      }, true);
+      document.addEventListener('mousemove', function (e) {
+        if (!v5032Flag('focusHover')) return;
+        var root = document.documentElement;
+        if (root && root.style && root.style.setProperty && e) {
+          root.style.setProperty('--v5032-mx', (e.clientX || 0) + 'px');
+          root.style.setProperty('--v5032-my', (e.clientY || 0) + 'px');
+        }
+      }, true);
+      document.addEventListener('keydown', function (e) {
+        if (!v5032Flag('focusKeys') || !e || e.key !== 'Tab') return;
+        v5032TrackFocus('tab', String(e.shiftKey ? 'shift+tab' : 'tab'));
+      }, true);
+    } catch (e) {}
+  }
+
+  function v5032RenderFocus(body) {
+    if (!body) return;
+    var f = V5032.s.focus;
+    v5032Body(body, 'v5032-focus',
+      v5032Head(v5032T('app_focuslab'), v5032T('v5032_note_focus'), 'FOCUS') +
+      '<div class="v5032-stats"><div><b>' + v5032Esc(f.ring) + '</b><span>' + v5032Esc(v5032T('v5032_focus_ring')) + '</span></div>' +
+      '<div><b>' + f.history.length + '</b><span>' + v5032Esc(v5032T('v5032_focus_events')) + '</span></div>' +
+      '<div><b>' + (f.sound ? 'ON' : 'OFF') + '</b><span>' + v5032Esc(v5032T('v5032_focus_sound')) + '</span></div></div>' +
+      '<section class="v5032-card"><div class="v5032-chips">' +
+      ['soft', 'bright', 'neon', 'outline'].map(function (r) {
+        return '<button class="v5032-chip' + (f.ring === r ? ' on' : '') + '" data-focus-ring="' + r + '">' + r + '</button>';
+      }).join('') + '</div>' +
+      '<div class="v5032-input">' +
+      '<button id="v5032FoHover">' + v5032Esc(v5032T(f.hover ? 'v5032_focus_hover_on' : 'v5032_focus_hover_off')) + '</button>' +
+      '<button id="v5032FoSound">' + v5032Esc(v5032T(f.sound ? 'v5032_focus_sound_on' : 'v5032_focus_sound_off')) + '</button>' +
+      '<button id="v5032FoDemo">' + v5032Esc(v5032T('v5032_focus_demo')) + '</button>' +
+      '<button id="v5032FoExport">' + v5032Esc(v5032T('v5032_export')) + '</button></div>' +
+      '<div class="v5032-focus-demo"><button class="v5032-demo-btn">A</button><button class="v5032-demo-btn">B</button>' +
+      '<button class="v5032-demo-btn">C</button><input class="v5032-demo-input" placeholder="' + v5032Esc(v5032T('v5032_focus_demo_ph')) + '" /></div>' +
+      '<p class="v5032-note">' + v5032Esc(v5032T('v5032_focus_note')) + '</p></section>' +
+      '<section class="v5032-card"><h3>' + v5032Esc(v5032T('v5032_history')) + '</h3>' +
+      v5032Rows(f.history) + '</section>');
+    var rings = body.querySelectorAll ? body.querySelectorAll('[data-focus-ring]') : [];
+    for (var i = 0; i < rings.length; i++) {
+      rings[i].onclick = function () {
+        if (!v5032Flag('focusRing')) { v5032Toast(v5032T('v5032_off')); return; }
+        V5032.s.focus.ring = this.getAttribute('data-focus-ring');
+        v5032ApplyFocus(); v5032Save(); v5032RenderFocus(body);
+      };
+    }
+    v5032Bind(body, '#v5032FoHover', function () {
+      if (!v5032Flag('focusHover')) { v5032Toast(v5032T('v5032_off')); return; }
+      V5032.s.focus.hover = !V5032.s.focus.hover;
+      v5032ApplyFocus(); v5032Save(); v5032RenderFocus(body);
+    });
+    v5032Bind(body, '#v5032FoSound', function () {
+      if (!v5032Flag('focusSound')) { v5032Toast(v5032T('v5032_off')); return; }
+      V5032.s.focus.sound = !V5032.s.focus.sound;
+      v5032Save(); v5032Beep(); v5032RenderFocus(body);
+    });
+    v5032Bind(body, '#v5032FoDemo', function () {
+      v5032TrackFocus('demo', 'focus-demo');
+      v5032Toast(v5032T('v5032_focus_note'));
+      v5032RenderFocus(body);
+    });
+    v5032Export(body, '#v5032FoExport', function () { return { build: VTESTER5032.version, focus: V5032.s.focus }; }, 'focus');
+  }
+
+  /* ============================================================
+     3. Icon Studio — redesigned SVG icon pack 4.0
+     ============================================================ */
+  var V5032_ICONS = {
+    sandbox: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 8.5h18M7 6h3" stroke="currentColor" stroke-width="1.3"/><rect x="7" y="11" width="10" height="5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
+    focus: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="1.5"/></svg>',
+    icons: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 3v18M4 7.5l8 4.5 8-4.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>',
+    hub: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.4" fill="currentColor"/><circle cx="5" cy="5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="19" cy="5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="5" cy="19" r="1.8" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="19" cy="19" r="1.8" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6.4 6.4l3.8 3.8M17.6 6.4l-3.8 3.8M6.4 17.6l3.8-3.8M17.6 17.6l-3.8-3.8" stroke="currentColor" stroke-width="1.1"/></svg>',
+    home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 10v9h12v-9" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="10" y="14" width="4" height="5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>',
+    search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="1.7"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 6.5-7 8-4-1.5-7-4-7-8V6z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 12l2.4 2.4 4.6-4.8" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
+    cloud: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 18a4 4 0 0 1 .3-8A5.5 5.5 0 0 1 17.4 9.5 3.8 3.8 0 0 1 17 18z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+    game: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 10v4M5 12h4M16 11.5h.01M18 13.5h.01" stroke="currentColor" stroke-width="1.6"/></svg>',
+    settings: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8" stroke="currentColor" stroke-width="1.3"/></svg>',
+    music: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="6.5" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="16.5" cy="16" r="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
+    power: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 6.5a7 7 0 1 0 9 0" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
+  };
+  var V5032_ICON_KEYS = Object.keys(V5032_ICONS);
+  var V5032_PACKS = ['fluent', 'outline', 'filled'];
+
+  function v5032IconMarkup(key, cls) {
+    return '<span class="v5032-ico ' + (cls || '') + '">' + (V5032_ICONS[key] || V5032_ICONS.hub) + '</span>';
+  }
+  function v5032IconAudit() {
+    return {
+      build: VTESTER5032.version,
+      icons: V5032_ICON_KEYS.length,
+      pack: V5032.s.icon.pack,
+      applied: Object.keys(V5032.s.icon.applied).length,
+      selected: V5032.s.icon.selected
+    };
+  }
+  function v5032Sprite() {
+    return '<svg xmlns="http://www.w3.org/2000/svg" style="display:none">\n' +
+      V5032_ICON_KEYS.map(function (k) {
+        return '<symbol id="v5032-' + k + '" viewBox="0 0 24 24">' +
+          String(V5032_ICONS[k]).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') + '</symbol>';
+      }).join('\n') + '\n</svg>\n';
+  }
+  function v5032RenderIcons(body) {
+    if (!body) return;
+    var ic = V5032.s.icon;
+    v5032Body(body, 'v5032-icons',
+      v5032Head(v5032T('app_iconstudio'), v5032T('v5032_note_icon'), 'PACK 4.0') +
+      '<div class="v5032-stats"><div><b>' + V5032_ICON_KEYS.length + '</b><span>' + v5032Esc(v5032T('v5032_icon_count')) + '</span></div>' +
+      '<div><b>' + v5032Esc(ic.pack) + '</b><span>' + v5032Esc(v5032T('v5032_icon_pack')) + '</span></div>' +
+      '<div><b>' + Object.keys(ic.applied).length + '</b><span>' + v5032Esc(v5032T('v5032_icon_applied')) + '</span></div></div>' +
+      '<section class="v5032-card"><div class="v5032-chips">' + V5032_PACKS.map(function (p) {
+        return '<button class="v5032-chip' + (ic.pack === p ? ' on' : '') + '" data-icon-pack="' + p + '">' + p + '</button>';
+      }).join('') + '</div>' +
+      '<div class="v5032-icon-grid">' + V5032_ICON_KEYS.map(function (k) {
+        return '<button class="v5032-icon-cell' + (ic.selected === k ? ' on' : '') + '" data-icon-select="' + k + '">' +
+          v5032IconMarkup(k, 'v5032-ico-' + (ic.pack || 'fluent')) + '<span>' + k + '</span></button>';
+      }).join('') + '</div>' +
+      '<div class="v5032-preview"><b>' + v5032Esc(v5032T('v5032_icon_preview')) + '</b>' +
+      v5032IconMarkup(ic.selected, 'v5032-ico-xl') +
+      '<div class="v5032-input"><button id="v5032IcApply">' + v5032Esc(v5032T('v5032_icon_apply')) + '</button>' +
+      '<button id="v5032IcSprite">' + v5032Esc(v5032T('v5032_icon_sprite')) + '</button>' +
+      '<button id="v5032IcExport">' + v5032Esc(v5032T('v5032_export')) + '</button></div></div></section>' +
+      '<section class="v5032-card"><h3>' + v5032Esc(v5032T('v5032_history')) + '</h3>' +
+      v5032Rows(ic.history) + '</section>');
+    var packs = body.querySelectorAll ? body.querySelectorAll('[data-icon-pack]') : [];
+    for (var i = 0; i < packs.length; i++) {
+      packs[i].onclick = function () {
+        if (!v5032Flag('iconTheme')) { v5032Toast(v5032T('v5032_off')); return; }
+        ic.pack = this.getAttribute('data-icon-pack');
+        v5032ApplyTheme(); v5032Save(); v5032RenderIcons(body);
+      };
+    }
+    var cells = body.querySelectorAll ? body.querySelectorAll('[data-icon-select]') : [];
+    for (var j = 0; j < cells.length; j++) {
+      cells[j].onclick = function () {
+        ic.selected = this.getAttribute('data-icon-select');
+        v5032Save(); v5032RenderIcons(body);
+      };
+    }
+    v5032Bind(body, '#v5032IcApply', function () {
+      if (!v5032Flag('iconPack4')) { v5032Toast(v5032T('v5032_off')); return; }
+      var target = ic.selected === 'hub' ? 'superhub5032' : ic.selected;
+      ic.applied[target] = ic.pack + ':' + ic.selected;
+      ic.history.unshift({ a: ic.selected, b: target, c: ic.pack });
+      ic.history = ic.history.slice(0, 20);
+      ic.appliedCount = Object.keys(ic.applied).length;
+      v5032Save(); v5032Toast(v5032T('v5032_icon_applied_note'));
+      v5032RenderIcons(body);
+    });
+    v5032Bind(body, '#v5032IcSprite', function () {
+      if (!v5032Flag('iconExport')) { v5032Toast(v5032T('v5032_off')); return; }
+      v5032Download(v5032Sprite(), 'icon-pack-4.0.svg');
+      v5032Toast(v5032T('v5032_exported'));
+    });
+    v5032Export(body, '#v5032IcExport', v5032IconAudit, 'icons');
+  }
+
+  /* ============================================================
+     4. Super Hub — modules, flags, live audit
+     ============================================================ */
+  var V5032_MODULES = [
+    ['sandboxlab', 'v5032_card_sandbox'], ['focuslab', 'v5032_card_focus'],
+    ['iconstudio', 'v5032_card_icon'], ['superhub5032', 'v5032_card_hub']
+  ];
+  function v5032FullAudit() {
+    return {
+      build: VTESTER5032.version,
+      flags: { total: V5032_KEYS.length, enabled: v5032OnCount() },
+      apps: VTESTER5032.types.slice(),
+      registered: VTESTER5032.types.every(function (t) {
+        return typeof V27 !== 'undefined' && V27.types.indexOf(t) >= 0;
+      }),
+      sandbox: { available: V5032.s.sandbox.available, sessions: V5032.s.sandbox.sessions.length },
+      focus: { events: V5032.s.focus.history.length, ring: V5032.s.focus.ring },
+      icon: { count: V5032_ICON_KEYS.length, pack: V5032.s.icon.pack, applied: Object.keys(V5032.s.icon.applied).length },
+      hooks: {
+        sandbox: typeof v5032SandboxProbe === 'function',
+        focus: typeof v5032InstallFocusHooks === 'function',
+        icon: typeof v5032RenderIcons === 'function',
+        theme: v5032Flag('iconTheme')
+      }
+    };
+  }
+  function v5032RenderHub(body) {
+    if (!body) return;
+    var a = v5032FullAudit();
+    var cards = V5032_MODULES.map(function (m) {
+      return '<button class="v5032-tile" data-open-app="' + m[0] + '"><b>' + v5032Esc(v5032T(m[1])) +
+        '</b><span>' + v5032Esc(v5032T(m[1] + '_d')) + '</span></button>';
+    }).join('');
+    var flagHtml = V5032_ORDER.map(function (grp) {
+      return '<section><h3>' + v5032Esc(v5032T('v5032_group_' + grp)) + '</h3><div class="v5032-flags">' +
+        V5032_GROUPS[grp].map(function (k) {
+          return '<button class="v5032-chip' + (v5032Flag(k) ? ' on' : '') + '" data-flag="' + k + '">' +
+            v5032Esc(v5032T('v5032_flag_' + k)) + '</button>';
+        }).join('') + '</div></section>';
+    }).join('');
+    v5032Body(body, 'v5032-hub',
+      v5032Head(v5032T('app_superhub5032'), v5032T('v5032_note_hub'), 'SUPER HUB') +
+      '<div class="v5032-summary"><b>' + a.flags.enabled + '/' + a.flags.total + '</b><span>' +
+      v5032Esc(v5032T('v5032_flags')) + '</span>' +
+      '<button id="v5032AllOn">' + v5032Esc(v5032T('v5032_all_on')) + '</button>' +
+      '<button id="v5032HubExport">' + v5032Esc(v5032T('v5032_export')) + '</button></div>' +
+      '<div class="v5032-cards">' + cards + '</div><div class="v5032-flagwrap">' + flagHtml + '</div>' +
+      '<section class="v5032-card"><h3>' + v5032Esc(v5032T('v5032_audit_title')) + '</h3>' +
+      '<div class="v5032-audit"><div><span>' + v5032Esc(v5032T('v5032_build')) + '</span><b>' + a.build + '</b></div>' +
+      '<div><span>' + v5032Esc(v5032T('v5032_registered')) + '</span><b>' + (a.registered ? 'OK' : 'ERR') + '</b></div>' +
+      '<div><span>SANDBOX</span><b>' + (a.sandbox.available === null ? '-' : (a.sandbox.available ? 'OK' : 'NO')) + '</b></div>' +
+      '<div><span>FOCUS</span><b>' + a.focus.events + '</b></div>' +
+      '<div><span>ICONS</span><b>' + a.icon.count + '</b></div></div></section>' +
+      '<p class="v5032-note">' + v5032Esc(v5032T('v5032_local_note')) + '</p>');
+    var openers = body.querySelectorAll ? body.querySelectorAll('[data-open-app]') : [];
+    for (var i = 0; i < openers.length; i++) {
+      openers[i].onclick = function () { if (typeof AppWindows !== 'undefined') AppWindows.open(this.getAttribute('data-open-app')); };
+    }
+    var flagEls = body.querySelectorAll ? body.querySelectorAll('[data-flag]') : [];
+    for (var j = 0; j < flagEls.length; j++) {
+      flagEls[j].onclick = function () {
+        var k = this.getAttribute('data-flag');
+        v5032SetFlag(k, !v5032Flag(k));
+        v5032RenderHub(body);
+      };
+    }
+    v5032Bind(body, '#v5032AllOn', function () {
+      V5032_KEYS.forEach(function (k) { V5032.s.flags[k] = true; });
+      v5032Save(); v5032ApplyFocus(); v5032ApplyTheme(); v5032RenderHub(body);
+    });
+    v5032Export(body, '#v5032HubExport', v5032FullAudit, 'audit');
+  }
+
+  /* ============================================================
+     Debugging API extension — 73 existing parameters preserved,
+     8 new 5032 parameters appended to the same console.
+     ============================================================ */
+  var V5032_ARGS = [
+    'sandboxLab', 'focusLab', 'iconStudio', 'superHub5032',
+    'api5032', 'sandboxProbe', 'focusProbe', 'iconAudit'
+  ];
+  if (typeof C4_GROUPS !== 'undefined') {
+    C4_GROUPS.super5032 = V5032_ARGS.slice();
+    if (typeof C4_GROUP_LABEL !== 'undefined') C4_GROUP_LABEL.super5032 = 'c4_g_super5032';
+  }
+  if (typeof C4_ARGS !== 'undefined') {
+    V5032_ARGS.forEach(function (a) { if (C4_ARGS.indexOf(a) < 0) C4_ARGS.push(a); });
+  }
+  function v5032Log(msg, kind) {
+    if (typeof t4123Log === 'function') { try { t4123Log(msg, kind || 'ok'); } catch (e) {} }
+  }
+  var v5032ArgOld = typeof t4123RunArg === 'function' ? t4123RunArg : function () { return null; };
+  t4123RunArg = function (cmd, value) {
+    var c = String(cmd || '');
+    var map = {
+      sandboxLab: 'sandboxlab', focusLab: 'focuslab',
+      iconStudio: 'iconstudio', superHub5032: 'superhub5032'
+    };
+    if (map[c]) {
+      if (typeof AppWindows !== 'undefined') AppWindows.open(map[c]);
+      v5032Log('5032: opened ' + map[c], 'ok');
+      return;
+    }
+    if (c === 'api5032') {
+      v5032Log('5032 audit: ' + JSON.stringify(v5032FullAudit()), 'ok');
+      return;
+    }
+    if (c === 'sandboxProbe') {
+      v5032Api('/api/local/run', { cmd: 'systeminfo' }, function (j) {
+        v5032Log('sandbox probe: ' + (j && j.ok ? v5032T('v5032_sb_ready') : v5032T('v5032_failed')), j && j.ok ? 'ok' : 'err');
+      });
+      return;
+    }
+    if (c === 'focusProbe') {
+      v5032TrackFocus('api', 'focusProbe');
+      v5032Log('focus events: ' + V5032.s.focus.history.length, 'ok');
+      return;
+    }
+    if (c === 'iconAudit') {
+      v5032Log('icon pack 4.0: ' + JSON.stringify(v5032IconAudit()), 'ok');
+      return;
+    }
+    return v5032ArgOld.call(this, cmd, value);
+  };
+
+  /* ============================================================
+     Registration — non-invasive wrappers
+     ============================================================ */
+  var V5032_PAGES = [
+    ['sandboxlab', 'set_sandboxlab', V5032_ICONS.sandbox],
+    ['focuslab', 'set_focuslab', V5032_ICONS.focus],
+    ['iconstudio', 'set_iconstudio', V5032_ICONS.icons],
+    ['superhub5032', 'set_superhub5032', V5032_ICONS.hub]
+  ];
+  var V5032_RENDER = {
+    sandboxlab: v5032RenderSandbox, focuslab: v5032RenderFocus,
+    iconstudio: v5032RenderIcons, superhub5032: v5032RenderHub
+  };
+  if (typeof AppWindows !== 'undefined') {
+    var v5032RenderOld = AppWindows._renderContent;
+    AppWindows._renderContent = function (win, type, opts) {
+      var body = win && win.querySelector ? win.querySelector('.win-body') : null;
+      if (V5032_RENDER[type]) return V5032_RENDER[type](body);
+      return v5032RenderOld.call(this, win, type, opts);
+    };
+    var v5032TitleOld = AppWindows._defaultTitle;
+    AppWindows._defaultTitle = function (type) {
+      var page = V5032_PAGES.filter(function (p) { return p[0] === type; })[0];
+      if (page) return v5032T('app_' + type);
+      return v5032TitleOld.call(this, type);
+    };
+    var v5032IconOld = AppWindows._defaultIcon;
+    AppWindows._defaultIcon = function (type) {
+      var applied = V5032.s.icon.applied[type];
+      if (applied && v5032Flag('iconPack4')) {
+        var name = String(applied).split(':').pop();
+        if (V5032_ICONS[name]) return V5032_ICONS[name];
+      }
+      var page = V5032_PAGES.filter(function (p) { return p[0] === type; })[0];
+      if (page) return page[2];
+      return v5032IconOld.call(this, type);
+    };
+  }
+  if (typeof V27 !== 'undefined') V27.types = V27.types.concat(VTESTER5032.types);
+  if (typeof V231_CATS !== 'undefined') {
+    V5032_PAGES.forEach(function (p) { V231_CATS[p[0]] = p[0] === 'iconstudio' ? 'media' : 'system'; });
+  }
+  if (typeof V34B2_PAGES !== 'undefined') {
+    V5032_PAGES.forEach(function (p, i) { V34B2_PAGES.splice(1 + i, 0, p); });
+  }
+  var v5032BuildOld = v34b2BuildPage;
+  v34b2BuildPage = function (body, page) {
+    var found = V5032_PAGES.filter(function (p) { return p[0] === page; })[0];
+    if (found && typeof v34b2Group === 'function') {
+      var h = {}; V34B2.handlers = h;
+      h[page] = function () { if (typeof AppWindows !== 'undefined') AppWindows.open(page); };
+      return [v34b2Group(v5032T(found[1]), [v34b2Link(page, v5032T('app_' + page), v5032T('v5032_link_' + page))])];
+    }
+    return v5032BuildOld.call(this, body, page);
+  };
+  var v5032ChecksOld = v34bChecks;
+  v34bChecks = function () {
+    var a = v5032FullAudit();
+    return v5032ChecksOld().concat([
+      ['v5032_diag_flags', a.flags.total === 14 && a.flags.enabled === 14],
+      ['v5032_diag_apps', a.registered],
+      ['v5032_diag_sandbox', a.hooks.sandbox],
+      ['v5032_diag_focus', a.hooks.focus],
+      ['v5032_diag_icon', a.hooks.icon && a.icon.count === 12],
+      ['v5032_diag_theme', a.hooks.theme]
+    ]);
+  };
+  var v5032CmdsOld = v27Commands;
+  v27Commands = function () {
+    return v5032CmdsOld().concat(VTESTER5032.types.map(function (t) {
+      return { id: 'app:' + t, group: 'apps', label: v5032T('app_' + t), mark: '66' };
+    }));
+  };
+  document.addEventListener('langchange', function () {
+    $$('.app-window').forEach(function (win) {
+      var t = win.dataset.type;
+      if (V5032_RENDER[t]) AppWindows._renderContent(win, t);
+    });
+  });
+
+  v5032Load();
+  v5032ApplyFocus();
+  v5032ApplyTheme();
+  v5032InstallFocusHooks();
+  window.__simulator5032 = {
+    version: VTESTER5032.version,
+    flags: { all: V5032_KEYS.slice(), is: v5032Flag, set: v5032SetFlag, count: v5032OnCount },
+    audit: v5032FullAudit,
+    api: v5032Api,
+    icons: V5032_ICON_KEYS.slice(),
+    iconAudit: v5032IconAudit,
+    sprite: v5032Sprite,
+    wsb: v5032WsbXml,
+    probe: v5032SandboxProbe,
+    focus: { track: v5032TrackFocus, apply: v5032ApplyFocus },
+    export: v5032Download,
+    render: V5032_RENDER,
+    state: V5032
+  };
+
+/* ============================================================
+     Windows Simulator Tester 26330.6012
+     Wallpaper Plus + Widget Lab.
+     Wallpaper effects are applied to the existing #wall element;
+     user widgets are injected into the existing Windows 11 widgets
+     panel without replacing the built-in v18 widget engine.
+     ============================================================ */
+  var VTESTER6012N = {
+    version: '36.0.26330.6012',
+    release: 'Wallpaper Plus · Widget Lab',
+    types: ['wallpaperlab', 'widgetlab', 'superhub6012'],
+    key: 'win11_tester6012n_state'
+  };
+
+  var V6012N_GROUPS = {
+    wall: ['wallLibrary', 'wallEffects', 'wallSlideshow', 'wallImport', 'wallExport'],
+    widget: ['wgCatalog', 'wgBoard', 'wgPanel', 'wgLive', 'wgExport'],
+    hub: ['hubAudit', 'hubFlags']
+  };
+  var V6012N_ORDER = ['wall', 'widget', 'hub'];
+  var V6012N_DEFAULT = {};
+  V6012N_ORDER.forEach(function (g) {
+    V6012N_GROUPS[g].forEach(function (k) { V6012N_DEFAULT[k] = true; });
+  });
+  var V6012N_KEYS = Object.keys(V6012N_DEFAULT);
+
+  /* 1-7 = shipped Bloom SVGs, 8-12 = generated gradient wallpapers. */
+  var V6012N_WALLS = [
+    ['1', 'v6012n_wall_1', 'url(assets/wallpapers/bloom-1.svg)'],
+    ['2', 'v6012n_wall_2', 'url(assets/wallpapers/bloom-2.svg)'],
+    ['3', 'v6012n_wall_3', 'url(assets/wallpapers/bloom-3.svg)'],
+    ['4', 'v6012n_wall_4', 'url(assets/wallpapers/bloom-4.svg)'],
+    ['5', 'v6012n_wall_5', 'url(assets/wallpapers/bloom-5.svg)'],
+    ['6', 'v6012n_wall_6', 'url(assets/wallpapers/bloom-6.svg)'],
+    ['7', 'v6012n_wall_7', 'url(assets/wallpapers/bloom-7.svg)'],
+    ['8', 'v6012n_wall_8', 'linear-gradient(135deg,#0f172a 0%,#1d4ed8 48%,#38bdf8 100%)'],
+    ['9', 'v6012n_wall_9', 'linear-gradient(160deg,#1e1b4b 0%,#7c3aed 52%,#f472b6 100%)'],
+    ['10', 'v6012n_wall_10', 'linear-gradient(125deg,#052e16 0%,#047857 55%,#a3e635 100%)'],
+    ['11', 'v6012n_wall_11', 'linear-gradient(145deg,#431407 0%,#c2410c 50%,#fbbf24 100%)'],
+    ['12', 'v6012n_wall_12', 'linear-gradient(200deg,#0c4a6e 0%,#0f766e 45%,#0f172a 100%)']
+  ];
+  var V6012N_WIDGETS = [
+    ['clock', 'v6012n_wg_t_clock'],
+    ['weather', 'v6012n_wg_t_weather'],
+    ['notes', 'v6012n_wg_t_notes'],
+    ['system', 'v6012n_wg_t_system'],
+    ['calendar', 'v6012n_wg_t_calendar'],
+    ['countdown', 'v6012n_wg_t_countdown'],
+    ['launcher', 'v6012n_wg_t_launcher'],
+    ['tip', 'v6012n_wg_t_tip']
+  ];
+  var V6012N_TIPS = [
+    'v6012n_tip_1', 'v6012n_tip_2', 'v6012n_tip_3', 'v6012n_tip_4', 'v6012n_tip_5'
+  ];
+
+  function v6012nBlank() {
+    return {
+      flags: {},
+      wall: {
+        current: '1', fit: 'cover', blur: 0, bright: 100, saturate: 100, hue: 0,
+        overlay: 'none', tint: '#2563eb', slideshow: false, interval: 15,
+        custom: null, history: [], lastProbe: '', lastSlide: 0, lastSynced: 0
+      },
+      widget: {
+        items: [
+          { id: 1, type: 'clock', size: 'normal', data: { text: '', target: '', city: '', apps: '' } },
+          { id: 2, type: 'weather', size: 'normal', data: { text: '', target: '', city: '', apps: '' } },
+          { id: 3, type: 'notes', size: 'wide', data: { text: '把今天最重要的事写在这里。', target: '', city: '', apps: '' } },
+          { id: 4, type: 'system', size: 'normal', data: { text: '', target: '', city: '', apps: '' } }
+        ],
+        nextId: 5, history: [], lastProbe: '', system: ''
+      }
+    };
+  }
+  var V6012N = { s: v6012nBlank(), slideshow: null, ticker: null, dragging: null, panelReady: false };
+
+  function v6012nT(k, ctx) {
+    var v = (typeof _t === 'function' ? _t(k) : '') || k;
+    if (ctx && typeof ctx === 'object') {
+      Object.keys(ctx).forEach(function (key) {
+        v = String(v).split('{' + key + '}').join(String(ctx[key]));
+      });
+    }
+    return v;
+  }
+  function v6012nEsc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function v6012nToast(msg) { if (typeof toast === 'function') { try { toast(msg); } catch (e) {} } }
+  function v6012nFlag(k) {
+    return Object.prototype.hasOwnProperty.call(V6012N.s.flags, k)
+      ? V6012N.s.flags[k] === true : V6012N_DEFAULT[k] === true;
+  }
+  function v6012nSetFlag(k, on) {
+    if (V6012N_KEYS.indexOf(k) < 0) return false;
+    V6012N.s.flags[k] = !!on;
+    v6012nSave();
+    v6012nApplyWall();
+    v6012nInjectPanel();
+    return true;
+  }
+  function v6012nOnCount() { return V6012N_KEYS.filter(v6012nFlag).length; }
+  function v6012nSave() { try { localStorage.setItem(VTESTER6012N.key, JSON.stringify(V6012N.s)); } catch (e) {} }
+  function v6012nLoad() {
+    V6012N.s = v6012nBlank();
+    V6012N_KEYS.forEach(function (k) { V6012N.s.flags[k] = true; });
+    try {
+      var raw = JSON.parse(localStorage.getItem(VTESTER6012N.key) || '{}');
+      if (raw && typeof raw === 'object') {
+        V6012N_KEYS.forEach(function (k) {
+          if (raw.flags && typeof raw.flags[k] === 'boolean') V6012N.s.flags[k] = raw.flags[k];
+        });
+        Object.keys(V6012N.s).forEach(function (g) {
+          if (g === 'flags' || !raw[g] || typeof raw[g] !== 'object') return;
+          Object.keys(V6012N.s[g]).forEach(function (k) {
+            var want = V6012N.s[g][k];
+            var got = raw[g][k];
+            if (Array.isArray(want) && Array.isArray(got)) V6012N.s[g][k] = got;
+            else if (want && typeof want === 'object' && got && typeof got === 'object') {
+              Object.keys(want).forEach(function (x) { if (got[x] !== undefined) want[x] = got[x]; });
+            } else if (typeof got === typeof want) V6012N.s[g][k] = got;
+          });
+        });
+      }
+    } catch (e) {}
+    v6012nSave();
+  }
+  function v6012nDownload(data, name) {
+    try {
+      var url = URL.createObjectURL(new Blob([data], { type: 'application/octet-stream;charset=utf-8' }));
+      var a = document.createElement('a'); a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    } catch (e) {}
+  }
+  function v6012nApi(path, data, cb) {
+    if (typeof fetch !== 'function') { cb({ ok: false, error: 'fetch unavailable' }); return; }
+    var opts = {};
+    if (data) {
+      opts.method = 'POST';
+      opts.headers = { 'Content-Type': 'application/json' };
+      opts.body = JSON.stringify(data);
+    }
+    try {
+      fetch(path, opts).then(function (r) { return r.json(); })
+        .then(function (j) { cb(j || { ok: false, error: 'empty response' }); })
+        .catch(function (e) { cb({ ok: false, error: String(e) }); });
+    } catch (e) { cb({ ok: false, error: String(e) }); }
+  }
+  function v6012nHead(title, sub, chip) {
+    return '<div class="v6012n-head"><div><h2>' + v6012nEsc(title) + '</h2><p>' +
+      v6012nEsc(sub) + '</p></div><span class="v6012n-chip">' + v6012nEsc(chip || '6012') + '</span></div>';
+  }
+  function v6012nBody(body, cls, html) {
+    if (!body) return;
+    body.className = 'v29-app tester6012n-app ' + cls;
+    body.innerHTML = html;
+  }
+  function v6012nRows(items, empty) {
+    if (!items || !items.length) return '<p class="v6012n-empty">' + v6012nEsc(empty || v6012nT('v6012n_empty')) + '</p>';
+    return items.map(function (x) {
+      return '<div class="v6012n-row"><b>' + v6012nEsc(x.a) + '</b><span>' + v6012nEsc(x.b || '') +
+        '</span><em>' + v6012nEsc(x.c || '') + '</em></div>';
+    }).join('');
+  }
+  function v6012nBind(body, id, fn) {
+    var el = body && body.querySelector ? body.querySelector(id) : null;
+    if (el) el.onclick = fn;
+  }
+  function v6012nExport(body, id, fn, name) {
+    v6012nBind(body, id, function () {
+      v6012nDownload(JSON.stringify(fn(), null, 2), 'tester-6012-' + name + '.json');
+      v6012nToast(v6012nT('v6012n_exported'));
+    });
+  }
+  function v6012nRgba(hex, alpha) {
+    var h = String(hex || '#2563eb').replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var r = parseInt(h.slice(0, 2), 16) || 0;
+    var g = parseInt(h.slice(2, 4), 16) || 0;
+    var b = parseInt(h.slice(4, 6), 16) || 0;
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+  }
+
+  /* ============================================================
+     1. Wallpaper Plus — 12 presets, filters, overlays, slideshow, import
+     ============================================================ */
+  function v6012nWallImage(id) {
+    var w = V6012N.s.wall;
+    if (w.custom && v6012nFlag('wallImport')) return w.custom;
+    for (var i = 0; i < V6012N_WALLS.length; i++) {
+      if (V6012N_WALLS[i][0] === String(id)) return V6012N_WALLS[i][2];
+    }
+    return V6012N_WALLS[0][2];
+  }
+  function v6012nWallLayers() {
+    var w = V6012N.s.wall;
+    var layers = [];
+    if (w.overlay === 'tint') {
+      layers.push('linear-gradient(120deg,' + v6012nRgba(w.tint, 0.28) + ',' + v6012nRgba(w.tint, 0.04) + ')');
+    } else if (w.overlay === 'vignette') {
+      layers.push('radial-gradient(circle at 50% 45%,transparent 32%,rgba(2,6,23,.62) 100%)');
+    } else if (w.overlay === 'aurora') {
+      layers.push('linear-gradient(200deg,rgba(56,189,248,.26),transparent 42%,rgba(168,85,247,.24))');
+    }
+    layers.push(v6012nWallImage(w.current));
+    return layers.join(',');
+  }
+  function v6012nWallFilter() {
+    var w = V6012N.s.wall;
+    var f = [];
+    if (Number(w.blur)) f.push('blur(' + Number(w.blur) + 'px)');
+    if (Number(w.bright) !== 100) f.push('brightness(' + Number(w.bright) + '%)');
+    if (Number(w.saturate) !== 100) f.push('saturate(' + Number(w.saturate) + '%)');
+    if (Number(w.hue)) f.push('hue-rotate(' + Number(w.hue) + 'deg)');
+    return f.length ? f.join(' ') : 'none';
+  }
+  function v6012nWallFit() {
+    var fit = V6012N.s.wall.fit || 'cover';
+    if (fit === 'stretch') return '100% 100%';
+    if (fit === 'tile') return 'auto';
+    if (fit === 'contain') return 'contain';
+    return 'cover';
+  }
+  function v6012nApplyWall() {
+    var wall = typeof document !== 'undefined' && document.querySelector ? document.querySelector('#wall') : null;
+    if (!wall || !wall.style || !wall.style.setProperty) return;
+    var w = V6012N.s.wall;
+    try {
+      wall.dataset.v6012n = '1';
+      wall.style.setProperty('background-image', v6012nWallLayers(), 'important');
+      wall.style.setProperty('background-size', v6012nWallFit(), 'important');
+      wall.style.setProperty('background-position', 'center', 'important');
+      wall.style.setProperty('background-repeat', w.fit === 'tile' ? 'repeat' : 'no-repeat', 'important');
+      wall.style.setProperty('filter', v6012nWallFilter(), 'important');
+    } catch (e) {}
+  }
+  function v6012nSyncBuiltin() {
+    var w = V6012N.s.wall;
+    var n = (typeof state !== 'undefined' && state.theme && Number(state.theme.wall)) || 1;
+    if (n === Number(w.lastSynced)) return;
+    w.lastSynced = n;
+    if (n >= 1 && n <= 7) {
+      w.current = String(n);
+      w.custom = null;
+      v6012nSave();
+    }
+  }
+  function v6012nSetWall(id, body) {
+    if (!v6012nFlag('wallLibrary')) { v6012nToast(v6012nT('v6012n_off')); return; }
+    var w = V6012N.s.wall;
+    w.current = String(id);
+    if (String(id) !== 'custom') w.custom = null;
+    w.history.unshift({
+      a: String(id) === 'custom' ? v6012nT('v6012n_wall_custom') : v6012nT(v6012nWallNameKey(id)),
+      b: new Date().toLocaleString(), c: w.fit
+    });
+    w.history = w.history.slice(0, 30);
+    if (Number(id) >= 1 && Number(id) <= 7 && typeof state !== 'undefined' && state.theme) {
+      state.theme.wall = Number(id);
+      w.lastSynced = Number(id);
+      if (typeof savePrefs === 'function') { try { savePrefs(); } catch (e) {} }
+    }
+    v6012nApplyWall(); v6012nSave();
+    if (body && typeof v6012nRenderWall === 'function' && body.classList && body.classList.contains('v6012n-wall')) {
+      v6012nRenderWall(body);
+    }
+  }
+  function v6012nWallNameKey(id) {
+    for (var i = 0; i < V6012N_WALLS.length; i++) {
+      if (V6012N_WALLS[i][0] === String(id)) return V6012N_WALLS[i][1];
+    }
+    return 'v6012n_wall_custom';
+  }
+  function v6012nWallCss() {
+    var w = V6012N.s.wall;
+    return '/* Windows Simulator Tester ' + VTESTER6012N.version + ' — wallpaper export */\n' +
+      '#wall{\n' +
+      '  background-image:' + v6012nWallLayers() + ' !important;\n' +
+      '  background-size:' + v6012nWallFit() + ' !important;\n' +
+      '  background-position:center !important;\n' +
+      '  background-repeat:' + (w.fit === 'tile' ? 'repeat' : 'no-repeat') + ' !important;\n' +
+      '  filter:' + v6012nWallFilter() + ' !important;\n' +
+      '}\n';
+  }
+  function v6012nImportWall(input) {
+    var f = input && input.files && input.files[0];
+    if (!f) return;
+    if (!v6012nFlag('wallImport')) { v6012nToast(v6012nT('v6012n_off')); return; }
+    if (f.size > 1800000) { v6012nToast(v6012nT('v6012n_wall_too_big')); return; }
+    try {
+      var reader = new FileReader();
+      reader.onload = function () {
+        if (typeof reader.result !== 'string') return;
+        V6012N.s.wall.custom = reader.result;
+        V6012N.s.wall.current = 'custom';
+        v6012nApplyWall(); v6012nSave();
+        v6012nToast(v6012nT('v6012n_wall_imported'));
+        var body = document.querySelector('.tester6012n-app.v6012n-wall .win-body');
+        if (body && typeof v6012nRenderWall === 'function') v6012nRenderWall(body);
+      };
+      reader.readAsDataURL(f);
+    } catch (e) {}
+  }
+  function v6012nRenderWall(body) {
+    if (!body) return;
+    var w = V6012N.s.wall;
+    var cells = V6012N_WALLS.map(function (x) {
+      return '<button class="v6012n-wall-cell' + (w.current === x[0] ? ' on' : '') +
+        '" data-v6012n-wall="' + x[0] + '" style="background-image:' + x[2] + '" title="' +
+        v6012nEsc(v6012nT(x[1])) + '"><span>' + v6012nEsc(v6012nT(x[1])) + '</span></button>';
+    }).join('');
+    v6012nBody(body, 'v6012n-wall',
+      v6012nHead(v6012nT('app_wallpaperlab'), v6012nT('v6012n_note_wall'), 'WALLPAPER PLUS') +
+      '<div class="v6012n-stats"><div><b>' + V6012N_WALLS.length + '</b><span>' + v6012nEsc(v6012nT('v6012n_wall_count')) + '</span></div>' +
+      '<div><b>' + v6012nEsc(v6012nT(v6012nWallNameKey(w.current))) + '</b><span>' + v6012nEsc(v6012nT('v6012n_wall_current')) + '</span></div>' +
+      '<div><b>' + (w.slideshow ? 'ON' : 'OFF') + '</b><span>' + v6012nEsc(v6012nT('v6012n_wall_slideshow')) + '</span></div></div>' +
+      '<section class="v6012n-card"><h3>' + v6012nEsc(v6012nT('v6012n_wall_gallery')) + '</h3>' +
+      '<div class="v6012n-wall-grid">' + cells + '</div>' +
+      '<div class="v6012n-input"><button id="v6012nWallApply">' + v6012nEsc(v6012nT('v6012n_apply')) + '</button>' +
+      '<button id="v6012nWallSlide">' + v6012nEsc(v6012nT(w.slideshow ? 'v6012n_slide_off' : 'v6012n_slide_on')) + '</button>' +
+      '<button id="v6012nWallCss">' + v6012nEsc(v6012nT('v6012n_wall_export_css')) + '</button>' +
+      '<button id="v6012nWallJson">' + v6012nEsc(v6012nT('v6012n_export')) + '</button>' +
+      '<label class="v6012n-file"><input type="file" id="v6012nWallFile" accept="image/*" />' +
+      v6012nEsc(v6012nT('v6012n_wall_import')) + '</label></div>' +
+      '<p class="v6012n-note">' + v6012nEsc(v6012nT('v6012n_wall_import_note')) + '</p></section>' +
+      '<div class="v6012n-grid2"><section class="v6012n-card"><h3>' + v6012nEsc(v6012nT('v6012n_wall_effects')) + '</h3>' +
+      '<div class="v6012n-fields">' +
+      '<label><span>' + v6012nEsc(v6012nT('v6012n_wall_fit')) + '</span><select id="v6012nFit">' +
+      ['cover', 'contain', 'stretch', 'tile'].map(function (f) {
+        return '<option value="' + f + '"' + (w.fit === f ? ' selected' : '') + '>' + f + '</option>';
+      }).join('') + '</select></label>' +
+      '<label><span>' + v6012nEsc(v6012nT('v6012n_wall_blur')) + '</span><input type="range" id="v6012nBlur" min="0" max="12" value="' + Number(w.blur) + '" /></label>' +
+      '<label><span>' + v6012nEsc(v6012nT('v6012n_wall_bright')) + '</span><input type="range" id="v6012nBright" min="50" max="150" value="' + Number(w.bright) + '" /></label>' +
+      '<label><span>' + v6012nEsc(v6012nT('v6012n_wall_saturate')) + '</span><input type="range" id="v6012nSat" min="0" max="200" value="' + Number(w.saturate) + '" /></label>' +
+      '<label><span>' + v6012nEsc(v6012nT('v6012n_wall_hue')) + '</span><input type="range" id="v6012nHue" min="0" max="360" value="' + Number(w.hue) + '" /></label>' +
+      '<label><span>' + v6012nEsc(v6012nT('v6012n_wall_overlay')) + '</span><select id="v6012nOverlay">' +
+      ['none', 'tint', 'vignette', 'aurora'].map(function (o) {
+        return '<option value="' + o + '"' + (w.overlay === o ? ' selected' : '') + '>' + v6012nEsc(v6012nT('v6012n_wall_overlay_' + o)) + '</option>';
+      }).join('') + '</select></label>' +
+      '<label><span>' + v6012nEsc(v6012nT('v6012n_wall_tint')) + '</span><input type="color" id="v6012nTint" value="' + v6012nEsc(w.tint) + '" /></label>' +
+      '<label><span>' + v6012nEsc(v6012nT('v6012n_wall_interval')) + '</span><input type="range" id="v6012nInterval" min="5" max="120" value="' + Number(w.interval) + '" /></label>' +
+      '</div></section>' +
+      '<section class="v6012n-card"><h3>' + v6012nEsc(v6012nT('v6012n_history')) + '</h3>' +
+      v6012nRows(w.history) + '<pre class="v6012n-out">' + v6012nEsc(v6012nWallCss()) + '</pre></section></div>');
+    var cells2 = body.querySelectorAll ? body.querySelectorAll('[data-v6012n-wall]') : [];
+    for (var i = 0; i < cells2.length; i++) {
+      cells2[i].onclick = function () { v6012nSetWall(this.getAttribute('data-v6012n-wall'), body); };
+    }
+    v6012nBind(body, '#v6012nWallApply', function () { v6012nApplyWall(); v6012nToast(v6012nT('v6012n_wall_applied')); });
+    v6012nBind(body, '#v6012nWallSlide', function () {
+      if (!v6012nFlag('wallSlideshow')) { v6012nToast(v6012nT('v6012n_off')); return; }
+      w.slideshow = !w.slideshow; w.lastSlide = Date.now();
+      v6012nSave(); v6012nRenderWall(body);
+    });
+    v6012nBind(body, '#v6012nWallCss', function () {
+      if (!v6012nFlag('wallExport')) { v6012nToast(v6012nT('v6012n_off')); return; }
+      v6012nDownload(v6012nWallCss(), 'wallpaper-6012.css');
+      v6012nToast(v6012nT('v6012n_exported'));
+    });
+    v6012nExport(body, '#v6012nWallJson', function () {
+      return { build: VTESTER6012N.version, wall: V6012N.s.wall, css: v6012nWallCss() };
+    }, 'wallpaper');
+    var file = body.querySelector ? body.querySelector('#v6012nWallFile') : null;
+    if (file) file.onchange = function () { v6012nImportWall(file); };
+    var controls = [
+      ['#v6012nFit', 'fit', 'value'], ['#v6012nBlur', 'blur', 'value'],
+      ['#v6012nBright', 'bright', 'value'], ['#v6012nSat', 'saturate', 'value'],
+      ['#v6012nHue', 'hue', 'value'], ['#v6012nOverlay', 'overlay', 'value'],
+      ['#v6012nTint', 'tint', 'value'], ['#v6012nInterval', 'interval', 'value']
+    ];
+    controls.forEach(function (c) {
+      var el = body.querySelector ? body.querySelector(c[0]) : null;
+      if (!el) return;
+      el.onchange = function () {
+        if (!v6012nFlag('wallEffects')) { v6012nToast(v6012nT('v6012n_off')); return; }
+        w[c[1]] = c[2] === 'value' ? el.value : el.value;
+        v6012nApplyWall(); v6012nSave(); v6012nRenderWall(body);
+      };
+    });
+  }
+  function v6012nSlideshowTick() {
+    var w = V6012N.s.wall;
+    if (!v6012nFlag('wallSlideshow') || !w.slideshow || w.custom) return;
+    var now = Date.now();
+    var wait = Math.max(5, Number(w.interval) || 15) * 1000;
+    if (!w.lastSlide) { w.lastSlide = now; v6012nSave(); return; }
+    if (now - w.lastSlide < wait) return;
+    w.lastSlide = now;
+    var ids = V6012N_WALLS.map(function (x) { return x[0]; });
+    var idx = ids.indexOf(String(w.current));
+    v6012nSetWall(ids[(idx + 1 + ids.length) % ids.length]);
+  }
+
+  /* ============================================================
+     2. Widget Lab — eight widget types, drag board, panel injection
+     ============================================================ */
+  function v6012nWidgetLabel(type) {
+    for (var i = 0; i < V6012N_WIDGETS.length; i++) {
+      if (V6012N_WIDGETS[i][0] === type) return v6012nT(V6012N_WIDGETS[i][1]);
+    }
+    return type;
+  }
+  function v6012nNewItem(type) {
+    return {
+      id: V6012N.s.widget.nextId++, type: type, size: 'normal',
+      data: { text: '', target: '', city: '', apps: '' }
+    };
+  }
+  function v6012nCountdown(target) {
+    if (!target) return v6012nT('v6012n_wg_cd_set');
+    var t = new Date(target + 'T00:00:00').getTime();
+    if (!t || isNaN(t)) return v6012nT('v6012n_wg_cd_set');
+    var d = Math.ceil((t - Date.now()) / 86400000);
+    return v6012nT(d >= 0 ? 'v6012n_wg_cd_days' : 'v6012n_wg_cd_past', { n: Math.abs(d) });
+  }
+  function v6012nWidgetContent(item) {
+    var d = item.data || {};
+    var now = new Date();
+    if (item.type === 'clock') {
+      return '<b class="v6012n-wg-value" data-v6012n-clock>' + v6012nEsc(now.toLocaleTimeString()) + '</b>' +
+        '<span>' + v6012nEsc(now.toLocaleDateString()) + '</span>';
+    }
+    if (item.type === 'weather') {
+      var codes = ['sunny', 'cloudy', 'rain', 'windy'];
+      var code = codes[now.getDate() % codes.length];
+      return '<b class="v6012n-wg-value">' + (18 + (now.getDate() % 11)) + '°C</b>' +
+        '<span>' + v6012nEsc(v6012nT('v6012n_wg_weather_' + code)) + ' · ' +
+        v6012nEsc(d.city || v6012nT('v6012n_wg_city_default')) + '</span>';
+    }
+    if (item.type === 'notes') {
+      return '<div class="v6012n-note">' + v6012nEsc(d.text || v6012nT('v6012n_wg_note_default')) + '</div>';
+    }
+    if (item.type === 'system') {
+      return '<div class="v6012n-wg-sys">' + v6012nEsc(V6012N.s.widget.system || v6012nT('v6012n_wg_sys_sim')) + '</div>';
+    }
+    if (item.type === 'calendar') {
+      var start = new Date(now.getFullYear(), now.getMonth(), 1).getDay();
+      var days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      var cells = '';
+      for (var i = 0; i < start; i++) cells += '<i></i>';
+      for (var day = 1; day <= days; day++) {
+        cells += '<i' + (day === now.getDate() ? ' class="today"' : '') + '>' + day + '</i>';
+      }
+      return '<b class="v6012n-wg-value">' + (now.getMonth() + 1) + ' / ' + now.getFullYear() + '</b>' +
+        '<div class="v6012n-mini-cal">' + cells + '</div>';
+    }
+    if (item.type === 'countdown') {
+      return '<b class="v6012n-wg-value" data-v6012n-countdown="' + v6012nEsc(d.target || '') + '">' +
+        v6012nEsc(v6012nCountdown(d.target)) + '</b><span>' + v6012nEsc(d.target || v6012nT('v6012n_wg_cd_set')) + '</span>';
+    }
+    if (item.type === 'launcher') {
+      var apps = String(d.apps || 'wallpaperlab,widgetlab,settings').split(',').map(function (a) { return a.trim(); }).filter(Boolean);
+      return '<div class="v6012n-wg-launch">' + apps.slice(0, 4).map(function (a) {
+        return '<button data-v6012n-open="' + v6012nEsc(a) + '">' + v6012nEsc(a) + '</button>';
+      }).join('') + '</div>';
+    }
+    return '<div class="v6012n-note">' + v6012nEsc(v6012nT(V6012N_TIPS[now.getDate() % V6012N_TIPS.length])) + '</div>';
+  }
+  function v6012nWidgetCard(item, panel) {
+    var acts = panel
+      ? '<button data-v6012n-act="up" title="' + v6012nEsc(v6012nT('v6012n_wg_up')) + '">↑</button>' +
+        '<button data-v6012n-act="down" title="' + v6012nEsc(v6012nT('v6012n_wg_down')) + '">↓</button>' +
+        '<button data-v6012n-act="remove" title="' + v6012nEsc(v6012nT('v6012n_wg_remove')) + '">×</button>'
+      : '<button data-v6012n-act="size" title="' + v6012nEsc(v6012nT('v6012n_wg_size')) + '">↔</button>' +
+        '<button data-v6012n-act="edit" title="' + v6012nEsc(v6012nT('v6012n_wg_edit')) + '">✎</button>' +
+        '<button data-v6012n-act="up" title="' + v6012nEsc(v6012nT('v6012n_wg_up')) + '">↑</button>' +
+        '<button data-v6012n-act="down" title="' + v6012nEsc(v6012nT('v6012n_wg_down')) + '">↓</button>' +
+        '<button data-v6012n-act="remove" title="' + v6012nEsc(v6012nT('v6012n_wg_remove')) + '">×</button>';
+    return '<div class="v6012n-wg v6012n-wg-' + v6012nEsc(item.type) + (item.size === 'wide' ? ' wide' : '') +
+      '" data-v6012n-id="' + Number(item.id) + '"' + (panel ? '' : ' draggable="true"') + '>' +
+      '<div class="v6012n-wg-top"><b>' + v6012nEsc(v6012nWidgetLabel(item.type)) + '</b>' +
+      '<div class="v6012n-wg-ctl">' + acts + '</div></div>' +
+      '<div class="v6012n-wg-body">' + v6012nWidgetContent(item) + '</div></div>';
+  }
+  function v6012nBindWidgetCards(root, panel, body) {
+    if (!root || !root.querySelectorAll) return;
+    var cards = root.querySelectorAll('[data-v6012n-id]');
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].onclick = function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('[data-v6012n-act]') : null;
+        if (!b) return;
+        e.stopPropagation();
+        v6012nWidgetAction(Number(this.getAttribute('data-v6012n-id')), b.getAttribute('data-v6012n-act'), panel, body);
+      };
+      var opens = cards[i].querySelectorAll('[data-v6012n-open]');
+      for (var j = 0; j < opens.length; j++) {
+        opens[j].onclick = function (e) {
+          e.stopPropagation();
+          var app = this.getAttribute('data-v6012n-open');
+          if (typeof AppWindows !== 'undefined') AppWindows.open(app);
+        };
+      }
+    }
+  }
+  function v6012nWidgetAction(id, act, panel, body) {
+    var items = V6012N.s.widget.items;
+    var idx = -1;
+    for (var i = 0; i < items.length; i++) { if (Number(items[i].id) === Number(id)) { idx = i; break; } }
+    if (idx < 0) return;
+    if (!v6012nFlag('wgBoard')) { v6012nToast(v6012nT('v6012n_off')); return; }
+    var item = items[idx];
+    if (act === 'up' && idx > 0) { items[idx] = items[idx - 1]; items[idx - 1] = item; }
+    else if (act === 'down' && idx < items.length - 1) { items[idx] = items[idx + 1]; items[idx + 1] = item; }
+    else if (act === 'remove') { items.splice(idx, 1); }
+    else if (act === 'size') { item.size = item.size === 'wide' ? 'normal' : 'wide'; }
+    else if (act === 'edit') {
+      if (item.type === 'notes') item.data.text = window.prompt(v6012nT('v6012n_wg_edit'), item.data.text || '') || item.data.text;
+      else if (item.type === 'countdown') item.data.target = window.prompt(v6012nT('v6012n_wg_cd_set'), item.data.target || '') || item.data.target;
+      else if (item.type === 'weather') item.data.city = window.prompt(v6012nT('v6012n_wg_city'), item.data.city || '') || item.data.city;
+      else if (item.type === 'launcher') item.data.apps = window.prompt(v6012nT('v6012n_wg_apps'), item.data.apps || '') || item.data.apps;
+    }
+    V6012N.s.widget.history.unshift({ a: act, b: v6012nWidgetLabel(item.type), c: new Date().toLocaleTimeString() });
+    V6012N.s.widget.history = V6012N.s.widget.history.slice(0, 30);
+    v6012nSave();
+    if (!panel && body && typeof v6012nRenderWidgets === 'function') v6012nRenderWidgets(body);
+    else if (panel) v6012nInjectPanel();
+  }
+  function v6012nAddWidget(type, body) {
+    if (!v6012nFlag('wgCatalog')) { v6012nToast(v6012nT('v6012n_off')); return; }
+    var item = v6012nNewItem(type);
+    V6012N.s.widget.items.push(item);
+    v6012nSave();
+    if (typeof v6012nRenderWidgets === 'function') v6012nRenderWidgets(body);
+    v6012nInjectPanel();
+    v6012nToast(v6012nT('v6012n_wg_added'));
+  }
+  function v6012nInjectPanel() {
+    var grid = typeof document !== 'undefined' && document.querySelector ? document.querySelector('#widgetsPanel .wg-grid') : null;
+    if (!grid) return false;
+    var olds = grid.querySelectorAll('.v6012n-wg');
+    for (var i = 0; i < olds.length; i++) olds[i].remove();
+    V6012N.panelReady = true;
+    if (!v6012nFlag('wgPanel')) return true;
+    var addRow = grid.querySelector('.wg-add-row');
+    V6012N.s.widget.items.forEach(function (item) {
+      var wrap = document.createElement('div');
+      wrap.innerHTML = v6012nWidgetCard(item, true);
+      var card = wrap.firstChild;
+      grid.insertBefore(card, addRow || null);
+      v6012nBindWidgetCards(card, true, null);
+    });
+    if (typeof _apply === 'function') { try { _apply(); } catch (e) {} }
+    return true;
+  }
+  function v6012nBindDrag(board, body) {
+    if (!board) return;
+    board.ondragstart = function (e) {
+      var c = e.target && e.target.closest ? e.target.closest('[data-v6012n-id]') : null;
+      if (!c) return;
+      V6012N.dragging = Number(c.getAttribute('data-v6012n-id'));
+      if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+    };
+    board.ondragover = function (e) { e.preventDefault(); };
+    board.ondrop = function (e) {
+      e.preventDefault();
+      var c = e.target && e.target.closest ? e.target.closest('[data-v6012n-id]') : null;
+      if (!c || !V6012N.dragging) return;
+      var items = V6012N.s.widget.items;
+      var from = -1, to = -1;
+      for (var i = 0; i < items.length; i++) {
+        if (Number(items[i].id) === Number(V6012N.dragging)) from = i;
+        if (Number(items[i].id) === Number(c.getAttribute('data-v6012n-id'))) to = i;
+      }
+      if (from >= 0 && to >= 0 && from !== to) {
+        var moved = items.splice(from, 1)[0];
+        items.splice(to, 0, moved);
+        v6012nSave();
+        v6012nToast(v6012nT('v6012n_wg_moved'));
+        if (typeof v6012nRenderWidgets === 'function') v6012nRenderWidgets(body);
+        v6012nInjectPanel();
+      }
+      V6012N.dragging = null;
+    };
+  }
+  function v6012nProbeSystem(body) {
+    var info = body && body.querySelector ? body.querySelector('#v6012nSysInfo') : null;
+    if (info) info.textContent = v6012nT('v6012n_loading');
+    v6012nApi('/api/bridge/status', null, function (j) {
+      var ok = !!(j && j.ok);
+      V6012N.s.widget.system = ok ? JSON.stringify(j).slice(0, 240) : v6012nT('v6012n_wg_sys_sim');
+      V6012N.s.widget.lastProbe = new Date().toLocaleString();
+      v6012nSave();
+      if (info) info.textContent = V6012N.s.widget.system;
+      if (body && typeof v6012nRenderWidgets === 'function') v6012nRenderWidgets(body);
+      v6012nInjectPanel();
+    });
+  }
+  function v6012nRenderWidgets(body) {
+    if (!body) return;
+    var w = V6012N.s.widget;
+    var board = w.items.map(function (item) { return v6012nWidgetCard(item, false); }).join('');
+    v6012nBody(body, 'v6012n-widgets',
+      v6012nHead(v6012nT('app_widgetlab'), v6012nT('v6012n_note_widget'), 'WIDGET LAB') +
+      '<div class="v6012n-stats"><div><b>' + w.items.length + '</b><span>' + v6012nEsc(v6012nT('v6012n_wg_count')) + '</span></div>' +
+      '<div><b>' + V6012N_WIDGETS.length + '</b><span>' + v6012nEsc(v6012nT('v6012n_wg_types')) + '</span></div>' +
+      '<div><b>' + (v6012nFlag('wgPanel') ? 'ON' : 'OFF') + '</b><span>' + v6012nEsc(v6012nT('v6012n_wg_panel')) + '</span></div></div>' +
+      '<section class="v6012n-card"><h3>' + v6012nEsc(v6012nT('v6012n_wg_catalog')) + '</h3>' +
+      '<div class="v6012n-chips">' + V6012N_WIDGETS.map(function (x) {
+        return '<button class="v6012n-chip" data-v6012n-add="' + x[0] + '">+ ' + v6012nEsc(v6012nT(x[1])) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="v6012n-input"><button id="v6012nWgProbe">' + v6012nEsc(v6012nT('v6012n_wg_probe')) + '</button>' +
+      '<button id="v6012nWgPanel">' + v6012nEsc(v6012nT('v6012n_wg_refresh_panel')) + '</button>' +
+      '<button id="v6012nWgExport">' + v6012nEsc(v6012nT('v6012n_export')) + '</button></div>' +
+      '<pre class="v6012n-out" id="v6012nSysInfo">' + v6012nEsc(w.system || v6012nT('v6012n_idle')) + '</pre>' +
+      '<p class="v6012n-note">' + v6012nEsc(v6012nT('v6012n_wg_last', { t: w.lastProbe || '-' })) + '</p></section>' +
+      '<section class="v6012n-card"><h3>' + v6012nEsc(v6012nT('v6012n_wg_board')) + '</h3>' +
+      '<div class="v6012n-wg-board">' + (board || '<p class="v6012n-empty">' + v6012nEsc(v6012nT('v6012n_empty')) + '</p>') + '</div></section>' +
+      '<section class="v6012n-card"><h3>' + v6012nEsc(v6012nT('v6012n_history')) + '</h3>' +
+      v6012nRows(w.history) + '</section>');
+    var adds = body.querySelectorAll ? body.querySelectorAll('[data-v6012n-add]') : [];
+    for (var i = 0; i < adds.length; i++) {
+      adds[i].onclick = function () { v6012nAddWidget(this.getAttribute('data-v6012n-add'), body); };
+    }
+    v6012nBindWidgetCards(body.querySelector('.v6012n-wg-board'), false, body);
+    v6012nBindDrag(body.querySelector('.v6012n-wg-board'), body);
+    v6012nBind(body, '#v6012nWgProbe', function () { v6012nProbeSystem(body); });
+    v6012nBind(body, '#v6012nWgPanel', function () { v6012nInjectPanel(); v6012nToast(v6012nT('v6012n_wg_panel_note')); });
+    v6012nExport(body, '#v6012nWgExport', function () {
+      return { build: VTESTER6012N.version, widgets: V6012N.s.widget };
+    }, 'widgets');
+  }
+  function v6012nTick() {
+    if (!v6012nFlag('wgLive')) return;
+    var clocks = document.querySelectorAll ? document.querySelectorAll('[data-v6012n-clock]') : [];
+    for (var i = 0; i < clocks.length; i++) clocks[i].textContent = new Date().toLocaleTimeString();
+    var cds = document.querySelectorAll ? document.querySelectorAll('[data-v6012n-countdown]') : [];
+    for (var j = 0; j < cds.length; j++) {
+      cds[j].textContent = v6012nCountdown(cds[j].getAttribute('data-v6012n-countdown'));
+    }
+  }
+
+  /* ============================================================
+     3. Super Hub — module cards, flags, live audit
+     ============================================================ */
+  var V6012N_MODULES = [
+    ['wallpaperlab', 'v6012n_card_wall'], ['widgetlab', 'v6012n_card_widget'],
+    ['superhub6012', 'v6012n_card_hub']
+  ];
+  function v6012nFullAudit() {
+    return {
+      build: VTESTER6012N.version,
+      flags: { total: V6012N_KEYS.length, enabled: v6012nOnCount() },
+      apps: VTESTER6012N.types.slice(),
+      registered: VTESTER6012N.types.every(function (t) {
+        return typeof V27 !== 'undefined' && V27.types.indexOf(t) >= 0;
+      }),
+      wall: {
+        current: V6012N.s.wall.current,
+        presets: V6012N_WALLS.length,
+        effects: v6012nFlag('wallEffects'),
+        slideshow: !!V6012N.s.wall.slideshow && v6012nFlag('wallSlideshow'),
+        custom: !!V6012N.s.wall.custom
+      },
+      widget: {
+        count: V6012N.s.widget.items.length,
+        types: V6012N_WIDGETS.length,
+        panel: v6012nFlag('wgPanel') && V6012N.panelReady,
+        live: v6012nFlag('wgLive')
+      },
+      hooks: {
+        wall: typeof v6012nApplyWall === 'function',
+        widget: typeof v6012nInjectPanel === 'function',
+        theme: !!document.querySelector && !!document.querySelector('#wall'),
+        ticker: !!V6012N.ticker
+      }
+    };
+  }
+  function v6012nRenderHub(body) {
+    if (!body) return;
+    var a = v6012nFullAudit();
+    var cards = V6012N_MODULES.map(function (m) {
+      return '<button class="v6012n-tile" data-v6012n-open="' + m[0] + '"><b>' + v6012nEsc(v6012nT(m[1])) +
+        '</b><span>' + v6012nEsc(v6012nT(m[1] + '_d')) + '</span></button>';
+    }).join('');
+    var flagHtml = V6012N_ORDER.map(function (grp) {
+      return '<section><h3>' + v6012nEsc(v6012nT('v6012n_group_' + grp)) + '</h3><div class="v6012n-flags">' +
+        V6012N_GROUPS[grp].map(function (k) {
+          return '<button class="v6012n-chip' + (v6012nFlag(k) ? ' on' : '') + '" data-v6012n-flag="' + k + '">' +
+            v6012nEsc(v6012nT('v6012n_flag_' + k)) + '</button>';
+        }).join('') + '</div></section>';
+    }).join('');
+    v6012nBody(body, 'v6012n-hub',
+      v6012nHead(v6012nT('app_superhub6012'), v6012nT('v6012n_note_hub'), 'SUPER HUB') +
+      '<div class="v6012n-summary"><b>' + a.flags.enabled + '/' + a.flags.total + '</b><span>' +
+      v6012nEsc(v6012nT('v6012n_flags')) + '</span>' +
+      '<button id="v6012nAllOn">' + v6012nEsc(v6012nT('v6012n_all_on')) + '</button>' +
+      '<button id="v6012nHubExport">' + v6012nEsc(v6012nT('v6012n_export')) + '</button></div>' +
+      '<div class="v6012n-cards">' + cards + '</div><div class="v6012n-flagwrap">' + flagHtml + '</div>' +
+      '<section class="v6012n-card"><h3>' + v6012nEsc(v6012nT('v6012n_audit_title')) + '</h3>' +
+      '<div class="v6012n-audit"><div><span>' + v6012nEsc(v6012nT('v6012n_build')) + '</span><b>' + a.build + '</b></div>' +
+      '<div><span>' + v6012nEsc(v6012nT('v6012n_registered')) + '</span><b>' + (a.registered ? 'OK' : 'ERR') + '</b></div>' +
+      '<div><span>WALL</span><b>' + a.wall.presets + '</b></div>' +
+      '<div><span>WIDGET</span><b>' + a.widget.count + '</b></div>' +
+      '<div><span>PANEL</span><b>' + (a.widget.panel ? 'OK' : 'OFF') + '</b></div></div></section>' +
+      '<p class="v6012n-note">' + v6012nEsc(v6012nT('v6012n_local_note')) + '</p>');
+    var openers = body.querySelectorAll ? body.querySelectorAll('[data-v6012n-open]') : [];
+    for (var i = 0; i < openers.length; i++) {
+      openers[i].onclick = function () { if (typeof AppWindows !== 'undefined') AppWindows.open(this.getAttribute('data-v6012n-open')); };
+    }
+    var flagEls = body.querySelectorAll ? body.querySelectorAll('[data-v6012n-flag]') : [];
+    for (var j = 0; j < flagEls.length; j++) {
+      flagEls[j].onclick = function () {
+        var k = this.getAttribute('data-v6012n-flag');
+        v6012nSetFlag(k, !v6012nFlag(k));
+        v6012nRenderHub(body);
+      };
+    }
+    v6012nBind(body, '#v6012nAllOn', function () {
+      V6012N_KEYS.forEach(function (k) { V6012N.s.flags[k] = true; });
+      v6012nSave(); v6012nApplyWall(); v6012nInjectPanel(); v6012nRenderHub(body);
+    });
+    v6012nExport(body, '#v6012nHubExport', v6012nFullAudit, 'audit');
+  }
+
+  /* ============================================================
+     Debugging API — 8 new commands on the same console
+     ============================================================ */
+  var V6012N_ARGS = [
+    'wallpaperLab', 'widgetLab', 'superHub6012', 'api6012',
+    'wallProbe', 'wallExport', 'widgetProbe', 'widgetExport'
+  ];
+  if (typeof C4_GROUPS !== 'undefined') {
+    C4_GROUPS.super6012 = V6012N_ARGS.slice();
+    if (typeof C4_GROUP_LABEL !== 'undefined') C4_GROUP_LABEL.super6012 = 'c4_g_super6012';
+  }
+  if (typeof C4_ARGS !== 'undefined') {
+    V6012N_ARGS.forEach(function (a) { if (C4_ARGS.indexOf(a) < 0) C4_ARGS.push(a); });
+  }
+  function v6012nLog(msg, kind) {
+    if (typeof t4123Log === 'function') { try { t4123Log(msg, kind || 'ok'); } catch (e) {} }
+  }
+  var v6012nArgOld = typeof t4123RunArg === 'function' ? t4123RunArg : function () { return null; };
+  t4123RunArg = function (cmd, value) {
+    var c = String(cmd || '');
+    var map = {
+      wallpaperLab: 'wallpaperlab', widgetLab: 'widgetlab', superHub6012: 'superhub6012'
+    };
+    if (map[c]) {
+      if (typeof AppWindows !== 'undefined') AppWindows.open(map[c]);
+      v6012nLog('6012: opened ' + map[c], 'ok');
+      return;
+    }
+    if (c === 'api6012') {
+      v6012nLog('6012 audit: ' + JSON.stringify(v6012nFullAudit()), 'ok');
+      return;
+    }
+    if (c === 'wallProbe') {
+      v6012nApplyWall();
+      v6012nLog('wall: ' + V6012N.s.wall.current + ' / ' + v6012nWallFilter(), 'ok');
+      return;
+    }
+    if (c === 'wallExport') {
+      v6012nDownload(v6012nWallCss(), 'wallpaper-6012.css');
+      v6012nLog('wall CSS exported', 'ok');
+      return;
+    }
+    if (c === 'widgetProbe') {
+      v6012nProbeSystem(null);
+      v6012nLog('widgets: ' + V6012N.s.widget.items.length + ' items', 'ok');
+      return;
+    }
+    if (c === 'widgetExport') {
+      v6012nDownload(JSON.stringify({ build: VTESTER6012N.version, widgets: V6012N.s.widget }, null, 2), 'tester-6012-widgets.json');
+      v6012nLog('widgets exported', 'ok');
+      return;
+    }
+    return v6012nArgOld.call(this, cmd, value);
+  };
+
+  /* ============================================================
+     Registration — non-invasive wrappers
+     ============================================================ */
+  var V6012N_PAGES = [
+    ['wallpaperlab', 'set_wallpaperlab', '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8.5" cy="9" r="1.7" fill="currentColor"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>'],
+    ['widgetlab', 'set_widgetlab', '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="13" y="3" width="8" height="5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="13" y="10" width="8" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="13" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'],
+    ['superhub6012', 'set_superhub6012', '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.4" fill="currentColor"/><circle cx="5" cy="5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="19" cy="5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="5" cy="19" r="1.8" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="19" cy="19" r="1.8" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6.4 6.4l3.8 3.8M17.6 6.4l-3.8 3.8M6.4 17.6l3.8-3.8M17.6 17.6l-3.8-3.8" stroke="currentColor" stroke-width="1.1"/></svg>']
+  ];
+  var V6012N_RENDER = {
+    wallpaperlab: v6012nRenderWall, widgetlab: v6012nRenderWidgets, superhub6012: v6012nRenderHub
+  };
+  if (typeof AppWindows !== 'undefined') {
+    var v6012nRenderOld = AppWindows._renderContent;
+    AppWindows._renderContent = function (win, type, opts) {
+      var body = win && win.querySelector ? win.querySelector('.win-body') : null;
+      if (V6012N_RENDER[type]) return V6012N_RENDER[type](body);
+      return v6012nRenderOld.call(this, win, type, opts);
+    };
+    var v6012nTitleOld = AppWindows._defaultTitle;
+    AppWindows._defaultTitle = function (type) {
+      var page = V6012N_PAGES.filter(function (p) { return p[0] === type; })[0];
+      if (page) return v6012nT('app_' + type);
+      return v6012nTitleOld.call(this, type);
+    };
+    var v6012nIconOld = AppWindows._defaultIcon;
+    AppWindows._defaultIcon = function (type) {
+      var page = V6012N_PAGES.filter(function (p) { return p[0] === type; })[0];
+      if (page) return page[2];
+      return v6012nIconOld.call(this, type);
+    };
+  }
+  if (typeof V27 !== 'undefined') V27.types = V27.types.concat(VTESTER6012N.types);
+  if (typeof V231_CATS !== 'undefined') {
+    V6012N_PAGES.forEach(function (p) { V231_CATS[p[0]] = p[0] === 'widgetlab' ? 'media' : 'personalization'; });
+  }
+  if (typeof V34B2_PAGES !== 'undefined') {
+    V6012N_PAGES.forEach(function (p, i) { V34B2_PAGES.splice(1 + i, 0, p); });
+  }
+  var v6012nBuildOld = v34b2BuildPage;
+  v34b2BuildPage = function (body, page) {
+    var found = V6012N_PAGES.filter(function (p) { return p[0] === page; })[0];
+    if (found && typeof v34b2Group === 'function') {
+      var h = {}; V34B2.handlers = h;
+      h[page] = function () { if (typeof AppWindows !== 'undefined') AppWindows.open(page); };
+      return [v34b2Group(v6012nT(found[1]), [v34b2Link(page, v6012nT('app_' + page), v6012nT('v6012n_link_' + page))])];
+    }
+    return v6012nBuildOld.call(this, body, page);
+  };
+  var v6012nChecksOld = v34bChecks;
+  v34bChecks = function () {
+    var a = v6012nFullAudit();
+    return v6012nChecksOld().concat([
+      ['v6012n_diag_flags', a.flags.total === 12 && a.flags.enabled === 12],
+      ['v6012n_diag_apps', a.registered],
+      ['v6012n_diag_wall', a.hooks.wall && a.wall.presets === 12],
+      ['v6012n_diag_effects', a.wall.effects],
+      ['v6012n_diag_widgets', a.widget.count >= 4 && a.widget.types === 8],
+      ['v6012n_diag_panel', a.hooks.widget && a.widget.live]
+    ]);
+  };
+  var v6012nCmdsOld = v27Commands;
+  v27Commands = function () {
+    return v6012nCmdsOld().concat(VTESTER6012N.types.map(function (t) {
+      return { id: 'app:' + t, group: 'apps', label: v6012nT('app_' + t), mark: '68' };
+    }));
+  };
+  if (typeof applyTheme === 'function') {
+    var v6012nThemeOld = applyTheme;
+    applyTheme = function () {
+      var r = v6012nThemeOld.apply(this, arguments);
+      v6012nSyncBuiltin();
+      v6012nApplyWall();
+      return r;
+    };
+  }
+  if (typeof v18SyncWidgets === 'function') {
+    var v6012nWgOld = v18SyncWidgets;
+    v18SyncWidgets = function () {
+      var r = v6012nWgOld.apply(this, arguments);
+      v6012nInjectPanel();
+      return r;
+    };
+  }
+  document.addEventListener('langchange', function () {
+    $$('.app-window').forEach(function (win) {
+      var t = win.dataset.type;
+      if (V6012N_RENDER[t]) AppWindows._renderContent(win, t);
+    });
+    v6012nInjectPanel();
+  });
+
+  v6012nLoad();
+  v6012nSyncBuiltin();
+  v6012nApplyWall();
+  v6012nInjectPanel();
+  V6012N.ticker = setInterval(v6012nTick, 1000);
+  V6012N.slideshow = setInterval(v6012nSlideshowTick, 1000);
+  window.__simulator6012n = {
+    version: VTESTER6012N.version,
+    flags: { all: V6012N_KEYS.slice(), is: v6012nFlag, set: v6012nSetFlag, count: v6012nOnCount },
+    audit: v6012nFullAudit,
+    api: v6012nApi,
+    wall: {
+      presets: V6012N_WALLS.map(function (x) { return x[0]; }),
+      image: v6012nWallImage, layers: v6012nWallLayers, css: v6012nWallCss,
+      apply: v6012nApplyWall, set: v6012nSetWall, fit: v6012nWallFit, filter: v6012nWallFilter
+    },
+    widgets: {
+      types: V6012N_WIDGETS.map(function (x) { return x[0]; }),
+      add: v6012nAddWidget, inject: v6012nInjectPanel, action: v6012nWidgetAction,
+      card: v6012nWidgetCard, tick: v6012nTick, probe: v6012nProbeSystem
+    },
+    export: v6012nDownload,
+    render: V6012N_RENDER,
+    state: V6012N
+  };
+
+/* ============================================================
+     Windows Simulator Tester 26330.7001 — BIOS & Desktop Edition
+     Simulated pre-boot BIOS, fullscreen layouts, extended hotkeys,
+     system-process BSOD guard, W11SIM-Award, Run 2.0 and Settings 2.0.
+     Everything is injected without replacing the existing engines.
+     ============================================================ */
+  var VTESTER7001 = {
+    version: '36.0.26330.7001',
+    release: 'BIOS & Desktop Edition',
+    types: ['bioslab', 'layoutlab', 'keymap', 'award', 'run2', 'settings2', 'superhub7001'],
+    key: 'win11_tester7001_state'
+  };
+
+  var V7001_GROUPS = {
+    bios: ['postScreen', 'biosSetup', 'bootLog'],
+    layout: ['focusLayout', 'cinemaLayout', 'canvasLayout'],
+    keys: ['keyHints', 'keySound', 'keyAudit'],
+    system: ['procGuard', 'awardCenter', 'run2Settings2']
+  };
+  var V7001_ORDER = ['bios', 'layout', 'keys', 'system'];
+  var V7001_DEFAULT = {};
+  V7001_ORDER.forEach(function (g) {
+    V7001_GROUPS[g].forEach(function (k) { V7001_DEFAULT[k] = true; });
+  });
+  var V7001_KEYS = Object.keys(V7001_DEFAULT);
+
+  var V7001_LAYOUTS = ['standard', 'focus', 'cinema', 'canvas'];
+  var V7001_POST_LINES = [
+    'v7001_bios_line_1', 'v7001_bios_line_2', 'v7001_bios_line_3', 'v7001_bios_line_4',
+    'v7001_bios_line_5', 'v7001_bios_line_6', 'v7001_bios_line_7', 'v7001_bios_line_8'
+  ];
+  var V7001_PROCS = [
+    ['sys_idle', 'System Idle Process', 'SYSTEM_SERVICE_EXCEPTION'],
+    ['sys_svchost', 'svchost.exe', 'CRITICAL_PROCESS_DIED'],
+    ['sys_dwm', 'dwm.exe', 'DRIVER_IRQL_NOT_LESS_OR_EQUAL'],
+    ['sys_defender', 'MsMpEng.exe', 'KERNEL_SECURITY_CHECK_FAILURE'],
+    ['sys_runtime', 'RuntimeBroker.exe', 'MEMORY_MANAGEMENT']
+  ];
+  var V7001_AWARDS = [
+    ['post', 'v7001_award_post', 'v7001_award_post_d', '01'],
+    ['setup', 'v7001_award_setup', 'v7001_award_setup_d', '02'],
+    ['boot', 'v7001_award_boot', 'v7001_award_boot_d', '03'],
+    ['layout', 'v7001_award_layout', 'v7001_award_layout_d', '04'],
+    ['hotkey', 'v7001_award_hotkey', 'v7001_award_hotkey_d', '05'],
+    ['bsod', 'v7001_award_bsod', 'v7001_award_bsod_d', '06'],
+    ['award', 'v7001_award_award', 'v7001_award_award_d', '07'],
+    ['run2', 'v7001_award_run2', 'v7001_award_run2_d', '08'],
+    ['settings2', 'v7001_award_settings2', 'v7001_award_settings2_d', '09'],
+    ['audit', 'v7001_award_audit', 'v7001_award_audit_d', '10']
+  ];
+
+  function v7001Blank() {
+    return {
+      flags: {},
+      bios: {
+        bootOrder: 'nvme', secureBoot: true, tpm: true, fastBoot: false,
+        speed: 'normal', postCount: 0, lastPost: 0, log: []
+      },
+      layout: { current: 'standard', visits: { standard: 1, focus: 0, cinema: 0, canvas: 0 } },
+      keys: { used: {}, last: '', count: 0 },
+      award: { unlocked: [], last: '' },
+      run: { history: [], last: '' },
+      settings: { changes: [], last: '' },
+      proc: { kills: [], last: '', lastCode: '' }
+    };
+  }
+  var V7001 = {
+    s: v7001Blank(),
+    bios: { active: false, first: true, pending: null, step: 0, timer: 0, el: null, setup: null, hooked: false, listener: null },
+    bsod: { active: false, timer: 0, el: null, hooked: false },
+    proc: { hooked: false, observer: null, observed: [] },
+    keys: { hooked: false, combos: [] },
+    run: { hooked: false },
+    settings: { hooked: false },
+    taskmgr: { hooked: false }
+  };
+
+  /* 26340.2901: built-in zh-CN fallback so 7001 screens never show raw keys
+     when i18n is not ready (file:// or early boot). */
+  var V7001_FALLBACK = {
+    "v7001_audit_title": "实时审计",
+    "v7001_award_audit": "审计员",
+    "v7001_award_audit_d": "导出 7001 审计 JSON。",
+    "v7001_award_award": "收藏家",
+    "v7001_award_award_d": "打开 W11SIM-Award 勋章柜。",
+    "v7001_award_boot": "顺利移交",
+    "v7001_award_boot_d": "让 BIOS 顺利移交启动管理器。",
+    "v7001_award_bsod": "蓝屏幸存者",
+    "v7001_award_bsod_d": "结束受保护的系统进程并成功恢复。",
+    "v7001_award_d": "使用模拟器功能来收集勋章。",
+    "v7001_award_hotkey": "快捷键飞行员",
+    "v7001_award_hotkey_d": "使用五种不同的新快捷键。",
+    "v7001_award_layout": "四通八达",
+    "v7001_award_layout_d": "体验全部四套全屏布局。",
+    "v7001_award_list": "勋章柜",
+    "v7001_award_off": "未解锁",
+    "v7001_award_on": "已解锁",
+    "v7001_award_post": "首次自检",
+    "v7001_award_post_d": "完成一次模拟 BIOS 加电自检。",
+    "v7001_award_progress": "你的收藏",
+    "v7001_award_recent": "最近获得",
+    "v7001_award_run2": "运行高手",
+    "v7001_award_run2_d": "在运行 2.0 中执行命令。",
+    "v7001_award_settings2": "控制室",
+    "v7001_award_settings2_d": "通过设置 2.0 工具栏更改选项。",
+    "v7001_award_setup": "固件玩家",
+    "v7001_award_setup_d": "打开 BIOS 设置程序。",
+    "v7001_award_toast": "勋章解锁：{n}",
+    "v7001_awards": "勋章",
+    "v7001_bios_actions": "BIOS 操作",
+    "v7001_bios_d": "模拟 POST 自检、启动配置与设置按键。",
+    "v7001_bios_hint": "F2 / Del：设置    Esc / Enter：跳过自检    Alt+Shift+1…4：切换布局",
+    "v7001_bios_line_1": "W11SIM BIOS (C) 2026 模拟器版",
+    "v7001_bios_line_2": "CPU：W11SIM 虚拟处理器 - 正在检查微码... 正常",
+    "v7001_bios_line_3": "内存检测：16384 MB 正常",
+    "v7001_bios_line_4": "正在检测存储控制器... 已找到 NVMe 控制器",
+    "v7001_bios_line_5": "TPM 2.0：就绪    安全启动：已启用",
+    "v7001_bios_line_6": "正在从模拟 NVRAM 加载启动配置... 正常",
+    "v7001_bios_line_7": "正在初始化 Windows Simulator Tester 26330.7001...",
+    "v7001_bios_line_8": "正在移交启动管理器。",
+    "v7001_bios_log": "自检日志",
+    "v7001_bios_meta": "启动：{o}    安全启动：{s}    TPM：{t}",
+    "v7001_bios_state": "固件状态",
+    "v7001_boot_network": "网络启动",
+    "v7001_boot_nvme": "NVMe 固态硬盘",
+    "v7001_boot_order": "启动顺序",
+    "v7001_boot_ssd": "SATA 固态硬盘",
+    "v7001_boot_usb": "U 盘",
+    "v7001_bsod_proc": "一个受保护的系统进程被结束：{n}",
+    "v7001_bsod_recovered": "结束 {n} 后已恢复。",
+    "v7001_bsod_title": "你的设备遇到问题，需要重新启动。",
+    "v7001_cancel": "取消",
+    "v7001_diag_apps": "七个 7001 应用已注册",
+    "v7001_diag_award": "十枚勋章可用",
+    "v7001_diag_bios": "BIOS 钩子与配置生效",
+    "v7001_diag_flags": "十二项标识默认开启",
+    "v7001_diag_keys": "十二条快捷键已挂钩",
+    "v7001_diag_layout": "四套布局可用",
+    "v7001_diag_proc": "任务管理器保护与五种停止代码",
+    "v7001_diag_run": "运行 2.0 升级与命令索引",
+    "v7001_diag_settings": "设置 2.0 工具栏生效",
+    "v7001_empty": "暂时没有记录。",
+    "v7001_export": "导出审计",
+    "v7001_export_failed": "此浏览器中导出失败。",
+    "v7001_exported": "审计已导出。",
+    "v7001_fast_boot": "快速启动",
+    "v7001_flag_awardCenter": "W11SIM-Award 中心",
+    "v7001_flag_biosSetup": "BIOS 设置程序",
+    "v7001_flag_bootLog": "自检日志",
+    "v7001_flag_canvasLayout": "画布布局",
+    "v7001_flag_cinemaLayout": "影院布局",
+    "v7001_flag_focusLayout": "专注布局",
+    "v7001_flag_keyAudit": "快捷键审计",
+    "v7001_flag_keyHints": "快捷键大全",
+    "v7001_flag_keySound": "快捷键音效",
+    "v7001_flag_postScreen": "模拟自检画面",
+    "v7001_flag_procGuard": "系统进程保护",
+    "v7001_flag_run2Settings2": "运行/设置 2.0",
+    "v7001_flags": "功能标识",
+    "v7001_group_bios": "BIOS",
+    "v7001_group_keys": "快捷键",
+    "v7001_group_layout": "全屏布局",
+    "v7001_group_system": "系统保护",
+    "v7001_hub_actions": "快捷操作",
+    "v7001_hub_d": "所有 7001 模块、标识与审计数字集中在一页。",
+    "v7001_key_award": "打开 W11SIM-Award",
+    "v7001_key_bios": "重播 BIOS 自检",
+    "v7001_key_cycle": "循环切换布局",
+    "v7001_key_distinct": "不同按键",
+    "v7001_key_hub": "打开审计中心",
+    "v7001_key_keys": "打开快捷键大全",
+    "v7001_key_layout1": "标准布局",
+    "v7001_key_layout2": "专注布局",
+    "v7001_key_layout3": "影院布局",
+    "v7001_key_layout4": "画布布局",
+    "v7001_key_list": "快捷键列表",
+    "v7001_key_presses": "按键次数",
+    "v7001_key_run2": "打开运行 2.0",
+    "v7001_key_settings2": "打开设置 2.0",
+    "v7001_key_setup": "打开 BIOS 设置",
+    "v7001_key_stats": "快捷键统计",
+    "v7001_keys": "快捷键",
+    "v7001_keys_d": "十二条新组合键，带实时使用计数。",
+    "v7001_layout_applied": "布局已应用：{n}",
+    "v7001_layout_canvas": "画布",
+    "v7001_layout_canvas_d": "柔和模糊壁纸，窗口表面呈半透明质感。",
+    "v7001_layout_cinema": "影院",
+    "v7001_layout_cinema_d": "壁纸加入宽银幕效果，窗口居中，适合演示。",
+    "v7001_layout_d": "四种桌面布局，带实时预览图。",
+    "v7001_layout_focus": "专注",
+    "v7001_layout_focus_d": "淡化任务栏与桌面图标，让窗口成为焦点。",
+    "v7001_layout_gallery": "布局库",
+    "v7001_layout_keys": "布局热键",
+    "v7001_layout_standard": "标准",
+    "v7001_layout_standard_d": "熟悉的 Windows 11 桌面，保留全部界面元素。",
+    "v7001_layouts": "布局",
+    "v7001_link_award": "打开W11SIM-Award",
+    "v7001_link_bioslab": "打开模拟 BIOS",
+    "v7001_link_keymap": "打开快捷键大全",
+    "v7001_link_layoutlab": "打开全屏布局",
+    "v7001_link_run2": "打开运行 2.0",
+    "v7001_link_settings2": "打开设置 2.0",
+    "v7001_link_superhub7001": "打开701 超级中心",
+    "v7001_off": "功能已关闭",
+    "v7001_on": "开启",
+    "v7001_open_setup": "打开 BIOS 设置",
+    "v7001_post_count": "自检次数",
+    "v7001_post_speed": "自检速度",
+    "v7001_replay_post": "重播自检",
+    "v7001_run2_emptyhist": "暂无最近命令",
+    "v7001_run2_go": "运行",
+    "v7001_run2_hint": "按 Enter 运行高亮命令。历史记录只保存在本机。",
+    "v7001_run2_none": "没有匹配的命令。",
+    "v7001_run2_ph": "输入命令、应用或勋章...",
+    "v7001_run2_sub": "搜索应用、命令与历史记录。",
+    "v7001_run2_title": "运行 2.0",
+    "v7001_save_exit": "保存并退出",
+    "v7001_secure_boot": "安全启动",
+    "v7001_set_about": "关于",
+    "v7001_set_accounts": "账户",
+    "v7001_set_apps": "应用",
+    "v7001_set_award": "勋章",
+    "v7001_set_keys": "快捷键",
+    "v7001_set_layout": "布局",
+    "v7001_set_personal": "个性化",
+    "v7001_set_proc": "进程保护",
+    "v7001_set_system": "系统",
+    "v7001_set_time": "时间和语言",
+    "v7001_settings2_fallback": "设置 2.0 工具栏已加载；此环境下内置设置页不可用。",
+    "v7001_settings2_sub": "经典页面加上实时 7001 控件。",
+    "v7001_settings2_title": "设置 2.0",
+    "v7001_setup_saved": "BIOS 设置已保存在本机。",
+    "v7001_setup_title": "W11SIM BIOS 设置 7001",
+    "v7001_skip_post": "跳过自检",
+    "v7001_speed_fast": "快速",
+    "v7001_speed_normal": "正常",
+    "v7001_tpm": "TPM 2.0",
+    "v7001_visits": "次使用"
+  };
+
+  function v7001T(k, ctx) {
+    var v = (typeof _t === 'function' ? _t(k) : '') || k;
+    if (v === k && Object.prototype.hasOwnProperty.call(V7001_FALLBACK, k)) v = V7001_FALLBACK[k];
+    if (ctx && typeof ctx === 'object') {
+      Object.keys(ctx).forEach(function (key) {
+        v = String(v).split('{' + key + '}').join(String(ctx[key]));
+      });
+    }
+    return v;
+  }
+  function v7001Esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function v7001Toast(msg) { if (typeof toast === 'function') { try { toast(msg); } catch (e) {} } }
+  function v7001Log(msg, kind) {
+    if (typeof t4123Log === 'function') { try { t4123Log(msg, kind || 'ok'); } catch (e) {} }
+  }
+  function v7001Flag(k) {
+    return Object.prototype.hasOwnProperty.call(V7001.s.flags, k)
+      ? V7001.s.flags[k] === true : V7001_DEFAULT[k] === true;
+  }
+  function v7001SetFlag(k, on) {
+    if (V7001_KEYS.indexOf(k) < 0) return false;
+    V7001.s.flags[k] = !!on;
+    v7001Save();
+    v7001ApplyLayout();
+    return true;
+  }
+  function v7001OnCount() { return V7001_KEYS.filter(v7001Flag).length; }
+  function v7001Save() { try { localStorage.setItem(VTESTER7001.key, JSON.stringify(V7001.s)); } catch (e) {} }
+  function v7001Load() {
+    V7001.s = v7001Blank();
+    V7001_KEYS.forEach(function (k) { V7001.s.flags[k] = true; });
+    try {
+      var raw = JSON.parse(localStorage.getItem(VTESTER7001.key) || '{}');
+      if (raw && typeof raw === 'object') {
+        V7001_KEYS.forEach(function (k) {
+          if (raw.flags && typeof raw.flags[k] === 'boolean') V7001.s.flags[k] = raw.flags[k];
+        });
+        ['bios', 'layout', 'keys', 'award', 'run', 'settings', 'proc'].forEach(function (g) {
+          if (!raw[g] || typeof raw[g] !== 'object') return;
+          Object.keys(V7001.s[g]).forEach(function (k) {
+            var want = V7001.s[g][k];
+            var got = raw[g][k];
+            if (Array.isArray(want) && Array.isArray(got)) V7001.s[g][k] = got.slice(0, 40);
+            else if (want && typeof want === 'object' && got && typeof got === 'object') {
+              Object.keys(want).forEach(function (sub) {
+                if (typeof got[sub] === typeof want[sub]) want[sub] = got[sub];
+              });
+            } else if (typeof got === typeof want) V7001.s[g][k] = got;
+          });
+        });
+      }
+    } catch (e) {}
+    if (V7001_LAYOUTS.indexOf(V7001.s.layout.current) < 0) V7001.s.layout.current = 'standard';
+    v7001Save();
+  }
+  function v7001El(tag, cls, html) {
+    var el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (html != null) el.innerHTML = html;
+    return el;
+  }
+  function v7001Beep(kind) {
+    if (!v7001Flag('keySound')) return;
+    try {
+      var AC = (typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext)) || null;
+      if (!AC) return;
+      var ac = new AC(), osc = ac.createOscillator(), gain = ac.createGain();
+      osc.type = kind === 'bsod' ? 'sawtooth' : 'sine';
+      osc.frequency.value = kind === 'award' ? 880 : kind === 'bsod' ? 160 : 520;
+      gain.gain.setValueAtTime(0.045, ac.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.13);
+      osc.connect(gain); gain.connect(ac.destination);
+      osc.start(); osc.stop(ac.currentTime + 0.14);
+    } catch (e) {}
+  }
+  function v7001Download(name, text, mime) {
+    try {
+      var blob = new Blob([text], { type: mime || 'application/json;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = v7001El('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1200);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ---------------- 1. Award ---------------- */
+  function v7001Unlock(id) {
+    var found = V7001_AWARDS.filter(function (a) { return a[0] === id; })[0];
+    if (!found || V7001.s.award.unlocked.indexOf(id) >= 0) return false;
+    V7001.s.award.unlocked.push(id);
+    V7001.s.award.last = id;
+    v7001Beep('award');
+    v7001Toast(v7001T('v7001_award_toast', { n: v7001T(found[1]) }));
+    v7001Save();
+    return true;
+  }
+  function v7001AwardCard(a) {
+    var got = V7001.s.award.unlocked.indexOf(a[0]) >= 0;
+    return '<div class="v7001-award' + (got ? ' got' : '') + '" data-award="' + a[0] + '">' +
+      '<span class="v7001-award__n">' + a[3] + '</span>' +
+      '<b>' + v7001Esc(v7001T(a[1])) + '</b>' +
+      '<span>' + v7001Esc(v7001T(a[2])) + '</span>' +
+      '<em>' + v7001Esc(v7001T(got ? 'v7001_award_on' : 'v7001_award_off')) + '</em></div>';
+  }
+
+  /* ---------------- 2. BIOS POST + setup ---------------- */
+  function v7001BiosHost() {
+    if (!V7001.bios.el) {
+      V7001.bios.el = v7001El('div', 'v7001-bios');
+      document.body.appendChild(V7001.bios.el);
+    }
+    return V7001.bios.el;
+  }
+  function v7001BiosDraw() {
+    var el = V7001.bios.el;
+    if (!el) return '';
+    var n = V7001.bios.step;
+    var shown = V7001_POST_LINES.slice(0, n).map(function (k) {
+      return '<div class="v7001-bios__line">' + v7001Esc(v7001T(k)) + '</div>';
+    }).join('');
+    var pct = Math.min(100, Math.round(n / V7001_POST_LINES.length * 100));
+    var html = '<div class="v7001-bios__box">' +
+      '<div class="v7001-bios__brand">W11SIM BIOS <span>' + v7001Esc(VTESTER7001.version) + '</span></div>' +
+      '<div class="v7001-bios__meta">' + v7001Esc(v7001T('v7001_bios_meta', {
+        o: V7001.s.bios.bootOrder.toUpperCase(),
+        s: V7001.s.bios.secureBoot ? 'ON' : 'OFF',
+        t: V7001.s.bios.tpm ? 'ON' : 'OFF'
+      })) + '</div>' +
+      '<div class="v7001-bios__lines">' + shown + '</div>' +
+      '<div class="v7001-bios__bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="v7001-bios__hint">' + v7001Esc(v7001T('v7001_bios_hint')) + '</div>' +
+      '</div>';
+    el.innerHTML = html;
+    return html;
+  }
+  function v7001BiosTick() {
+    if (!V7001.bios.active) return false;
+    V7001.bios.step++;
+    v7001BiosDraw();
+    if (V7001.bios.step < V7001_POST_LINES.length) return false;
+    v7001BiosFinish();
+    return true;
+  }
+  function v7001BiosStart(pendingId) {
+    if (!v7001Flag('postScreen')) {
+      if (typeof v7001GoOld === 'function' && pendingId) v7001GoOld(pendingId);
+      return false;
+    }
+    var el = v7001BiosHost();
+    V7001.bios.active = true;
+    V7001.bios.first = false;
+    V7001.bios.pending = pendingId || null;
+    V7001.bios.step = 0;
+    el.classList.add('on');
+    v7001BiosDraw();
+    var delay = V7001.s.bios.speed === 'fast' ? 170 : 420;
+    if (V7001.bios.timer) clearInterval(V7001.bios.timer);
+    V7001.bios.timer = setInterval(v7001BiosTick, delay);
+    v7001Unlock('post');
+    return true;
+  }
+  function v7001BiosFinish() {
+    if (!V7001.bios.active) return false;
+    V7001.bios.active = false;
+    if (V7001.bios.timer) { clearInterval(V7001.bios.timer); V7001.bios.timer = 0; }
+    if (V7001.bios.el) V7001.bios.el.classList.remove('on');
+    V7001.s.bios.postCount++;
+    V7001.s.bios.lastPost = Date.now();
+    if (v7001Flag('bootLog')) {
+      V7001.s.bios.log.unshift({ t: V7001.s.bios.lastPost, mode: V7001.s.bios.bootOrder });
+      V7001.s.bios.log = V7001.s.bios.log.slice(0, 20);
+    }
+    v7001Save();
+    v7001Unlock('boot');
+    var id = V7001.bios.pending;
+    V7001.bios.pending = null;
+    if (id && typeof v7001GoOld === 'function') v7001GoOld(id);
+    return true;
+  }
+  function v7001BiosSkip() {
+    if (!V7001.bios.active) return false;
+    V7001.bios.step = V7001_POST_LINES.length;
+    return v7001BiosFinish();
+  }
+  function v7001BiosSetupOpen() {
+    if (!v7001Flag('biosSetup')) { v7001Toast(v7001T('v7001_off')); return false; }
+    if (V7001.bios.setup) {
+      V7001.bios.setup.classList.add('on');
+      return true;
+    }
+    var el = v7001El('div', 'v7001-setup');
+    document.body.appendChild(el);
+    V7001.bios.setup = el;
+    v7001BiosSetupDraw();
+    el.classList.add('on');
+    v7001Unlock('setup');
+    return true;
+  }
+  function v7001BiosSetupDraw() {
+    var el = V7001.bios.setup;
+    if (!el) return '';
+    var b = V7001.s.bios;
+    var opts = ['nvme', 'ssd', 'usb', 'network'].map(function (v) {
+      return '<option value="' + v + '"' + (b.bootOrder === v ? ' selected' : '') + '>' +
+        v7001Esc(v7001T('v7001_boot_' + v)) + '</option>';
+    }).join('');
+    var speeds = ['normal', 'fast'].map(function (v) {
+      return '<option value="' + v + '"' + (b.speed === v ? ' selected' : '') + '>' +
+        v7001Esc(v7001T('v7001_speed_' + v)) + '</option>';
+    }).join('');
+    var html = '<div class="v7001-setup__box">' +
+      '<div class="v7001-setup__bar">' + v7001Esc(v7001T('v7001_setup_title')) + '</div>' +
+      '<label class="v7001-setup__row"><span>' + v7001Esc(v7001T('v7001_boot_order')) + '</span>' +
+        '<select data-v7001-bios="bootOrder">' + opts + '</select></label>' +
+      '<label class="v7001-setup__row"><span>' + v7001Esc(v7001T('v7001_secure_boot')) + '</span>' +
+        '<input type="checkbox" data-v7001-bios="secureBoot"' + (b.secureBoot ? ' checked' : '') + '></label>' +
+      '<label class="v7001-setup__row"><span>' + v7001Esc(v7001T('v7001_tpm')) + '</span>' +
+        '<input type="checkbox" data-v7001-bios="tpm"' + (b.tpm ? ' checked' : '') + '></label>' +
+      '<label class="v7001-setup__row"><span>' + v7001Esc(v7001T('v7001_fast_boot')) + '</span>' +
+        '<input type="checkbox" data-v7001-bios="fastBoot"' + (b.fastBoot ? ' checked' : '') + '></label>' +
+      '<label class="v7001-setup__row"><span>' + v7001Esc(v7001T('v7001_post_speed')) + '</span>' +
+        '<select data-v7001-bios="speed">' + speeds + '</select></label>' +
+      '<div class="v7001-setup__foot">' +
+        '<button type="button" data-v7001-setup="save">' + v7001Esc(v7001T('v7001_save_exit')) + '</button>' +
+        '<button type="button" data-v7001-setup="cancel">' + v7001Esc(v7001T('v7001_cancel')) + '</button>' +
+      '</div></div>';
+    el.innerHTML = html;
+    return html;
+  }
+  function v7001BiosSetupClose() {
+    if (V7001.bios.setup) V7001.bios.setup.classList.remove('on');
+    return true;
+  }
+  function v7001BiosConfig(key, value) {
+    if (Object.prototype.hasOwnProperty.call(V7001.s.bios, key)) {
+      V7001.s.bios[key] = value;
+      v7001Save();
+      return true;
+    }
+    return false;
+  }
+
+  /* ---------------- 3. Layouts ---------------- */
+  function v7001ApplyLayout(mode) {
+    var m = V7001_LAYOUTS.indexOf(mode) >= 0 ? mode : V7001.s.layout.current;
+    V7001.s.layout.current = m;
+    V7001.s.layout.visits[m] = (V7001.s.layout.visits[m] || 0) + 1;
+    try {
+      document.documentElement.setAttribute('data-v7001-layout', m);
+      if (document.body) {
+        V7001_LAYOUTS.forEach(function (x) { document.body.classList.remove('v7001-layout-' + x); });
+        document.body.classList.add('v7001-layout-' + m);
+      }
+    } catch (e) {}
+    v7001Save();
+    if (V7001_LAYOUTS.every(function (x) { return V7001.s.layout.visits[x] > 0; })) v7001Unlock('layout');
+    return m;
+  }
+  function v7001CycleLayout() {
+    var i = V7001_LAYOUTS.indexOf(V7001.s.layout.current);
+    return v7001ApplyLayout(V7001_LAYOUTS[(i + 1) % V7001_LAYOUTS.length]);
+  }
+
+  /* ---------------- 4. Shortcuts ---------------- */
+  var V7001_COMBOS = [
+    { id: 'layout1', combo: 'Alt+Shift+1', key: 'v7001_key_layout1', run: function () { v7001ApplyLayout('standard'); } },
+    { id: 'layout2', combo: 'Alt+Shift+2', key: 'v7001_key_layout2', run: function () { v7001ApplyLayout('focus'); } },
+    { id: 'layout3', combo: 'Alt+Shift+3', key: 'v7001_key_layout3', run: function () { v7001ApplyLayout('cinema'); } },
+    { id: 'layout4', combo: 'Alt+Shift+4', key: 'v7001_key_layout4', run: function () { v7001ApplyLayout('canvas'); } },
+    { id: 'cycle', combo: 'Alt+Shift+F', key: 'v7001_key_cycle', run: function () { v7001CycleLayout(); } },
+    { id: 'bios', combo: 'Ctrl+Alt+B', key: 'v7001_key_bios', run: function () { v7001BiosStart(null); } },
+    { id: 'setup', combo: 'Ctrl+Alt+T', key: 'v7001_key_setup', run: function () { v7001BiosSetupOpen(); } },
+    { id: 'keys', combo: 'Ctrl+Alt+K', key: 'v7001_key_keys', run: function () { v7001Open('keymap'); } },
+    { id: 'run2', combo: 'Ctrl+Alt+R', key: 'v7001_key_run2', run: function () { v7001Open('run2'); } },
+    { id: 'settings2', combo: 'Ctrl+Alt+S', key: 'v7001_key_settings2', run: function () { v7001Open('settings2'); } },
+    { id: 'award', combo: 'Ctrl+Alt+A', key: 'v7001_key_award', run: function () { v7001Open('award'); } },
+    { id: 'hub', combo: 'Ctrl+Alt+Z', key: 'v7001_key_hub', run: function () { v7001Open('superhub7001'); } }
+  ];
+  function v7001NoteKey(id) {
+    V7001.s.keys.used[id] = (V7001.s.keys.used[id] || 0) + 1;
+    V7001.s.keys.last = id;
+    V7001.s.keys.count++;
+    v7001Save();
+    v7001Beep('key');
+    if (Object.keys(V7001.s.keys.used).length >= 5) v7001Unlock('hotkey');
+  }
+  function v7001Press(id) {
+    var c = V7001_COMBOS.filter(function (x) { return x.id === id; })[0];
+    if (!c) return false;
+    if (!v7001Flag(c.id === 'setup' ? 'biosSetup' : c.id === 'keys' ? 'keyHints' : c.id === 'award' ? 'awardCenter' : 'run2Settings2') &&
+        ['setup', 'keys', 'run2', 'settings2', 'award'].indexOf(c.id) >= 0) {
+      v7001Toast(v7001T('v7001_off'));
+      return false;
+    }
+    v7001NoteKey(c.id);
+    try { c.run(); } catch (e) { v7001Log('hotkey failed: ' + c.id, 'fail'); }
+    return true;
+  }
+  function v7001Keydown(e) {
+    if (!e) return;
+    var key = String(e.key || '');
+    if (V7001.bios.active) {
+      if (key === 'Escape') { e.preventDefault(); e.stopPropagation(); v7001BiosSkip(); return; }
+      if (key === 'F2' || key === 'Delete' || key === 'F12') {
+        e.preventDefault(); e.stopPropagation(); v7001BiosSetupOpen(); return;
+      }
+      if (key === 'Enter') { e.preventDefault(); e.stopPropagation(); v7001BiosSkip(); return; }
+    }
+    if (V7001.bios.setup && V7001.bios.setup.classList && V7001.bios.setup.classList.contains('on')) {
+      if (key === 'Escape') { e.preventDefault(); e.stopPropagation(); v7001BiosSetupClose(); return; }
+    }
+    if (!e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey) {
+      if (e.ctrlKey && e.altKey && !e.shiftKey && !e.metaKey) {
+        var direct = { b: 'bios', B: 'bios', t: 'setup', T: 'setup', k: 'keys', K: 'keys',
+          r: 'run2', R: 'run2', s: 'settings2', S: 'settings2', a: 'award', A: 'award', z: 'hub', Z: 'hub' };
+        var hit = direct[key];
+        if (hit) {
+          e.preventDefault(); e.stopPropagation(); v7001Press(hit);
+        }
+      }
+      return;
+    }
+    var map = { '1': 'layout1', '2': 'layout2', '3': 'layout3', '4': 'layout4',
+      f: 'cycle', F: 'cycle' };
+    var id = map[key];
+    if (id) { e.preventDefault(); e.stopPropagation(); v7001Press(id); }
+  }
+
+  /* ---------------- 5. System-process BSOD ---------------- */
+  function v7001ProcName(id) {
+    var p = V7001_PROCS.filter(function (x) { return x[0] === id; })[0];
+    return p ? p[1] : id;
+  }
+  function v7001TriggerBsod(id) {
+    var p = V7001_PROCS.filter(function (x) { return x[0] === id; })[0] || V7001_PROCS[2];
+    var code = p[2];
+    V7001.s.proc.lastCode = code;
+    V7001.s.proc.last = p[0];
+    V7001.s.proc.kills.unshift({ t: Date.now(), id: p[0], name: p[1], code: code });
+    V7001.s.proc.kills = V7001.s.proc.kills.slice(0, 20);
+    v7001Save();
+    v7001Beep('bsod');
+    v7001Unlock('bsod');
+    var codeEl = (typeof document.querySelector === 'function') ? document.querySelector('#bsodCode') : null;
+    if (codeEl) codeEl.textContent = code;
+    var bar = (typeof document.querySelector === 'function') ? document.querySelector('#bsodBar') : null;
+    var pct = (typeof document.querySelector === 'function') ? document.querySelector('#bsodPct') : null;
+    if (typeof go === 'function') go('bsod');
+    var el = v7001El('div', 'v7001-bsod-detail on',
+      '<b>:(</b><h3>' + v7001Esc(v7001T('v7001_bsod_title')) + '</h3>' +
+      '<p>' + v7001Esc(v7001T('v7001_bsod_proc', { n: p[1] })) + '</p>' +
+      '<code>' + v7001Esc(code) + '</code><div class="v7001-bsod__bar"><i></i></div>');
+    document.body.appendChild(el);
+    if (V7001.bsod.el && V7001.bsod.el.parentNode) V7001.bsod.el.parentNode.removeChild(V7001.bsod.el);
+    V7001.bsod.el = el;
+    V7001.bsod.active = true;
+    var n = 0;
+    if (V7001.bsod.timer) clearInterval(V7001.bsod.timer);
+    V7001.bsod.timer = setInterval(function () {
+      n += 14;
+      if (n > 100) n = 100;
+      if (bar) bar.style.width = n + '%';
+      if (pct) pct.textContent = n + '%';
+      var inner = el.querySelector('.v7001-bsod__bar i');
+      if (inner) inner.style.width = n + '%';
+      if (n < 100) return;
+      clearInterval(V7001.bsod.timer);
+      V7001.bsod.timer = 0;
+      V7001.bsod.active = false;
+      if (el.parentNode) el.parentNode.removeChild(el);
+      V7001.bsod.el = null;
+      if (typeof v7001GoOld === 'function') v7001GoOld('desktop');
+      v7001Toast(v7001T('v7001_bsod_recovered', { n: p[1] }));
+    }, 260);
+    return code;
+  }
+  function v7001KillSystemProcess(id) {
+    if (!v7001Flag('procGuard')) { v7001Toast(v7001T('v7001_off')); return false; }
+    var p = V7001_PROCS.filter(function (x) { return x[0] === id; })[0];
+    if (!p) return false;
+    v7001Log('procGuard: ending ' + p[1] + ' -> ' + p[2], 'warn');
+    return v7001TriggerBsod(id);
+  }
+  function v7001AddSysButtons(host) {
+    if (!host || !host.querySelectorAll) return 0;
+    var rows = host.querySelectorAll('.tm-row');
+    var added = 0;
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      if (row.getAttribute && row.getAttribute('data-v7001-sys')) continue;
+      var use = row.querySelector ? row.querySelector('use[href="#v14-settings"]') : null;
+      if (!use) continue;
+      var b = row.querySelector('.tm-end');
+      if (b) continue;
+      var name = '';
+      var nb = row.querySelector('.n b');
+      if (nb) name = nb.textContent || '';
+      var proc = V7001_PROCS.filter(function (x) { return x[1] === name; })[0];
+      if (!proc) continue;
+      if (row.setAttribute) row.setAttribute('data-v7001-sys', proc[0]);
+      var btn = v7001El('button', 'tm-end v7001-sysend', v7001Esc(v7001T('tm_end')));
+      btn.setAttribute('data-sysend', proc[0]);
+      row.appendChild(btn);
+      added++;
+    }
+    return added;
+  }
+  function v7001PatchTaskmgr(win) {
+    if (!win || !win.querySelector) return false;
+    var host = win.querySelector('#v15TmBody');
+    if (!host) return false;
+    v7001AddSysButtons(host);
+    if (V7001.proc.observer || typeof MutationObserver !== 'function') return true;
+    try {
+      V7001.proc.observer = new MutationObserver(function () { v7001AddSysButtons(host); });
+      V7001.proc.observer.observe(host, { childList: true, subtree: true });
+      V7001.proc.observed.push(host);
+    } catch (e) { V7001.proc.observer = null; }
+    return true;
+  }
+  function v7001ProcClick(e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-sysend]') : null;
+    if (!t) return;
+    e.preventDefault(); e.stopPropagation();
+    v7001KillSystemProcess(t.getAttribute('data-sysend'));
+  }
+
+  /* ---------------- 6. Run 2.0 ---------------- */
+  function v7001RunItems() {
+    var out = [];
+    if (typeof V31_COMMANDS !== 'undefined' && Array.isArray(V31_COMMANDS)) {
+      V31_COMMANDS.forEach(function (c) { out.push({ cmd: c[0], label: v7001T(c[1]), group: 'cmd' }); });
+    }
+    VTESTER7001.types.forEach(function (t) {
+      out.push({ cmd: t, label: v7001T('app_' + t), group: 'app' });
+    });
+    if (typeof V27 !== 'undefined' && V27.types && Array.isArray(V27.types)) {
+      V27.types.forEach(function (t) {
+        if (out.some(function (x) { return x.cmd === t; })) return;
+        out.push({ cmd: t, label: v7001T('app_' + t), group: 'app' });
+      });
+    }
+    return out;
+  }
+  function v7001RunExecute(cmd, win) {
+    var c = String(cmd || '').trim();
+    if (!c) return false;
+    V7001.s.run.history.unshift(c);
+    V7001.s.run.history = V7001.s.run.history.slice(0, 20);
+    V7001.s.run.last = c;
+    v7001Save();
+    v7001Unlock('run2');
+    var items = v7001RunItems();
+    var hit = items.filter(function (x) { return x.cmd === c || x.label === c; })[0];
+    if (hit && typeof openAppType === 'function') openAppType(hit.cmd);
+    else if (typeof AppWindows !== 'undefined') AppWindows.open(c);
+    v7001Log('run2: ' + c, 'ok');
+    if (win && typeof win.remove === 'function') win.remove();
+    return true;
+  }
+  function v7001RenderRun2(body, win) {
+    if (!body) return '';
+    body.className = 'v7001-run2';
+    var hist = V7001.s.run.history.slice(0, 5).map(function (h) {
+      return '<button type="button" class="v7001-run2__hist" data-v7001-run="' + v7001Esc(h) + '">' + v7001Esc(h) + '</button>';
+    }).join('');
+    var html = '<div class="v7001-run2__head"><h2>' + v7001Esc(v7001T('v7001_run2_title')) + '</h2>' +
+      '<span>' + v7001Esc(v7001T('v7001_run2_sub')) + '</span></div>' +
+      '<div class="v7001-run2__row"><input id="v7001RunInput" autocomplete="off" spellcheck="false" placeholder="' +
+        v7001Esc(v7001T('v7001_run2_ph')) + '"><button type="button" data-v7001-run-go>' +
+        v7001Esc(v7001T('v7001_run2_go')) + '</button></div>' +
+      '<div class="v7001-run2__histrow">' + (hist || v7001Esc(v7001T('v7001_run2_emptyhist'))) + '</div>' +
+      '<div class="v7001-run2__list" id="v7001RunList"></div>' +
+      '<div class="v7001-run2__foot">' + v7001Esc(v7001T('v7001_run2_hint')) + '</div>';
+    body.innerHTML = html;
+    var input = body.querySelector('#v7001RunInput');
+    var list = body.querySelector('#v7001RunList');
+    function draw() {
+      if (!list) return;
+      var q = (input && input.value || '').trim().toLowerCase();
+      var items = v7001RunItems().filter(function (x) {
+        return !q || x.cmd.toLowerCase().indexOf(q) >= 0 || String(x.label).toLowerCase().indexOf(q) >= 0;
+      }).slice(0, 12);
+      list.innerHTML = items.length ? items.map(function (x, i) {
+        return '<button type="button" class="v7001-run2__item' + (i === 0 ? ' on' : '') +
+          '" data-v7001-run="' + v7001Esc(x.cmd) + '"><b>' + v7001Esc(x.cmd) + '</b><span>' +
+          v7001Esc(x.label) + '</span><kbd>' + v7001Esc(x.group) + '</kbd></button>';
+      }).join('') : '<div class="v7001-run2__empty">' + v7001Esc(v7001T('v7001_run2_none')) + '</div>';
+    }
+    if (input && input.addEventListener) {
+      input.addEventListener('input', draw);
+      input.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        var first = list && list.querySelector('[data-v7001-run]');
+        v7001RunExecute(first ? first.getAttribute('data-v7001-run') : input.value, win);
+      });
+    }
+    if (body.addEventListener) {
+      body.addEventListener('click', function (e) {
+        var t = e.target && e.target.closest ? e.target.closest('[data-v7001-run]') : null;
+        var goBtn = e.target && e.target.closest ? e.target.closest('[data-v7001-run-go]') : null;
+        if (t) { e.preventDefault(); v7001RunExecute(t.getAttribute('data-v7001-run'), win); return; }
+        if (goBtn && input) { e.preventDefault(); v7001RunExecute(input.value, win); }
+      });
+    }
+    draw();
+    return html;
+  }
+
+  /* ---------------- 7. Settings 2.0 ---------------- */
+  function v7001SettingsToolbar() {
+    var pages = [
+      ['personal', 'v7001_set_personal'], ['system', 'v7001_set_system'],
+      ['apps', 'v7001_set_apps'], ['accounts', 'v7001_set_accounts'],
+      ['time', 'v7001_set_time'], ['about', 'v7001_set_about']
+    ];
+    var chips = pages.map(function (p) {
+      return '<button type="button" data-v7001-page="' + p[0] + '">' + v7001Esc(v7001T(p[1])) + '</button>';
+    }).join('');
+    return '<div class="v7001-s2bar"><div class="v7001-s2bar__title">' +
+      v7001Esc(v7001T('v7001_settings2_title')) + '<span>' + v7001Esc(v7001T('v7001_settings2_sub')) + '</span></div>' +
+      '<div class="v7001-s2bar__chips">' + chips + '</div>' +
+      '<div class="v7001-s2bar__tools">' +
+        '<button type="button" data-v7001-tool="layout">' + v7001Esc(v7001T('v7001_set_layout')) + '</button>' +
+        '<button type="button" data-v7001-tool="keys">' + v7001Esc(v7001T('v7001_set_keys')) + '</button>' +
+        '<button type="button" data-v7001-tool="award">' + v7001Esc(v7001T('v7001_set_award')) + '</button>' +
+        '<button type="button" data-v7001-tool="proc">' + v7001Esc(v7001T('v7001_set_proc')) + '</button>' +
+      '</div></div>';
+  }
+  function v7001SettingsChange(key, value) {
+    V7001.s.settings.changes.unshift({ t: Date.now(), key: key, value: value });
+    V7001.s.settings.changes = V7001.s.settings.changes.slice(0, 30);
+    V7001.s.settings.last = key;
+    v7001Save();
+    v7001Unlock('settings2');
+    return true;
+  }
+  function v7001RenderSettings2(body, page) {
+    if (!body) return '';
+    if (typeof v7001SettingsOld === 'function') {
+      try { v7001SettingsOld.call(this, body, page || 'system'); }
+      catch (e) { body.innerHTML = '<div class="v7001-s2fallback">' + v7001Esc(v7001T('v7001_settings2_fallback')) + '</div>'; }
+    } else {
+      body.innerHTML = '<div class="v7001-s2fallback">' + v7001Esc(v7001T('v7001_settings2_fallback')) + '</div>';
+    }
+    if (!body.insertAdjacentHTML) return body.innerHTML;
+    body.insertAdjacentHTML('afterbegin', v7001SettingsToolbar());
+    if (!body.__v7001SettingsBound) {
+      body.__v7001SettingsBound = true;
+      body.addEventListener('click', function (e) {
+        var pg = e.target && e.target.closest ? e.target.closest('[data-v7001-page]') : null;
+        if (pg) {
+          e.preventDefault(); e.stopPropagation();
+          var p = pg.getAttribute('data-v7001-page');
+          v7001SettingsChange('page:' + p, true);
+          if (typeof openSettingsPage === 'function') openSettingsPage(p);
+          return;
+        }
+        var tool = e.target && e.target.closest ? e.target.closest('[data-v7001-tool]') : null;
+        if (!tool) return;
+        e.preventDefault(); e.stopPropagation();
+        var t = tool.getAttribute('data-v7001-tool');
+        v7001SettingsChange('tool:' + t, true);
+        if (t === 'layout') { v7001CycleLayout(); v7001Toast(v7001T('v7001_layout_applied', { n: V7001.s.layout.current })); }
+        else if (t === 'keys') v7001Open('keymap');
+        else if (t === 'award') v7001Open('award');
+        else if (t === 'proc') v7001SetFlag('procGuard', !v7001Flag('procGuard'));
+      }, true);
+    }
+    return body.innerHTML;
+  }
+
+  /* ---------------- 8. App renderers ---------------- */
+  function v7001Head(title, sub, tag) {
+    return '<div class="v7001-head"><div><h2>' + v7001Esc(title) + '</h2><p>' + v7001Esc(sub) + '</p></div>' +
+      '<span class="v7001-tag">' + v7001Esc(tag) + '</span></div>';
+  }
+  function v7001Section(title, inner) {
+    return '<section class="v7001-card"><h3>' + v7001Esc(title) + '</h3>' + inner + '</section>';
+  }
+  function v7001RenderBiosLab(body) {
+    if (!body) return '';
+    var b = V7001.s.bios;
+    var bodyHtml = v7001Head(v7001T('app_bioslab'), v7001T('v7001_bios_d'), 'POST / SETUP') +
+      v7001Section(v7001T('v7001_bios_state'),
+        '<div class="v7001-stats"><div><b>' + b.postCount + '</b><span>' + v7001Esc(v7001T('v7001_post_count')) + '</span></div>' +
+        '<div><b>' + v7001Esc(b.bootOrder.toUpperCase()) + '</b><span>' + v7001Esc(v7001T('v7001_boot_order')) + '</span></div>' +
+        '<div><b>' + (b.secureBoot ? 'ON' : 'OFF') + '</b><span>' + v7001Esc(v7001T('v7001_secure_boot')) + '</span></div>' +
+        '<div><b>' + (b.tpm ? 'ON' : 'OFF') + '</b><span>' + v7001Esc(v7001T('v7001_tpm')) + '</span></div></div>') +
+      v7001Section(v7001T('v7001_bios_actions'),
+        '<div class="v7001-actions"><button data-v7001-act="post">' + v7001Esc(v7001T('v7001_replay_post')) + '</button>' +
+        '<button data-v7001-act="setup">' + v7001Esc(v7001T('v7001_open_setup')) + '</button>' +
+        '<button data-v7001-act="skip">' + v7001Esc(v7001T('v7001_skip_post')) + '</button></div>') +
+      v7001Section(v7001T('v7001_bios_log'),
+        (b.log.length ? b.log.map(function (x) {
+          return '<div class="v7001-logline">' + v7001Esc(new Date(x.t).toLocaleTimeString()) + ' · ' + v7001Esc(x.mode.toUpperCase()) + '</div>';
+        }).join('') : '<div class="v7001-empty">' + v7001Esc(v7001T('v7001_empty')) + '</div>'));
+    body.innerHTML = bodyHtml;
+    v7001BindActions(body);
+    return bodyHtml;
+  }
+  function v7001RenderLayoutLab(body) {
+    if (!body) return '';
+    var cards = V7001_LAYOUTS.map(function (m) {
+      var on = V7001.s.layout.current === m;
+      return '<button type="button" class="v7001-layout' + (on ? ' on' : '') + '" data-v7001-layout="' + m + '">' +
+        '<span class="v7001-layout__art v7001-layout__art--' + m + '"><i></i><i></i><i></i></span>' +
+        '<b>' + v7001Esc(v7001T('v7001_layout_' + m)) + '</b>' +
+        '<small>' + v7001Esc(v7001T('v7001_layout_' + m + '_d')) + '</small>' +
+        '<em>' + (V7001.s.layout.visits[m] || 0) + ' ' + v7001Esc(v7001T('v7001_visits')) + '</em></button>';
+    }).join('');
+    var html = v7001Head(v7001T('app_layoutlab'), v7001T('v7001_layout_d'), '4 MODES') +
+      v7001Section(v7001T('v7001_layout_gallery'), '<div class="v7001-layouts">' + cards + '</div>') +
+      v7001Section(v7001T('v7001_layout_keys'), '<div class="v7001-keyshort"><kbd>Alt+Shift+1…4</kbd><span>' +
+        v7001Esc(v7001T('v7001_key_layout1')) + '</span></div><div class="v7001-keyshort"><kbd>Alt+Shift+F</kbd><span>' +
+        v7001Esc(v7001T('v7001_key_cycle')) + '</span></div>');
+    body.innerHTML = html;
+    if (body.addEventListener) {
+      body.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('[data-v7001-layout]') : null;
+        if (!b) return;
+        e.preventDefault();
+        var m = v7001ApplyLayout(b.getAttribute('data-v7001-layout'));
+        v7001Toast(v7001T('v7001_layout_applied', { n: m }));
+        v7001RenderLayoutLab(body);
+      });
+    }
+    return html;
+  }
+  function v7001RenderKeymap(body) {
+    if (!body) return '';
+    var rows = V7001_COMBOS.map(function (c) {
+      var used = V7001.s.keys.used[c.id] || 0;
+      return '<button type="button" class="v7001-keyrow" data-v7001-key="' + c.id + '">' +
+        '<kbd>' + v7001Esc(c.combo) + '</kbd><span>' + v7001Esc(v7001T(c.key)) + '</span>' +
+        '<em>' + used + '</em></button>';
+    }).join('');
+    var html = v7001Head(v7001T('app_keymap'), v7001T('v7001_keys_d'), String(V7001_COMBOS.length) + ' KEYS') +
+      v7001Section(v7001T('v7001_key_list'), '<div class="v7001-keylist">' + rows + '</div>') +
+      v7001Section(v7001T('v7001_key_stats'), '<div class="v7001-stats"><div><b>' + V7001.s.keys.count +
+        '</b><span>' + v7001Esc(v7001T('v7001_key_presses')) + '</span></div><div><b>' +
+        Object.keys(V7001.s.keys.used).length + '</b><span>' + v7001Esc(v7001T('v7001_key_distinct')) + '</span></div></div>');
+    body.innerHTML = html;
+    if (body.addEventListener) {
+      body.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('[data-v7001-key]') : null;
+        if (!b) return;
+        e.preventDefault();
+        v7001Press(b.getAttribute('data-v7001-key'));
+        v7001RenderKeymap(body);
+      });
+    }
+    return html;
+  }
+  function v7001RenderAward(body) {
+    if (!body) return '';
+    var n = V7001.s.award.unlocked.length;
+    v7001Unlock('award');
+    var html = v7001Head(v7001T('app_award'), v7001T('v7001_award_d'), 'W11SIM-AWARD') +
+      v7001Section(v7001T('v7001_award_progress'), '<div class="v7001-stats"><div><b>' + n + '/' + V7001_AWARDS.length +
+        '</b><span>' + v7001Esc(v7001T('v7001_award_on')) + '</span></div><div><b>' +
+        v7001Esc(V7001.s.award.last ? v7001T(V7001_AWARDS.filter(function (a) { return a[0] === V7001.s.award.last; })[0][1]) : '—') +
+        '</b><span>' + v7001Esc(v7001T('v7001_award_recent')) + '</span></div></div>') +
+      v7001Section(v7001T('v7001_award_list'), '<div class="v7001-awards">' +
+        V7001_AWARDS.map(v7001AwardCard).join('') + '</div>');
+    body.innerHTML = html;
+    return html;
+  }
+  function v7001RenderHub(body) {
+    if (!body) return '';
+    var a = v7001FullAudit();
+    var groups = V7001_ORDER.map(function (g) {
+      var flags = V7001_GROUPS[g].map(function (k) {
+        var on = v7001Flag(k);
+        return '<button type="button" class="v7001-flag' + (on ? ' on' : '') + '" data-v7001-flag="' + k + '">' +
+          v7001Esc(v7001T('v7001_flag_' + k)) + '<em>' + v7001Esc(v7001T(on ? 'v7001_on' : 'v7001_off')) + '</em></button>';
+      }).join('');
+      return v7001Section(v7001T('v7001_group_' + g), '<div class="v7001-flags">' + flags + '</div>');
+    }).join('');
+    var html = v7001Head(v7001T('app_superhub7001'), v7001T('v7001_hub_d'), 'AUDIT') +
+      v7001Section(v7001T('v7001_audit_title'), '<div class="v7001-stats">' +
+        '<div><b>' + a.flags.enabled + '/' + a.flags.total + '</b><span>' + v7001Esc(v7001T('v7001_flags')) + '</span></div>' +
+        '<div><b>' + a.award.unlocked + '/' + a.award.total + '</b><span>' + v7001Esc(v7001T('v7001_awards')) + '</span></div>' +
+        '<div><b>' + a.layout.visited + '/4</b><span>' + v7001Esc(v7001T('v7001_layouts')) + '</span></div>' +
+        '<div><b>' + a.keys.used + '</b><span>' + v7001Esc(v7001T('v7001_keys')) + '</span></div></div>') +
+      groups +
+      v7001Section(v7001T('v7001_hub_actions'), '<div class="v7001-actions">' +
+        '<button data-v7001-act="audit">' + v7001Esc(v7001T('v7001_export')) + '</button>' +
+        '<button data-v7001-act="post">' + v7001Esc(v7001T('v7001_replay_post')) + '</button>' +
+        '<button data-v7001-act="setup">' + v7001Esc(v7001T('v7001_open_setup')) + '</button></div>');
+    body.innerHTML = html;
+    v7001BindActions(body);
+    return html;
+  }
+  function v7001BindActions(body) {
+    if (!body || !body.addEventListener || body.__v7001ActionsBound) return;
+    body.__v7001ActionsBound = true;
+    body.addEventListener('click', function (e) {
+      var f = e.target && e.target.closest ? e.target.closest('[data-v7001-flag]') : null;
+      if (f) {
+        e.preventDefault();
+        var k = f.getAttribute('data-v7001-flag');
+        v7001SetFlag(k, !v7001Flag(k));
+        if (f.classList) f.classList.toggle('on', v7001Flag(k));
+        var em = f.querySelector('em');
+        if (em) em.textContent = v7001T(v7001Flag(k) ? 'v7001_on' : 'v7001_off');
+        return;
+      }
+      var b = e.target && e.target.closest ? e.target.closest('[data-v7001-act]') : null;
+      if (!b) return;
+      e.preventDefault();
+      var act = b.getAttribute('data-v7001-act');
+      if (act === 'post') v7001BiosStart(null);
+      else if (act === 'setup') v7001BiosSetupOpen();
+      else if (act === 'skip') v7001BiosSkip();
+      else if (act === 'audit') v7001Export();
+    });
+  }
+
+  /* ---------------- 9. Audit, export, open ---------------- */
+  function v7001FullAudit() {
+    var layoutVisited = V7001_LAYOUTS.filter(function (x) { return V7001.s.layout.visits[x] > 0; }).length;
+    return {
+      version: VTESTER7001.version,
+      flags: { total: V7001_KEYS.length, enabled: v7001OnCount(), byGroup: V7001_ORDER.map(function (g) {
+        return { group: g, total: V7001_GROUPS[g].length, on: V7001_GROUPS[g].filter(v7001Flag).length };
+      }) },
+      apps: { total: VTESTER7001.types.length, registered: typeof V27 !== 'undefined' &&
+        !!V27.types && VTESTER7001.types.every(function (t) { return V27.types.indexOf(t) >= 0; }) },
+      bios: { postCount: V7001.s.bios.postCount, bootOrder: V7001.s.bios.bootOrder,
+        config: ['bootOrder', 'secureBoot', 'tpm', 'fastBoot', 'speed'], hooked: V7001.bios.hooked },
+      layout: { current: V7001.s.layout.current, visited: layoutVisited, modes: V7001_LAYOUTS.slice() },
+      keys: { total: V7001_COMBOS.length, used: Object.keys(V7001.s.keys.used).length,
+        presses: V7001.s.keys.count, hooked: V7001.keys.hooked },
+      award: { unlocked: V7001.s.award.unlocked.length, total: V7001_AWARDS.length,
+        center: v7001Flag('awardCenter') },
+      proc: { guard: v7001Flag('procGuard'), kills: V7001.s.proc.kills.length,
+        lastCode: V7001.s.proc.lastCode, stopCodes: V7001_PROCS.map(function (p) { return p[2]; }),
+        hooked: V7001.proc.hooked, taskmgr: V7001.taskmgr.hooked },
+      run: { history: V7001.s.run.history.length, items: v7001RunItems().length,
+        upgraded: V7001.run.hooked },
+      settings: { changes: V7001.s.settings.changes.length, upgraded: V7001.settings.hooked }
+    };
+  }
+  function v7001Export() {
+    v7001Unlock('audit');
+    var ok = v7001Download('w11sim-award-7001-audit.json', JSON.stringify(v7001FullAudit(), null, 2));
+    v7001Toast(v7001T(ok ? 'v7001_exported' : 'v7001_export_failed'));
+    return ok;
+  }
+  function v7001Open(type) {
+    if (typeof AppWindows !== 'undefined' && typeof AppWindows.open === 'function') return AppWindows.open(type);
+    if (typeof openAppType === 'function') return openAppType(type);
+    return false;
+  }
+  var V7001_RENDER = {
+    bioslab: v7001RenderBiosLab,
+    layoutlab: v7001RenderLayoutLab,
+    keymap: v7001RenderKeymap,
+    award: v7001RenderAward,
+    run2: v7001RenderRun2,
+    settings2: function (body, win, opts) { return v7001RenderSettings2.call(AppWindows, body, opts && opts.page); },
+    superhub7001: v7001RenderHub
+  };
+  var V7001_ICONS = {
+    bioslab: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" fill="#1e293b"/><path d="M7 9h10M7 13h6M7 17h8" stroke="#7dd3fc" stroke-width="1.5"/></svg>',
+    layoutlab: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" fill="#4338ca"/><rect x="6" y="7" width="5" height="5" fill="#fff"/><rect x="13" y="7" width="5" height="10" fill="#c7d2fe"/></svg>',
+    keymap: '<svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3" fill="#0f766e"/><path d="M6 10h2M11 10h2M16 10h2M6 14h12" stroke="#fff" stroke-width="1.4"/></svg>',
+    award: '<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5" fill="#f59e0b"/><path d="M8 13l-2 8 6-3 6 3-2-8" fill="#fbbf24"/></svg>',
+    run2: '<svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3" fill="#0369a1"/><path d="M6 9l3 3-3 3M11 15h7" stroke="#fff" stroke-width="1.5" fill="none"/></svg>',
+    settings2: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="#fff"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke="#e2e8f0" stroke-width="1.6"/></svg>',
+    superhub7001: '<svg viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="#7c3aed"/><circle cx="12" cy="12" r="2.5" fill="#fff"/><circle cx="6" cy="6" r="1.6" fill="none" stroke="#fff"/><circle cx="18" cy="6" r="1.6" fill="none" stroke="#fff"/><circle cx="6" cy="18" r="1.6" fill="none" stroke="#fff"/><circle cx="18" cy="18" r="1.6" fill="none" stroke="#fff"/></svg>'
+  };
+
+  /* ---------------- 10. Hooks ---------------- */
+  var v7001GoOld = (typeof go === 'function') ? go : function () {};
+  go = function (id) {
+    if (V7001.bios.first) {
+      V7001.bios.first = false;
+      if (v7001Flag('postScreen')) {
+        V7001.bios.pending = id || null;
+        v7001BiosStart(V7001.bios.pending);
+        return;
+      }
+    }
+    return v7001GoOld.apply(this, arguments);
+  };
+  V7001.bios.hooked = true;
+
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('keydown', v7001Keydown, true);
+    document.addEventListener('click', v7001ProcClick, true);
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('[data-v7001-bios]') : null;
+      if (!t) return;
+      var key = t.getAttribute('data-v7001-bios');
+      var value = t.type === 'checkbox' ? !!t.checked : t.value;
+      if (v7001BiosConfig(key, value)) v7001BiosSetupDraw();
+    });
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-v7001-setup]') : null;
+      if (!b) return;
+      e.preventDefault();
+      if (b.getAttribute('data-v7001-setup') === 'save') { v7001Save(); v7001BiosSetupClose(); v7001Toast(v7001T('v7001_setup_saved')); }
+      else v7001BiosSetupClose();
+    });
+    document.addEventListener('langchange', function () {
+      if (V7001.bios.el && V7001.bios.active) v7001BiosDraw();
+      if (V7001.bios.setup) v7001BiosSetupDraw();
+      if (typeof $$ === 'function') {
+        $$('.app-window').forEach(function (win) {
+          if (V7001_RENDER[win.dataset.type]) v7001Render(win, win.dataset.type);
+        });
+      }
+    });
+  }
+  V7001.keys.hooked = true;
+  V7001.proc.hooked = true;
+
+  if (typeof AppWindows !== 'undefined') {
+    var v7001RenderOld = AppWindows._renderContent;
+    AppWindows._renderContent = function (win, type, opts) {
+      if (V7001_RENDER[type] || type === 'run') return v7001Render(win, type, opts);
+      return v7001RenderOld.apply(this, arguments);
+    };
+    var v7001TitleOld = AppWindows._defaultTitle;
+    AppWindows._defaultTitle = function (type) {
+      return VTESTER7001.types.indexOf(type) >= 0 ? v7001T('app_' + type) : v7001TitleOld.apply(this, arguments);
+    };
+    var v7001IconOld = AppWindows._defaultIcon;
+    AppWindows._defaultIcon = function (type) {
+      return V7001_ICONS[type] || v7001IconOld.apply(this, arguments);
+    };
+    var v7001SettingsOld = AppWindows._renderSettings;
+    AppWindows._renderSettings = function (body, page) {
+      if (!v7001Flag('run2Settings2')) return v7001SettingsOld.apply(this, arguments);
+      return v7001RenderSettings2.call(this, body, page);
+    };
+    V7001.settings.hooked = typeof v7001SettingsOld === 'function';
+    V7001.run.hooked = true;
+  }
+  function v7001Render(win, type, opts) {
+    if (!win || !win.querySelector) return false;
+    var body = win.querySelector('.win-body');
+    if (!body) return false;
+    if (type === 'run' && !v7001Flag('run2Settings2')) return false;
+    var fn = V7001_RENDER[type] || (type === 'run' ? v7001RenderRun2 : null);
+    if (!fn) return false;
+    fn.call(AppWindows, body, win, opts);
+    return true;
+  }
+  if (typeof v15RenderTaskMgr === 'function') {
+    var v7001TaskOld = v15RenderTaskMgr;
+    v15RenderTaskMgr = function (win) {
+      var r = v7001TaskOld.apply(this, arguments);
+      if (v7001Flag('procGuard')) v7001PatchTaskmgr(win);
+      return r;
+    };
+    V7001.taskmgr.hooked = true;
+  }
+  if (typeof V27 !== 'undefined') V27.types = V27.types.concat(VTESTER7001.types);
+  if (typeof V231_CATS !== 'undefined') {
+    VTESTER7001.types.forEach(function (t) {
+      V231_CATS[t] = t === 'award' || t === 'keymap' ? 'system' : 'personalization';
+    });
+  }
+  if (typeof V34B2_PAGES !== 'undefined') {
+    VTESTER7001.types.forEach(function (t, i) { V34B2_PAGES.splice(1 + i, 0, [t, t, V7001_ICONS[t]]); });
+  }
+  if (typeof v34b2BuildPage === 'function') {
+    var v7001BuildOld = v34b2BuildPage;
+    v34b2BuildPage = function (body, page) {
+      if (VTESTER7001.types.indexOf(page) >= 0 && typeof v34b2Group === 'function') {
+        var h = {}; V34B2.handlers = h;
+        h[page] = function () { v7001Open(page); };
+        return [v34b2Group(v7001T('app_' + page), [v34b2Link(page, v7001T('app_' + page), v7001T('v7001_link_' + page))])];
+      }
+      return v7001BuildOld.apply(this, arguments);
+    };
+  }
+  if (typeof v34bChecks === 'function') {
+    var v7001ChecksOld = v34bChecks;
+    v34bChecks = function () {
+      var a = v7001FullAudit();
+      return v7001ChecksOld.apply(this, arguments).concat([
+        ['v7001_diag_flags', a.flags.total === 12 && a.flags.enabled === 12],
+        ['v7001_diag_apps', a.apps.registered && a.apps.total === 7],
+        ['v7001_diag_bios', a.bios.hooked && a.bios.config.length === 5],
+        ['v7001_diag_layout', a.layout.modes.length === 4 && a.layout.visited >= 1],
+        ['v7001_diag_keys', a.keys.hooked && a.keys.total === 12],
+        ['v7001_diag_proc', a.proc.hooked && a.proc.taskmgr && a.proc.stopCodes.length === 5],
+        ['v7001_diag_award', a.award.total === 10],
+        ['v7001_diag_run', a.run.upgraded && a.run.items >= 7],
+        ['v7001_diag_settings', a.settings.upgraded]
+      ]);
+    };
+  }
+  if (typeof v27Commands === 'function') {
+    var v7001CmdsOld = v27Commands;
+    v27Commands = function () {
+      return v7001CmdsOld.apply(this, arguments).concat(VTESTER7001.types.map(function (t) {
+        return { id: 'app:' + t, group: 'apps', label: v7001T('app_' + t), mark: '70' };
+      }));
+    };
+  }
+
+  /* ---------------- 11. Debugging API ---------------- */
+  var V7001_ARGS = [
+    'biosLab', 'biosSetup', 'layoutLab', 'keyMap', 'awardCenter', 'run2', 'settings2', 'procProbe'
+  ];
+  if (typeof C4_GROUPS !== 'undefined') {
+    C4_GROUPS.super7001 = V7001_ARGS.slice();
+    if (typeof C4_GROUP_LABEL !== 'undefined') C4_GROUP_LABEL.super7001 = 'c4_g_super7001';
+  }
+  if (typeof C4_ARGS !== 'undefined') {
+    V7001_ARGS.forEach(function (a) { if (C4_ARGS.indexOf(a) < 0) C4_ARGS.push(a); });
+  }
+  if (typeof t4123RunArg === 'function') {
+    var v7001ArgOld = t4123RunArg;
+    t4123RunArg = function (cmd, value) {
+      var c = String(cmd || '');
+      var apps = { biosLab: 'bioslab', layoutLab: 'layoutlab', keyMap: 'keymap',
+        awardCenter: 'award', run2: 'run2', settings2: 'settings2' };
+      if (apps[c]) { v7001Open(apps[c]); v7001Log('7001: opened ' + apps[c]); return; }
+      if (c === 'biosSetup') { v7001BiosSetupOpen(); v7001Log('bios setup opened'); return; }
+      if (c === 'procProbe') {
+        v7001Log('procGuard: ' + (v7001Flag('procGuard') ? 'on' : 'off') + ' / kills=' + V7001.s.proc.kills.length +
+          ' / last=' + (V7001.s.proc.lastCode || 'none'));
+        return;
+      }
+      return v7001ArgOld.apply(this, arguments);
+    };
+  }
+
+  /* ---------------- 12. Boot & expose ---------------- */
+  v7001Load();
+  v7001ApplyLayout(V7001.s.layout.current);
+  window.__simulator7001 = {
+    version: VTESTER7001.version,
+    release: VTESTER7001.release,
+    apps: VTESTER7001.types.slice(),
+    render: V7001_RENDER,
+    flags: { all: V7001_KEYS.slice(), groups: V7001_ORDER.slice(), is: v7001Flag, set: v7001SetFlag, count: v7001OnCount },
+    audit: v7001FullAudit,
+    export: v7001Export,
+    bios: {
+      start: v7001BiosStart, tick: v7001BiosTick, skip: v7001BiosSkip, finish: v7001BiosFinish,
+      setup: v7001BiosSetupOpen, closeSetup: v7001BiosSetupClose, config: v7001BiosConfig,
+      state: function () { return { active: V7001.bios.active, step: V7001.bios.step, pending: V7001.bios.pending }; }
+    },
+    layout: { modes: V7001_LAYOUTS.slice(), apply: v7001ApplyLayout, cycle: v7001CycleLayout,
+      current: function () { return V7001.s.layout.current; } },
+    keys: { list: V7001_COMBOS.map(function (c) { return { id: c.id, combo: c.combo, key: c.key }; }),
+      press: v7001Press, used: function () { return Object.keys(V7001.s.keys.used); } },
+    award: { list: V7001_AWARDS.map(function (a) { return a[0]; }), unlock: v7001Unlock,
+      unlocked: function () { return V7001.s.award.unlocked.slice(); } },
+    proc: { list: V7001_PROCS.map(function (p) { return { id: p[0], name: p[1], code: p[2] }; }),
+      kill: v7001KillSystemProcess, bsod: v7001TriggerBsod, patch: v7001PatchTaskmgr,
+      last: function () { return { id: V7001.s.proc.last, code: V7001.s.proc.lastCode, kills: V7001.s.proc.kills.length }; } },
+    run: { items: v7001RunItems, execute: v7001RunExecute, render: v7001RenderRun2,
+      history: function () { return V7001.s.run.history.slice(); } },
+    settings: { render: v7001RenderSettings2, changes: function () { return V7001.s.settings.changes.slice(); } },
+    state: V7001
+  };
+
+/* ============================================================
+     Windows Simulator Tester 26330.8001 — Settings Unified Edition
+     Font Studio (family/size/weight/spacing + presets + live preview
+     + persisted CSS variables) and a unified Settings Hub that folds
+     the scattered standalone settings apps into one categorized place.
+     Everything is injected without replacing the existing engines.
+     ============================================================ */
+  var VTESTER8001 = {
+    version: '36.0.26330.8001',
+    release: 'Settings Unified Edition',
+    types: ['fontlab', 'settingshub', 'superhub8001'],
+    key: 'win11_tester8001_state'
+  };
+
+  var V8001_GROUPS = {
+    fonts: ['fontFamily', 'fontSize', 'fontWeight', 'lineSpacing', 'letterSpacing', 'fontPresets', 'fontPreview', 'fontPersist'],
+    hub: ['groupAppearance', 'groupSystem', 'groupProductivity', 'groupAdvanced', 'hubSearch', 'hubFavorites', 'hubLaunch'],
+    settings: ['fontsPage', 'unifiedHub', 'migrateV2']
+  };
+  var V8001_ORDER = ['fonts', 'hub', 'settings'];
+  var V8001_DEFAULT = {};
+  V8001_ORDER.forEach(function (g) {
+    V8001_GROUPS[g].forEach(function (k) { V8001_DEFAULT[k] = true; });
+  });
+  var V8001_KEYS = Object.keys(V8001_DEFAULT);
+
+  /* Font families: key -> CSS stack. */
+  var V8001_FAMILIES = [
+    ['segoe', 'Segoe UI Variable Text', '"Segoe UI Variable Text","Segoe UI","Microsoft YaHei UI",system-ui,sans-serif'],
+    ['yahei', 'Microsoft YaHei', '"Microsoft YaHei UI","Microsoft YaHei","Segoe UI",system-ui,sans-serif'],
+    ['consolas', 'Consolas', 'Consolas,"Cascadia Mono","Courier New",monospace'],
+    ['georgia', 'Georgia', 'Georgia,"Times New Roman","Songti SC",serif'],
+    ['arial', 'Arial', 'Arial,Helvetica,"Microsoft YaHei",sans-serif'],
+    ['system', 'System UI', 'system-ui,-apple-system,"Segoe UI",sans-serif']
+  ];
+  var V8001_SIZES = [12, 13, 14, 15, 16, 18, 20];
+  var V8001_WEIGHTS = [[300, 'Light'], [400, 'Regular'], [500, 'Medium'], [600, 'Semibold'], [700, 'Bold']];
+  var V8001_PRESETS = [
+    ['default', 'Default', 'segoe', 14, 400, 1.5, 0],
+    ['compact', 'Compact', 'segoe', 12, 400, 1.3, 0],
+    ['comfortable', 'Comfortable', 'segoe', 15, 400, 1.7, 0.2],
+    ['large', 'Large print', 'segoe', 18, 400, 1.6, 0],
+    ['mono', 'Code', 'consolas', 13, 400, 1.5, 0],
+    ['serif', 'Serif', 'georgia', 15, 400, 1.6, 0.3]
+  ];
+
+  /* Standalone settings apps folded into the unified Settings Hub. */
+  var V8001_MERGE = [
+    ['personalize', 'appearance', 'Personalization'],
+    ['theme2', 'appearance', 'Theme Workshop 2.0'],
+    ['colorstudio', 'appearance', 'Color Studio'],
+    ['night2', 'appearance', 'Dark Mode 2.0'],
+    ['lighting', 'appearance', 'Dynamic Lighting'],
+    ['wallpaperlab', 'appearance', 'Wallpaper Studio'],
+    ['iconstudio', 'appearance', 'Icon Pack 4.0'],
+    ['bioslab', 'system', 'Simulated BIOS'],
+    ['layoutlab', 'system', 'Fullscreen Layouts'],
+    ['energy', 'system', 'Energy Saver'],
+    ['sysrefresh', 'system', 'System Refresh'],
+    ['stability', 'system', 'Stability Center'],
+    ['securityhub', 'system', 'Security Hub'],
+    ['keymap', 'productivity', 'Shortcut Guide'],
+    ['keymap9001', 'productivity', 'Shortcut Center'],
+    ['shortcutmap', 'productivity', 'Shortcut Overview'],
+    ['run2', 'productivity', 'Run 2.0'],
+    ['texttools', 'productivity', 'Text Tools'],
+    ['award', 'productivity', 'W11SIM-Award'],
+    ['settingsport', 'advanced', 'Settings Migration'],
+    ['bridgehub', 'advanced', 'Bridge Hub'],
+    ['debugapi', 'advanced', 'Debugging API'],
+    ['devrelease', 'advanced', 'Release Channels']
+  ];
+  var V8001_HUB_GROUPS = ['appearance', 'system', 'productivity', 'advanced'];
+  var V8001_HUB_FLAG = {
+    appearance: 'groupAppearance', system: 'groupSystem',
+    productivity: 'groupProductivity', advanced: 'groupAdvanced'
+  };
+
+  function v8001Blank() {
+    return {
+      flags: {},
+      font: {
+        family: 'segoe', size: 14, weight: 400, lineHeight: 1.5, letterSpacing: 0,
+        preset: 'default', applied: 0, history: []
+      },
+      hub: { favorites: [], launches: {}, visits: 0, last: '', search: '' },
+      settings: { changes: [], last: '' }
+    };
+  }
+  var V8001 = {
+    s: v8001Blank(),
+    style: null,
+    hub: { hooked: false },
+    settings: { hooked: false },
+    renderWrapper: false
+  };
+
+  function v8001T(k, ctx, fallback) {
+    var v = (typeof _t === 'function' ? _t(k) : '') || k;
+    if (fallback && v === k) v = fallback;
+    if (ctx && typeof ctx === 'object') {
+      Object.keys(ctx).forEach(function (key) {
+        v = String(v).split('{' + key + '}').join(String(ctx[key]));
+      });
+    }
+    return v;
+  }
+  function v8001Esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function v8001Toast(msg) { if (typeof toast === 'function') { try { toast(msg); } catch (e) {} } }
+  function v8001Log(msg, kind) {
+    if (typeof t4123Log === 'function') { try { t4123Log(msg, kind || 'ok'); } catch (e) {} }
+  }
+  function v8001Flag(k) {
+    return Object.prototype.hasOwnProperty.call(V8001.s.flags, k)
+      ? V8001.s.flags[k] === true : V8001_DEFAULT[k] === true;
+  }
+  function v8001SetFlag(k, on) {
+    if (V8001_KEYS.indexOf(k) < 0) return false;
+    V8001.s.flags[k] = !!on;
+    v8001Save();
+    v8001ApplyFont();
+    return true;
+  }
+  function v8001OnCount() { return V8001_KEYS.filter(v8001Flag).length; }
+  function v8001Save() { try { localStorage.setItem(VTESTER8001.key, JSON.stringify(V8001.s)); } catch (e) {} }
+  function v8001Load() {
+    V8001.s = v8001Blank();
+    V8001_KEYS.forEach(function (k) { V8001.s.flags[k] = true; });
+    try {
+      var raw = JSON.parse(localStorage.getItem(VTESTER8001.key) || '{}');
+      if (raw && typeof raw === 'object') {
+        V8001_KEYS.forEach(function (k) {
+          if (raw.flags && typeof raw.flags[k] === 'boolean') V8001.s.flags[k] = raw.flags[k];
+        });
+        if (raw.font && typeof raw.font === 'object') {
+          Object.keys(V8001.s.font).forEach(function (k) {
+            var got = raw.font[k], want = V8001.s.font[k];
+            if (Array.isArray(want) && Array.isArray(got)) V8001.s.font[k] = got.slice(0, 40);
+            else if (typeof got === typeof want) V8001.s.font[k] = got;
+          });
+        }
+        if (raw.hub && typeof raw.hub === 'object') {
+          Object.keys(V8001.s.hub).forEach(function (k) {
+            var got = raw.hub[k], want = V8001.s.hub[k];
+            if (Array.isArray(want) && Array.isArray(got)) V8001.s.hub[k] = got.slice(0, 40);
+            else if (want && typeof want === 'object' && got && typeof got === 'object') {
+              Object.keys(want).forEach(function (sub) {
+                if (typeof got[sub] === typeof want[sub]) want[sub] = got[sub];
+              });
+            } else if (typeof got === typeof want) V8001.s.hub[k] = got;
+          });
+        }
+      }
+    } catch (e) {}
+    v8001ValidateFont();
+  }
+
+  function v8001FamilyStack(key) {
+    for (var i = 0; i < V8001_FAMILIES.length; i++) {
+      if (V8001_FAMILIES[i][0] === key) return V8001_FAMILIES[i][2];
+    }
+    return V8001_FAMILIES[0][2];
+  }
+  function v8001ValidateFont() {
+    var f = V8001.s.font;
+    if (!V8001_FAMILIES.some(function (x) { return x[0] === f.family; })) f.family = 'segoe';
+    if (V8001_SIZES.indexOf(Number(f.size)) < 0) f.size = 14;
+    if (!V8001_WEIGHTS.some(function (x) { return x[0] === Number(f.weight); })) f.weight = 400;
+    f.lineHeight = Math.min(2, Math.max(1.1, Number(f.lineHeight) || 1.5));
+    f.letterSpacing = Math.min(3, Math.max(0, Number(f.letterSpacing) || 0));
+  }
+  function v8001FontCss(f) {
+    return 'html{--font:' + v8001FamilyStack(f.family) + ';--v8001-size:' + f.size + 'px;' +
+      '--v8001-weight:' + f.weight + ';--v8001-lh:' + f.lineHeight + ';' +
+      '--v8001-ls:' + f.letterSpacing + 'px}' +
+      'body{font-family:var(--font);font-size:var(--v8001-size);font-weight:var(--v8001-weight);' +
+      'line-height:var(--v8001-lh);letter-spacing:var(--v8001-ls)}';
+  }
+  function v8001ApplyFont() {
+    v8001ValidateFont();
+    if (typeof document === 'undefined') return '';
+    if (!V8001.style || !V8001.style.parentNode) {
+      V8001.style = document.getElementById('v8001-font-style');
+      if (!V8001.style) {
+        V8001.style = document.createElement('style');
+        V8001.style.id = 'v8001-font-style';
+        var head = document.head || document.documentElement;
+        if (head && head.appendChild) head.appendChild(V8001.style);
+      }
+    }
+    var css = v8001FontCss(V8001.s.font);
+    try { V8001.style.textContent = css; } catch (e) {}
+    return css;
+  }
+  function v8001SetFont(partial, silent) {
+    var f = V8001.s.font;
+    Object.keys(partial || {}).forEach(function (k) {
+      if (Object.prototype.hasOwnProperty.call(f, k)) f[k] = partial[k];
+    });
+    v8001ValidateFont();
+    f.applied++;
+    f.history.unshift({ t: Date.now(), family: f.family, size: f.size, weight: f.weight, preset: f.preset });
+    f.history = f.history.slice(0, 30);
+    v8001ApplyFont();
+    v8001Save();
+    if (!silent) v8001Log('8001: font ' + f.family + ' ' + f.size + 'px/' + f.weight);
+    return { family: f.family, size: f.size, weight: f.weight, lineHeight: f.lineHeight, letterSpacing: f.letterSpacing, preset: f.preset };
+  }
+  function v8001ApplyPreset(id, silent) {
+    for (var i = 0; i < V8001_PRESETS.length; i++) {
+      var p = V8001_PRESETS[i];
+      if (p[0] === id) {
+        var res = v8001SetFont({ preset: p[0], family: p[2], size: p[3], weight: p[4], lineHeight: p[5], letterSpacing: p[6] }, true);
+        if (!silent) {
+          v8001Toast(v8001T('v8001_font_applied', { n: p[1] }));
+          v8001Log('8001: preset ' + p[0]);
+        }
+        return res;
+      }
+    }
+    return null;
+  }
+  function v8001ResetFont(silent) {
+    var res = v8001ApplyPreset('default', true);
+    if (!silent) { v8001Toast(v8001T('v8001_font_reset')); v8001Log('8001: font reset'); }
+    return res;
+  }
+
+  function v8001Open(type) {
+    if (typeof AppWindows !== 'undefined' && typeof AppWindows.open === 'function') return AppWindows.open(type);
+    if (typeof openAppType === 'function') return openAppType(type);
+    return false;
+  }
+  function v8001OpenSettings(page) {
+    if (typeof openSettingsPage === 'function') return openSettingsPage(page);
+    if (typeof AppWindows !== 'undefined' && typeof AppWindows.open === 'function') return AppWindows.open('settings');
+    return false;
+  }
+  function v8001HubIds(group) {
+    return V8001_MERGE.filter(function (m) {
+      return (!group || m[1] === group) && v8001Flag(V8001_HUB_FLAG[m[1]]);
+    }).map(function (m) { return m[0]; });
+  }
+  function v8001IsFavorite(id) { return V8001.s.hub.favorites.indexOf(id) >= 0; }
+  function v8001ToggleFavorite(id) {
+    var i = V8001.s.hub.favorites.indexOf(id);
+    if (i >= 0) V8001.s.hub.favorites.splice(i, 1);
+    else V8001.s.hub.favorites.push(id);
+    v8001Save();
+    return V8001.s.hub.favorites.indexOf(id) >= 0;
+  }
+  function v8001Launch(id) {
+    V8001.s.hub.launches[id] = (V8001.s.hub.launches[id] || 0) + 1;
+    V8001.s.hub.visits++;
+    V8001.s.hub.last = id;
+    v8001Save();
+    v8001Log('8001: hub launched ' + id);
+    return v8001Open(id);
+  }
+  function v8001SettingsChange(what, silent) {
+    V8001.s.settings.changes.unshift({ what: what, t: Date.now() });
+    V8001.s.settings.changes = V8001.s.settings.changes.slice(0, 40);
+    V8001.s.settings.last = what;
+    v8001Save();
+    if (!silent) v8001Log('8001: settings ' + what);
+  }
+
+  /* ---------------- App renderers ---------------- */
+  function v8001Head(title, sub, tag) {
+    return '<div class="v8001-head"><div><h2>' + v8001Esc(title) + '</h2><p>' + v8001Esc(sub) + '</p></div>' +
+      '<span class="v8001-tag">' + v8001Esc(tag) + '</span></div>';
+  }
+  function v8001Section(title, inner) {
+    return '<section class="v8001-section"><h3>' + v8001Esc(title) + '</h3>' + inner + '</section>';
+  }
+  function v8001Btn(id, label, cls) {
+    return '<button type="button" class="v8001-btn ' + (cls || '') + '" data-v8001="' + id + '">' + v8001Esc(label) + '</button>';
+  }
+
+  function v8001FontPreview() {
+    var f = V8001.s.font;
+    return '<div class="v8001-preview" id="v8001Preview" style="font-family:' + v8001FamilyStack(f.family) +
+      ';font-size:' + Math.max(14, f.size + 2) + 'px;font-weight:' + f.weight +
+      ';line-height:' + f.lineHeight + ';letter-spacing:' + f.letterSpacing + 'px">' +
+      '<b>Windows Simulator Tester</b><br>' +
+      '<span>' + v8001Esc(v8001T('v8001_preview_line')) + '</span><br>' +
+      '<code>Aa Bb Cc 0123456789 — 字体预览</code></div>';
+  }
+
+  function v8001RenderFontLab(body) {
+    if (!body) return '';
+    var f = V8001.s.font;
+    var famRows = V8001_FAMILIES.map(function (x) {
+      return '<button type="button" class="v8001-choice ' + (f.family === x[0] ? 'on' : '') +
+        '" data-v8001="family" data-value="' + x[0] + '" style="font-family:' + x[2] + '">' + v8001Esc(x[1]) + '</button>';
+    }).join('');
+    var sizeRows = V8001_SIZES.map(function (n) {
+      return '<button type="button" class="v8001-choice ' + (Number(f.size) === n ? 'on' : '') +
+        '" data-v8001="size" data-value="' + n + '">' + n + ' px</button>';
+    }).join('');
+    var weightRows = V8001_WEIGHTS.map(function (w) {
+      return '<button type="button" class="v8001-choice ' + (Number(f.weight) === w[0] ? 'on' : '') +
+        '" data-v8001="weight" data-value="' + w[0] + '" style="font-weight:' + w[0] + '">' + v8001Esc(w[1]) + '</button>';
+    }).join('');
+    var presetRows = V8001_PRESETS.map(function (p) {
+      return '<button type="button" class="v8001-preset ' + (f.preset === p[0] ? 'on' : '') +
+        '" data-v8001="preset" data-value="' + p[0] + '"><b>' + v8001Esc(p[1]) + '</b><span>' +
+        p[3] + 'px · ' + p[4] + '</span></button>';
+    }).join('');
+    var lh = Math.round(f.lineHeight * 10) / 10;
+    var ls = Math.round(f.letterSpacing * 10) / 10;
+    var html = v8001Head(v8001T('app_fontlab'), v8001T('v8001_fontlab_d'), '8001') +
+      v8001Section(v8001T('v8001_font_preview'), v8001FontPreview()) +
+      v8001Section(v8001T('v8001_font_family'), '<div class="v8001-choices">' + famRows + '</div>') +
+      v8001Section(v8001T('v8001_font_size'), '<div class="v8001-choices">' + sizeRows + '</div>') +
+      v8001Section(v8001T('v8001_font_weight'), '<div class="v8001-choices">' + weightRows + '</div>') +
+      v8001Section(v8001T('v8001_font_spacing'),
+        '<div class="v8001-range-row"><label>' + v8001Esc(v8001T('v8001_line_height')) + '</label>' +
+        '<input type="range" min="11" max="20" value="' + Math.round(f.lineHeight * 10) + '" data-v8001="lineHeight">' +
+        '<b>' + lh + '</b></div>' +
+        '<div class="v8001-range-row"><label>' + v8001Esc(v8001T('v8001_letter_spacing')) + '</label>' +
+        '<input type="range" min="0" max="30" value="' + Math.round(f.letterSpacing * 10) + '" data-v8001="letterSpacing">' +
+        '<b>' + ls + ' px</b></div>') +
+      v8001Section(v8001T('v8001_font_presets'), '<div class="v8001-presets">' + presetRows + '</div>') +
+      v8001Section(v8001T('v8001_font_actions'),
+        v8001Btn('apply', v8001T('v8001_apply'), 'primary') +
+        v8001Btn('reset', v8001T('v8001_reset')) +
+        v8001Btn('settings', v8001T('v8001_open_font_settings'))) +
+      '<div class="v8001-meta">' + v8001Esc(v8001T('v8001_font_meta', {
+        n: f.family + ' / ' + f.size + 'px / ' + f.weight + ' / ' + lh + ' / ' + ls + 'px',
+        c: f.applied
+      })) + '</div>';
+    body.innerHTML = html;
+    v8001BindFontLab(body);
+    return body.innerHTML;
+  }
+
+  function v8001RefreshPreview(body) {
+    var pv = body && body.querySelector ? body.querySelector('#v8001Preview') : null;
+    if (!pv) return;
+    var f = V8001.s.font;
+    pv.style.fontFamily = v8001FamilyStack(f.family);
+    pv.style.fontSize = Math.max(14, f.size + 2) + 'px';
+    pv.style.fontWeight = String(f.weight);
+    pv.style.lineHeight = String(f.lineHeight);
+    pv.style.letterSpacing = f.letterSpacing + 'px';
+  }
+  function v8001RefreshChoices(body, attr, value) {
+    if (!body || !body.querySelectorAll) return;
+    var nodes = body.querySelectorAll('[data-v8001="' + attr + '"]');
+    for (var i = 0; i < nodes.length; i++) {
+      if (nodes[i].classList && nodes[i].classList.toggle) {
+        nodes[i].classList.toggle('on', String(nodes[i].getAttribute('data-value')) === String(value));
+      }
+    }
+  }
+  function v8001BindFontLab(body) {
+    if (!body || body.__v8001FontBound) return;
+    body.__v8001FontBound = true;
+    body.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('[data-v8001]') : null;
+      if (!t) return;
+      var a = t.getAttribute('data-v8001');
+      var v = t.getAttribute('data-value');
+      if (a === 'family' || a === 'size' || a === 'weight') {
+        var patch = {};
+        patch[a] = (a === 'size' || a === 'weight') ? Number(v) : v;
+        patch.preset = 'custom';
+        v8001SetFont(patch, true);
+        v8001RefreshChoices(body, a, v);
+        v8001RefreshChoices(body, 'preset', 'custom');
+        v8001RefreshPreview(body);
+        v8001SettingsChange('font:' + a + ':' + v, true);
+      } else if (a === 'preset') {
+        v8001ApplyPreset(v, true);
+        v8001RefreshChoices(body, 'preset', v);
+        ['family', 'size', 'weight'].forEach(function (k) {
+          v8001RefreshChoices(body, k, V8001.s.font[k]);
+        });
+        var ranges = body.querySelectorAll ? body.querySelectorAll('input[data-v8001]') : [];
+        for (var i = 0; i < ranges.length; i++) {
+          var rk = ranges[i].getAttribute('data-v8001');
+          if (rk === 'lineHeight') ranges[i].value = Math.round(V8001.s.font.lineHeight * 10);
+          if (rk === 'letterSpacing') ranges[i].value = Math.round(V8001.s.font.letterSpacing * 10);
+        }
+        v8001RefreshPreview(body);
+        v8001Toast(v8001T('v8001_font_applied', { n: v }));
+        v8001SettingsChange('preset:' + v, true);
+      } else if (a === 'apply') {
+        v8001ApplyFont();
+        v8001Toast(v8001T('v8001_font_applied_global'));
+        v8001Log('8001: font applied globally');
+      } else if (a === 'reset') {
+        v8001ResetFont(true);
+        v8001RenderFontLab(body);
+        v8001Toast(v8001T('v8001_font_reset'));
+      } else if (a === 'settings') {
+        v8001OpenSettings('fonts');
+      }
+    }, true);
+    body.addEventListener('input', function (e) {
+      var t = e.target;
+      if (!t || !t.getAttribute) return;
+      var a = t.getAttribute('data-v8001');
+      if (a === 'lineHeight') {
+        v8001SetFont({ lineHeight: Number(t.value) / 10, preset: 'custom' }, true);
+        v8001RefreshPreview(body);
+      } else if (a === 'letterSpacing') {
+        v8001SetFont({ letterSpacing: Number(t.value) / 10, preset: 'custom' }, true);
+        v8001RefreshPreview(body);
+      }
+    }, true);
+  }
+
+  function v8001RenderHub(body) {
+    if (!body) return '';
+    V8001.s.hub.visits++;
+    var groupsHtml = V8001_HUB_GROUPS.filter(function (g) { return v8001Flag(V8001_HUB_FLAG[g]); }).map(function (g) {
+      var rows = V8001_MERGE.filter(function (m) { return m[1] === g; }).map(function (m) {
+        var fav = v8001IsFavorite(m[0]);
+        return '<div class="v8001-hub-item" data-v8001-app="' + m[0] + '">' +
+          '<div class="v8001-hub-txt"><b>' + v8001Esc(v8001T('app_' + m[0], {}, m[2])) + '</b>' +
+          '<span>' + v8001Esc(v8001T('v8001_hub_' + g)) + '</span></div>' +
+          '<button type="button" class="v8001-fav ' + (fav ? 'on' : '') + '" data-v8001="fav" data-value="' + m[0] + '">★</button>' +
+          '<button type="button" class="v8001-launch" data-v8001="launch" data-value="' + m[0] + '">' +
+          v8001Esc(v8001T('v8001_open')) + '</button></div>';
+      }).join('');
+      return v8001Section(v8001T('v8001_group_' + g), '<div class="v8001-hub-list">' + rows + '</div>');
+    }).join('');
+    var favIds = V8001.s.hub.favorites.filter(function (id) {
+      return V8001_MERGE.some(function (m) { return m[0] === id; });
+    });
+    var favHtml = favIds.length
+      ? '<div class="v8001-favbar">' + favIds.map(function (id) {
+          return '<button type="button" class="v8001-favchip" data-v8001="launch" data-value="' + id + '">' +
+            v8001Esc(v8001T('app_' + id, {}, id)) + '</button>';
+        }).join('') + '</div>'
+      : '<div class="v8001-empty">' + v8001Esc(v8001T('v8001_hub_no_fav')) + '</div>';
+    var html = v8001Head(v8001T('app_settingshub'), v8001T('v8001_hub_d'), '8001') +
+      '<div class="v8001-hub-search"><input type="search" id="v8001HubSearch" placeholder="' +
+      v8001Esc(v8001T('v8001_hub_search')) + '"></div>' +
+      v8001Section(v8001T('v8001_hub_favorites'), favHtml) +
+      groupsHtml +
+      '<div class="v8001-meta">' + v8001Esc(v8001T('v8001_hub_meta', {
+        n: v8001HubIds().length, c: V8001.s.hub.visits
+      })) + '</div>';
+    body.innerHTML = html;
+    v8001BindHub(body);
+    v8001Save();
+    return body.innerHTML;
+  }
+  function v8001BindHub(body) {
+    if (!body || body.__v8001HubBound) return;
+    body.__v8001HubBound = true;
+    body.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('[data-v8001]') : null;
+      if (!t) return;
+      var a = t.getAttribute('data-v8001');
+      var v = t.getAttribute('data-value');
+      if (a === 'fav') {
+        var on = v8001ToggleFavorite(v);
+        if (t.classList && t.classList.toggle) t.classList.toggle('on', on);
+        v8001Toast(v8001T(on ? 'v8001_fav_added' : 'v8001_fav_removed'));
+      } else if (a === 'launch') {
+        v8001Launch(v);
+      }
+    }, true);
+    body.addEventListener('input', function (e) {
+      var t = e.target;
+      if (!t || t.id !== 'v8001HubSearch' || !body.querySelectorAll) return;
+      var q = String(t.value || '').trim().toLowerCase();
+      V8001.s.hub.search = q;
+      var items = body.querySelectorAll('.v8001-hub-item');
+      for (var i = 0; i < items.length; i++) {
+        items[i].style.display = (!q || (items[i].textContent || '').toLowerCase().indexOf(q) >= 0) ? '' : 'none';
+      }
+    }, true);
+  }
+
+  function v8001RenderHubHome(body) {
+    if (!body) return '';
+    var stats = v8001FullAudit();
+    var html = v8001Head(v8001T('app_superhub8001'), v8001T('v8001_hub_home_d'), '8001') +
+      v8001Section(v8001T('v8001_hub_home_cards'),
+        '<div class="v8001-cards">' +
+        v8001Btn('open-fontlab', v8001T('app_fontlab'), 'primary') +
+        v8001Btn('open-hub', v8001T('app_settingshub'), 'primary') +
+        v8001Btn('open-fontsettings', v8001T('v8001_open_font_settings')) +
+        '</div>') +
+      v8001Section(v8001T('v8001_audit_title'),
+        '<div class="v8001-audit">' +
+        '<div><b>' + stats.flags.enabled + '/' + stats.flags.total + '</b><span>' + v8001Esc(v8001T('v8001_audit_flags')) + '</span></div>' +
+        '<div><b>' + stats.hub.total + '</b><span>' + v8001Esc(v8001T('v8001_audit_apps')) + '</span></div>' +
+        '<div><b>' + stats.font.family + ' ' + stats.font.size + '</b><span>' + v8001Esc(v8001T('v8001_audit_font')) + '</span></div>' +
+        '<div><b>' + stats.settings.changes + '</b><span>' + v8001Esc(v8001T('v8001_audit_changes')) + '</span></div>' +
+        '</div>') +
+      v8001Section(v8001T('v8001_hub_home_actions'),
+        v8001Btn('audit-export', v8001T('v8001_export')) +
+        v8001Btn('open-settings', v8001T('v8001_open_settings'))) +
+      '<div class="v8001-meta">' + v8001Esc(v8001T('v8001_hub_home_meta', { v: VTESTER8001.version })) + '</div>';
+    body.innerHTML = html;
+    if (!body.__v8001HomeBound) {
+      body.__v8001HomeBound = true;
+      body.addEventListener('click', function (e) {
+        var t = e.target && e.target.closest ? e.target.closest('[data-v8001]') : null;
+        if (!t) return;
+        var a = t.getAttribute('data-v8001');
+        if (a === 'open-fontlab') v8001Open('fontlab');
+        else if (a === 'open-hub') v8001Open('settingshub');
+        else if (a === 'open-fontsettings') v8001OpenSettings('fonts');
+        else if (a === 'open-settings') v8001OpenSettings('home');
+        else if (a === 'audit-export') {
+          v8001Toast(v8001T('v8001_export_done'));
+          v8001Log('8001: audit exported\n' + v8001Export());
+        }
+      }, true);
+    }
+    return body.innerHTML;
+  }
+
+  var V8001_RENDER = {
+    fontlab: function (body) { return v8001RenderFontLab(body); },
+    settingshub: function (body) { return v8001RenderHub(body); },
+    superhub8001: function (body) { return v8001RenderHubHome(body); }
+  };
+  var V8001_ICONS = {
+    fontlab: '<svg viewBox="0 0 24 24"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="5.4" fill="#be185d"/><text x="12" y="16.5" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Aa</text></svg>',
+    settingshub: '<svg viewBox="0 0 24 24"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="5.4" fill="#475569"/><circle cx="12" cy="12" r="3.4" fill="#fff"/><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.8 5.8l1.7 1.7M16.5 16.5l1.7 1.7M18.2 5.8l-1.7 1.7M7.5 16.5l-1.7 1.7" stroke="#fff" stroke-width="1.1"/></svg>',
+    superhub8001: '<svg viewBox="0 0 24 24"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="5.4" fill="#7c3aed"/><circle cx="12" cy="12" r="2.6" fill="#fff"/><circle cx="6" cy="6" r="1.7" fill="none" stroke="#fff" stroke-width="1.3"/><circle cx="18" cy="6" r="1.7" fill="none" stroke="#fff" stroke-width="1.3"/><circle cx="6" cy="18" r="1.7" fill="none" stroke="#fff" stroke-width="1.3"/><circle cx="18" cy="18" r="1.7" fill="none" stroke="#fff" stroke-width="1.3"/></svg>'
+  };
+
+  /* ---------------- Settings integration ---------------- */
+  function v8001BuildFontsPage() {
+    var f = V8001.s.font;
+    if (typeof v34b2Group !== 'function' || typeof v34b2Seg !== 'function' || typeof v34b2Link !== 'function') return null;
+    var famOpts = V8001_FAMILIES.map(function (x) { return [x[0], x[1]]; });
+    var sizeOpts = V8001_SIZES.map(function (n) { return [String(n), n + 'px']; });
+    var weightOpts = V8001_WEIGHTS.map(function (w) { return [String(w[0]), w[1]]; });
+    var presetOpts = V8001_PRESETS.map(function (p) { return [p[0], p[1]]; });
+    var h = {};
+    if (typeof V34B2 !== 'undefined') V34B2.handlers = h;
+    h.fontFamilySeg = function (v) { v8001SetFont({ family: v, preset: 'custom' }); };
+    h.fontSizeSeg = function (v) { v8001SetFont({ size: Number(v), preset: 'custom' }); };
+    h.fontWeightSeg = function (v) { v8001SetFont({ weight: Number(v), preset: 'custom' }); };
+    h.fontPresetSeg = function (v) { v8001ApplyPreset(v); };
+    h.fontOpenStudio = function () { v8001Open('fontlab'); };
+    h.hubOpenHub = function () { v8001Open('settingshub'); };
+    return [
+      v34b2Group(v8001T('v8001_settings_font_group'), [
+        v34b2Seg('fontPresetSeg', v8001T('v8001_font_presets'), v8001T('v8001_settings_preset_desc'), presetOpts, f.preset),
+        v34b2Seg('fontFamilySeg', v8001T('v8001_font_family'), v8001T('v8001_settings_family_desc'), famOpts, f.family),
+        v34b2Seg('fontSizeSeg', v8001T('v8001_font_size'), v8001T('v8001_settings_size_desc'), sizeOpts, String(f.size)),
+        v34b2Seg('fontWeightSeg', v8001T('v8001_font_weight'), v8001T('v8001_settings_weight_desc'), weightOpts, String(f.weight)),
+        v34b2Link('fontOpenStudio', v8001T('v8001_open_font_studio'), v8001T('v8001_open_font_studio_desc'))
+      ]),
+      v34b2Group(v8001T('v8001_settings_hub_group'), [
+        v34b2Link('hubOpenHub', v8001T('app_settingshub'), v8001T('v8001_settings_hub_desc'))
+      ])
+    ];
+  }
+
+  function v8001SettingsToolbar() {
+    return '<div class="v8001-toolbar">' +
+      '<button type="button" data-v8001-settings="fonts">' + v8001Esc(v8001T('v8001_open_font_settings')) + '</button>' +
+      '<button type="button" data-v8001-settings="hub">' + v8001Esc(v8001T('app_settingshub')) + '</button>' +
+      '<button type="button" data-v8001-settings="fontlab">' + v8001Esc(v8001T('app_fontlab')) + '</button>' +
+      '</div>';
+  }
+  function v8001PatchSettingsBody(body) {
+    if (!body) return;
+    if (body.insertAdjacentHTML && !body.querySelector('.v8001-toolbar')) {
+      body.insertAdjacentHTML('afterbegin', v8001SettingsToolbar());
+    }
+    if (!body.__v8001SettingsBound) {
+      body.__v8001SettingsBound = true;
+      body.addEventListener('click', function (e) {
+        var t = e.target && e.target.closest ? e.target.closest('[data-v8001-settings]') : null;
+        if (!t) return;
+        e.preventDefault(); e.stopPropagation();
+        var a = t.getAttribute('data-v8001-settings');
+        v8001SettingsChange('toolbar:' + a, true);
+        if (a === 'fonts') v8001OpenSettings('fonts');
+        else if (a === 'hub') v8001Open('settingshub');
+        else if (a === 'fontlab') v8001Open('fontlab');
+      }, true);
+    }
+  }
+
+  /* ---------------- Audit / export ---------------- */
+  function v8001FullAudit() {
+    return {
+      version: VTESTER8001.version,
+      flags: { total: V8001_KEYS.length, enabled: v8001OnCount() },
+      apps: { registered: VTESTER8001.types.every(function (t) { return (typeof V27 !== 'undefined' && (V27.types || []).indexOf(t) >= 0); }), total: VTESTER8001.types.length },
+      font: {
+        family: V8001.s.font.family, size: V8001.s.font.size, weight: V8001.s.font.weight,
+        lineHeight: V8001.s.font.lineHeight, letterSpacing: V8001.s.font.letterSpacing,
+        preset: V8001.s.font.preset, applied: V8001.s.font.applied,
+        css: v8001FontCss(V8001.s.font)
+      },
+      hub: { total: v8001HubIds().length, favorites: V8001.s.hub.favorites.length, visits: V8001.s.hub.visits, groups: V8001_HUB_GROUPS.slice() },
+      settings: { changes: V8001.s.settings.changes.length, last: V8001.s.settings.last, fontsPage: typeof V34B2_PAGES !== 'undefined' && V34B2_PAGES.some(function (p) { return p[0] === 'fonts'; }) }
+    };
+  }
+  function v8001Export() {
+    try { return JSON.stringify({ version: VTESTER8001.version, state: V8001.s, audit: v8001FullAudit() }, null, 2); }
+    catch (e) { return '{}'; }
+  }
+
+  /* ---------------- Wiring ---------------- */
+  if (typeof AppWindows !== 'undefined' && typeof AppWindows._renderContent === 'function') {
+    var v8001ContentOld = AppWindows._renderContent;
+    AppWindows._renderContent = function (win, type, opts) {
+      var body = win && win.querySelector ? win.querySelector('.win-body') : null;
+      if (body && V8001_RENDER[type]) {
+        var fn = V8001_RENDER[type];
+        fn.call(AppWindows, body, win, opts);
+        return;
+      }
+      return v8001ContentOld.apply(this, arguments);
+    };
+    V8001.renderWrapper = true;
+  }
+  if (typeof AppWindows !== 'undefined' && typeof AppWindows._renderSettings === 'function') {
+    var v8001SettingsOld = AppWindows._renderSettings;
+    AppWindows._renderSettings = function (body, page) {
+      var r = v8001SettingsOld.apply(this, arguments);
+      try { v8001PatchSettingsBody(body); } catch (e) {}
+      return r;
+    };
+    V8001.settings.hooked = true;
+  }
+  if (typeof V27 !== 'undefined') V27.types = V27.types.concat(VTESTER8001.types);
+  if (typeof V231_CATS !== 'undefined') {
+    VTESTER8001.types.forEach(function (t) {
+      V231_CATS[t] = t === 'superhub8001' ? 'system' : 'personalization';
+    });
+  }
+  if (typeof V34B2_PAGES !== 'undefined' && !V34B2_PAGES.some(function (p) { return p[0] === 'fonts'; })) {
+    V34B2_PAGES.push(['fonts', 'v8001_page_fonts', V8001_ICONS.fontlab]);
+  }
+  if (typeof v34b2BuildPage === 'function') {
+    var v8001BuildOld = v34b2BuildPage;
+    v34b2BuildPage = function (body, page) {
+      if (page === 'fonts' && v8001Flag('fontsPage')) {
+        var sections = v8001BuildFontsPage();
+        if (sections) return sections;
+      }
+      if (VTESTER8001.types.indexOf(page) >= 0 && typeof v34b2Group === 'function' && typeof v34b2Link === 'function') {
+        var h = {}; if (typeof V34B2 !== 'undefined') V34B2.handlers = h;
+        h[page] = function () { v8001Open(page); };
+        return [v34b2Group(v8001T('app_' + page), [v34b2Link(page, v8001T('app_' + page), v8001T('v8001_link_' + page))])];
+      }
+      return v8001BuildOld.apply(this, arguments);
+    };
+  }
+  if (typeof v34bChecks === 'function') {
+    var v8001ChecksOld = v34bChecks;
+    v34bChecks = function () {
+      var a = v8001FullAudit();
+      return v8001ChecksOld.apply(this, arguments).concat([
+        ['v8001_diag_flags', a.flags.total === 18 && a.flags.enabled === 18],
+        ['v8001_diag_apps', a.apps.registered && a.apps.total === 3],
+        ['v8001_diag_font', a.font.css.indexOf('--v8001-size') >= 0 && a.font.applied >= 0],
+        ['v8001_diag_hub', a.hub.total === 23 && a.hub.groups.length === 4],
+        ['v8001_diag_settings', a.settings.fontsPage && a.settings.changes >= 0]
+      ]);
+    };
+  }
+  if (typeof v27Commands === 'function') {
+    var v8001CmdsOld = v27Commands;
+    v27Commands = function () {
+      return v8001CmdsOld.apply(this, arguments).concat(VTESTER8001.types.map(function (t) {
+        return { id: 'app:' + t, group: 'apps', label: v8001T('app_' + t), mark: '80' };
+      }));
+    };
+  }
+
+  /* ---------------- Debugging API ---------------- */
+  var V8001_ARGS = [
+    'fontLab', 'fontApply', 'fontPreset', 'fontProbe',
+    'settingsHub', 'hubLaunch', 'hubProbe', 'mergeAudit'
+  ];
+  if (typeof C4_GROUPS !== 'undefined') {
+    C4_GROUPS.super8001 = V8001_ARGS.slice();
+    if (typeof C4_GROUP_LABEL !== 'undefined') C4_GROUP_LABEL.super8001 = 'c4_g_super8001';
+  }
+  if (typeof C4_ARGS !== 'undefined') {
+    V8001_ARGS.forEach(function (a) { if (C4_ARGS.indexOf(a) < 0) C4_ARGS.push(a); });
+  }
+  if (typeof t4123RunArg === 'function') {
+    var v8001ArgOld = t4123RunArg;
+    t4123RunArg = function (cmd, value) {
+      var c = String(cmd || '');
+      var apps = { fontLab: 'fontlab', settingsHub: 'settingshub' };
+      if (apps[c]) { v8001Open(apps[c]); v8001Log('8001: opened ' + apps[c]); return; }
+      if (c === 'fontApply') {
+        v8001ApplyFont();
+        v8001Log('8001: font applied ' + V8001.s.font.family + '/' + V8001.s.font.size);
+        return;
+      }
+      if (c === 'fontPreset') {
+        var r = v8001ApplyPreset(String(value || 'default'), true);
+        v8001Log('8001: preset ' + String(value || 'default') + ' -> ' + (r ? 'ok' : 'unknown'));
+        return;
+      }
+      if (c === 'fontProbe') {
+        var f = V8001.s.font;
+        v8001Log('8001 font: ' + f.family + ' ' + f.size + 'px/' + f.weight + ' lh=' + f.lineHeight + ' ls=' + f.letterSpacing + ' applied=' + f.applied);
+        return;
+      }
+      if (c === 'hubLaunch') {
+        var id = String(value || V8001.s.hub.last || 'personalize');
+        var ok = v8001HubIds().indexOf(id) >= 0 ? v8001Launch(id) : false;
+        v8001Log('8001: hub launch ' + id + ' -> ' + (ok ? 'ok' : 'missing'));
+        return;
+      }
+      if (c === 'hubProbe') {
+        v8001Log('8001 hub: apps=' + v8001HubIds().length + ' fav=' + V8001.s.hub.favorites.length + ' visits=' + V8001.s.hub.visits);
+        return;
+      }
+      if (c === 'mergeAudit') {
+        var a = v8001FullAudit();
+        v8001Log('8001 audit: flags=' + a.flags.enabled + '/' + a.flags.total + ' apps=' + a.apps.total +
+          ' hub=' + a.hub.total + ' font=' + a.font.family + '/' + a.font.size + ' page=' + (a.settings.fontsPage ? 'on' : 'off'));
+        return;
+      }
+      return v8001ArgOld.apply(this, arguments);
+    };
+  }
+
+  /* ---------------- Boot & expose ---------------- */
+  v8001Load();
+  v8001ApplyFont();
+  window.__simulator8001 = {
+    version: VTESTER8001.version,
+    release: VTESTER8001.release,
+    apps: VTESTER8001.types.slice(),
+    render: V8001_RENDER,
+    flags: { all: V8001_KEYS.slice(), groups: V8001_ORDER.slice(), is: v8001Flag, set: v8001SetFlag, count: v8001OnCount },
+    audit: v8001FullAudit,
+    export: v8001Export,
+    font: {
+      css: function () { return v8001FontCss(V8001.s.font); },
+      apply: v8001ApplyFont,
+      set: v8001SetFont,
+      preset: v8001ApplyPreset,
+      reset: v8001ResetFont,
+      families: V8001_FAMILIES.map(function (x) { return x[0]; }),
+      sizes: V8001_SIZES.slice(),
+      weights: V8001_WEIGHTS.map(function (w) { return w[0]; }),
+      presets: V8001_PRESETS.map(function (p) { return p[0]; }),
+      current: function () { return JSON.parse(JSON.stringify(V8001.s.font)); }
+    },
+    hub: {
+      ids: v8001HubIds,
+      groups: V8001_HUB_GROUPS.slice(),
+      launch: v8001Launch,
+      favorite: v8001ToggleFavorite,
+      favorites: function () { return V8001.s.hub.favorites.slice(); },
+      render: v8001RenderHub
+    },
+    settings: { renderFontsPage: v8001BuildFontsPage, changes: function () { return V8001.s.settings.changes.slice(); } },
+    state: V8001
+  };
+
+/* ============================================================
+     Windows Simulator Tester 26330.8130 — Games, Devices & Network Edition
+     Arcade (4 playable games), real device readout through the local bridge,
+     real Wi-Fi connect (user-entered password, never persisted), browser Wi-Fi
+     view and switchable network modes. Non-invasive wrappers only.
+     ============================================================ */
+  var VTESTER8130 = {
+    version: '36.0.26330.8130',
+    release: 'Games, Devices & Network Edition',
+    types: ['arcade8130', 'device8130', 'wifi8130', 'netmode8130', 'superhub8130'],
+    key: 'win11_tester8130_state'
+  };
+
+  var V8130_GROUPS = {
+    games: ['gameSnake', 'gameTetris', 'game2048', 'gameMines'],
+    device: ['devCpu', 'devMemory', 'devDisk', 'devGpu', 'devNetwork', 'devBattery'],
+    network: ['wifiScan', 'wifiConnect', 'browserWifi', 'netModes', 'netAudit']
+  };
+  var V8130_ORDER = ['games', 'device', 'network'];
+  var V8130_DEFAULT = {};
+  V8130_ORDER.forEach(function (g) {
+    V8130_GROUPS[g].forEach(function (k) { V8130_DEFAULT[k] = true; });
+  });
+  var V8130_KEYS = Object.keys(V8130_DEFAULT);
+
+  var V8130_GAMES = [
+    ['snake', 'Snake', 'snake', 'v8130_game_snake_d'],
+    ['tetris', 'Tetris', 'tetris', 'v8130_game_tetris_d'],
+    ['g2048', '2048', '2048', 'v8130_game_2048_d'],
+    ['mines', 'Minesweeper', 'mines', 'v8130_game_mines_d']
+  ];
+  var V8130_MODES = [
+    ['bridge', 'Bridge (localhost)', 'v8130_mode_bridge_d'],
+    ['direct', 'Direct (no proxy)', 'v8130_mode_direct_d'],
+    ['system', 'System proxy', 'v8130_mode_system_d'],
+    ['offline', 'Offline simulation', 'v8130_mode_offline_d']
+  ];
+
+  function v8130Blank() {
+    return {
+      flags: {},
+      games: { scores: {}, plays: 0, last: '' },
+      device: { snapshot: null, at: 0, reads: 0 },
+      wifi: { ssid: '', connected: false, scans: 0, connects: 0, lastError: '', rememberOnly: true },
+      net: { mode: 'bridge', changes: [], probes: 0 },
+      audit: { opens: {} }
+    };
+  }
+  var V8130 = { s: v8130Blank(), games: {}, net: { mode: 'bridge' }, hooked: false, renderWrapper: false };
+
+  function v8130T(k, ctx, fallback) {
+    var v = (typeof _t === 'function' ? _t(k) : '') || k;
+    if (fallback && v === k) v = fallback;
+    if (ctx && typeof ctx === 'object') {
+      Object.keys(ctx).forEach(function (key) {
+        v = String(v).split('{' + key + '}').join(String(ctx[key]));
+      });
+    }
+    return v;
+  }
+  function v8130Esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function v8130Toast(msg) { if (typeof toast === 'function') { try { toast(msg); } catch (e) {} } }
+  function v8130Log(msg, kind) { if (typeof t4123Log === 'function') { try { t4123Log(msg, kind || 'ok'); } catch (e) {} } }
+  function v8130Flag(k) {
+    return Object.prototype.hasOwnProperty.call(V8130.s.flags, k)
+      ? V8130.s.flags[k] === true : V8130_DEFAULT[k] === true;
+  }
+  function v8130SetFlag(k, on) {
+    if (V8130_KEYS.indexOf(k) < 0) return false;
+    V8130.s.flags[k] = !!on; v8130Save(); return true;
+  }
+  function v8130OnCount() { return V8130_KEYS.filter(v8130Flag).length; }
+  function v8130Save() { try { localStorage.setItem(VTESTER8130.key, JSON.stringify(V8130.s)); } catch (e) {} }
+  function v8130Load() {
+    V8130.s = v8130Blank();
+    V8130_KEYS.forEach(function (k) { V8130.s.flags[k] = true; });
+    try {
+      var raw = JSON.parse(localStorage.getItem(VTESTER8130.key) || '{}');
+      if (raw && typeof raw === 'object') {
+        V8130_KEYS.forEach(function (k) {
+          if (raw.flags && typeof raw.flags[k] === 'boolean') V8130.s.flags[k] = raw.flags[k];
+        });
+        if (raw.games && typeof raw.games === 'object') {
+          if (raw.games.scores && typeof raw.games.scores === 'object') V8130.s.games.scores = raw.games.scores;
+          if (typeof raw.games.plays === 'number') V8130.s.games.plays = raw.games.plays;
+        }
+        if (raw.wifi && typeof raw.wifi === 'object') {
+          V8130.s.wifi.ssid = String(raw.wifi.ssid || '');
+          V8130.s.wifi.connected = raw.wifi.connected === true;
+          V8130.s.wifi.scans = Number(raw.wifi.scans) || 0;
+          V8130.s.wifi.connects = Number(raw.wifi.connects) || 0;
+        }
+        if (raw.net && typeof raw.net === 'object') {
+          if (V8130_MODES.some(function (m) { return m[0] === raw.net.mode; })) V8130.s.net.mode = raw.net.mode;
+          if (Array.isArray(raw.net.changes)) V8130.s.net.changes = raw.net.changes.slice(0, 40);
+        }
+      }
+    } catch (e) {}
+    V8130.net.mode = V8130.s.net.mode;
+  }
+  function v8130Note(where) {
+    V8130.s.audit.opens[where] = (V8130.s.audit.opens[where] || 0) + 1;
+    v8130Save();
+  }
+  function v8130Head(title, sub, tag) {
+    return '<div class="v8130-head"><div><h2>' + v8130Esc(title) + '</h2><p>' + v8130Esc(sub) +
+      '</p></div><span class="v8130-chip">' + v8130Esc(tag || '8130') + '</span></div>';
+  }
+  function v8130Section(title, inner) {
+    return '<section class="v8130-sec"><h3>' + v8130Esc(title) + '</h3>' + inner + '</section>';
+  }
+  function v8130Btn(id, label, cls) {
+    return '<button type="button" id="' + v8130Esc(id) + '" class="btn ' + (cls || '') + '">' + v8130Esc(label) + '</button>';
+  }
+  function v8130Api(path, data, cb) {
+    if (typeof fetch !== 'function') { if (cb) cb({ ok: false, error: 'no fetch' }); return; }
+    var opt = data ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : {};
+    try {
+      fetch(path, opt).then(function (r) { return r.json(); })
+        .then(function (j) { if (cb) cb(j); })
+        .catch(function (e) { if (cb) cb({ ok: false, error: String(e && e.message || e) }); });
+    } catch (e) { if (cb) cb({ ok: false, error: String(e && e.message || e) }); }
+  }
+
+  /* ---------------- Games: pure front-end, no external assets ---------------- */
+  function v8130GameShell(id) {
+    return '<div class="v8130-game" data-game="' + v8130Esc(id) + '">' +
+      '<div class="v8130-game-bar"><span data-i18n="v8130_score">Score</span> <b id="v8130Score">0</b>' +
+      '<span class="v8130-spacer"></span>' + v8130Btn('v8130NewGame', v8130T('v8130_new_game', null, 'New game')) +
+      '</div><div id="v8130Board" class="v8130-board"></div>' +
+      '<div class="v8130-hint" id="v8130Hint">' + v8130Esc(v8130T('v8130_game_hint', null, 'Arrow keys to play.')) + '</div></div>';
+  }
+  function v8130RenderArcade(body) {
+    body.className = 'v29-app tester8130-app v8130-arcade';
+    var cards = V8130_GAMES.map(function (g) {
+      return '<button type="button" class="v8130-game-card" data-v8130-game="' + g[0] + '">' +
+        '<span class="v8130-game-mark">' + v8130Esc(g[2].slice(0, 2).toUpperCase()) + '</span>' +
+        '<b>' + v8130Esc(v8130T(g[3], null, g[1])) + '</b>' +
+        '<small>' + v8130Esc(v8130T('v8130_best', { n: V8130.s.games.scores[g[0]] || 0 }, 'Best {n}')) + '</small></button>';
+    }).join('');
+    body.innerHTML = v8130Head(v8130T('app_arcade8130', null, 'Arcade'),
+      v8130T('v8130_arcade_d', null, 'Four games, all playable offline.'), 'GAMES') +
+      '<div class="v8130-game-grid">' + cards + '</div>' +
+      v8130Section(v8130T('v8130_game_area', null, 'Game area'), v8130GameShell('snake')) +
+      v8130Section(v8130T('v8130_arcade_stats', null, 'Arcade stats'),
+        '<div class="v8130-kv"><span>' + v8130Esc(v8130T('v8130_plays', null, 'Games played')) + '</span><b>' + V8130.s.games.plays + '</b></div>' +
+        '<div class="v8130-kv"><span>' + v8130Esc(v8130T('v8130_last', null, 'Last played')) + '</span><b>' + v8130Esc(V8130.s.games.last) + '</b></div>');
+    v8130BindArcade(body);
+  }
+  function v8130BindArcade(body) {
+    Array.prototype.forEach.call(body.querySelectorAll('[data-v8130-game]'), function (el) {
+      el.onclick = function () {
+        var id = el.getAttribute('data-v8130-game');
+        V8130.s.games.last = id; V8130.s.games.plays++; v8130Save();
+        v8130StartGame(body, id);
+      };
+    });
+    v8130StartGame(body, V8130.s.games.last || 'snake');
+  }
+  function v8130StartGame(body, id) {
+    var board = body.querySelector('#v8130Board');
+    if (!board) return;
+    var game = V8130.games[id] || {};
+    if (game.stop) game.stop();
+    var scoreEl = body.querySelector('#v8130Score');
+    var setScore = function (n) { if (scoreEl) scoreEl.textContent = String(n); };
+    var finish = function (score) {
+      V8130.s.games.scores[id] = Math.max(V8130.s.games.scores[id] || 0, score);
+      v8130Save(); v8130Log('8130 game ' + id + ' score ' + score);
+    };
+    var grid = function (n, cell) {
+      var html = '<div class="v8130-grid" style="--n:' + n + '">';
+      for (var i = 0; i < n * n; i++) html += '<span class="v8130-cell">' + (cell(i) || '') + '</span>';
+      return html + '</div>';
+    };
+    if (id === 'snake') {
+      var n = 12, snake = [66, 65, 64], dir = 1, food = 84, score = 0, timer = null;
+      var draw = function () {
+        board.innerHTML = grid(n, function (i) {
+          if (i === food) return '<i class="v8130-food"></i>';
+          var k = snake.indexOf(i);
+          return k >= 0 ? '<i class="v8130-snake' + (k === 0 ? ' head' : '') + '"></i>' : '';
+        });
+        setScore(score);
+      };
+      var step = function () {
+        var head = snake[0] + dir;
+        var row = Math.floor(head / n), prev = Math.floor(snake[0] / n);
+        if (dir === 1 && row !== prev) head -= n;
+        if (dir === -1 && row !== prev) head += n;
+        if (head < 0 || head >= n * n || snake.indexOf(head) >= 0) {
+          if (timer) clearInterval(timer); finish(score); setScore(score); return;
+        }
+        snake.unshift(head);
+        if (head === food) { score += 10; while (snake.indexOf(food) >= 0) food = Math.floor(Math.random() * n * n); }
+        else snake.pop();
+        draw();
+      };
+      var key = function (e) {
+        var map = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -n, ArrowDown: n };
+        var d = map[e.key];
+        if (d && Math.abs(d) !== Math.abs(dir)) { dir = d; e.preventDefault(); }
+      };
+      document.addEventListener('keydown', key);
+      timer = setInterval(step, 320);
+      V8130.games[id] = { stop: function () { if (timer) clearInterval(timer); document.removeEventListener('keydown', key); } };
+      draw();
+    } else if (id === 'g2048') {
+      var b = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], score = 0;
+      var add = function () {
+        var free = []; for (var i = 0; i < 16; i++) if (!b[i]) free.push(i);
+        if (free.length) b[free[Math.floor(Math.random() * free.length)]] = Math.random() < 0.9 ? 2 : 4;
+      };
+      var draw = function () {
+        board.innerHTML = '<div class="v8130-grid v8130-grid-4">' + b.map(function (v) {
+          return '<span class="v8130-cell v8130-num">' + (v || '') + '</span>';
+        }).join('') + '</div>';
+        setScore(score);
+      };
+      var move = function (d) {
+        var changed = false;
+        for (var line = 0; line < 4; line++) {
+          var idx = [0, 1, 2, 3].map(function (j) { return d === 'l' || d === 'r' ? line * 4 + j : j * 4 + line; });
+          if (d === 'r' || d === 'd') idx = idx.slice().reverse();
+          var vals = idx.map(function (i) { return b[i]; }).filter(function (v) { return v; });
+          var merged = [], i2 = 0;
+          while (i2 < vals.length) {
+            if (i2 + 1 < vals.length && vals[i2] === vals[i2 + 1]) { merged.push(vals[i2] * 2); score += vals[i2] * 2; i2 += 2; changed = true; }
+            else { merged.push(vals[i2]); i2++; }
+          }
+          while (merged.length < 4) merged.push(0);
+          idx.forEach(function (pos, k) { if (b[pos] !== merged[k]) changed = true; b[pos] = merged[k]; });
+        }
+        if (changed) { add(); draw(); }
+        finish(score);
+      };
+      var key = function (e) {
+        var m = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd' };
+        if (m[e.key]) { move(m[e.key]); e.preventDefault(); }
+      };
+      document.addEventListener('keydown', key);
+      V8130.games[id] = { stop: function () { document.removeEventListener('keydown', key); }, move: move };
+      add(); add(); draw();
+    } else if (id === 'mines') {
+      var size = 8, mines = 10, cells = [], opened = 0;
+      for (var i = 0; i < size * size; i++) cells.push({ mine: false, open: false, flag: false, n: 0 });
+      var placed = 0;
+      while (placed < mines) { var p = Math.floor(Math.random() * cells.length); if (!cells[p].mine) { cells[p].mine = true; placed++; } }
+      cells.forEach(function (c, ix) {
+        if (c.mine) return;
+        var x = ix % size, y = Math.floor(ix / size);
+        for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+          var nx = x + dx, ny = y + dy;
+          if ((dx || dy) && nx >= 0 && nx < size && ny >= 0 && ny < size && cells[ny * size + nx].mine) c.n++;
+        }
+      });
+      var draw = function () {
+        board.innerHTML = '<div class="v8130-grid v8130-grid-8">' + cells.map(function (c, ix) {
+          return '<span class="v8130-cell v8130-mine-cell" data-v8130-mine="' + ix + '">' +
+            (c.flag ? '⚑' : c.open ? (c.mine ? '✹' : (c.n || '')) : '') + '</span>';
+        }).join('') + '</div>';
+        setScore(opened);
+      };
+      board.onclick = function (e) {
+        var t = e.target.closest('[data-v8130-mine]'); if (!t) return;
+        var ix = Number(t.getAttribute('data-v8130-mine')), c = cells[ix];
+        if (c.open || c.flag) return;
+        if (c.mine) { opened = -1; finish(0); setScore(0); v8130Toast(v8130T('v8130_game_over', null, 'Boom!')); return; }
+        c.open = true; opened++; if (opened === size * size - mines) finish(opened);
+        draw();
+      };
+      V8130.games[id] = { stop: function () { board.onclick = null; } };
+      draw();
+    } else {
+      /* tetris-lite: falling row puzzle rendered as a 10x14 board */
+      var w = 10, h = 14, stack = [], y = 0, x = 3, score = 0, timer = null;
+      var cells = []; for (var r = 0; r < h; r++) cells[r] = new Array(w).fill(0);
+      var draw = function () {
+        var view = cells.map(function (row) { return row.slice(); });
+        if (view[y]) view[y][x] = 1;
+        board.innerHTML = '<div class="v8130-tetris">' + view.map(function (row) {
+          return '<div class="v8130-trow">' + row.map(function (v) { return '<i class="' + (v ? 'on' : '') + '"></i>'; }).join('') + '</div>';
+        }).join('') + '</div>';
+        setScore(score);
+      };
+      var step = function () {
+        if (y + 1 >= h || cells[y + 1][x]) {
+          cells[y][x] = 1; y = 0; x = 3;
+          var full = cells.filter(function (row) { return row.every(function (v) { return v; }); }).length;
+          if (full) { cells = cells.filter(function (row) { return !row.every(function (v) { return v; }); }); while (cells.length < h) cells.unshift(new Array(w).fill(0)); score += full * 100; }
+          finish(score);
+        } else y++;
+        draw();
+      };
+      var key = function (e) {
+        if (e.key === 'ArrowLeft' && x > 0) x--;
+        if (e.key === 'ArrowRight' && x < w - 1) x++;
+        if (e.key === 'ArrowDown') step();
+        e.preventDefault();
+      };
+      document.addEventListener('keydown', key);
+      timer = setInterval(step, 520);
+      V8130.games[id] = { stop: function () { if (timer) clearInterval(timer); document.removeEventListener('keydown', key); } };
+      draw();
+    }
+    var newBtn = body.querySelector('#v8130NewGame');
+    if (newBtn) newBtn.onclick = function () { v8130StartGame(body, id); };
+  }
+
+  /* ---------------- Device readout ---------------- */
+  function v8130ParseDevice(info) {
+    var out = { cpu: '', memory: '', os: '', ip: '', adapters: [], lines: 0 };
+    var text = String((info && info.stdout) || '');
+    out.lines = text.split(/\r?\n/).length;
+    var cpu = text.match(/(?:Processor\(s\)|处理器)[^\n]*:\s*([^\n]+)/i); if (cpu) out.cpu = cpu[1].trim();
+    var mem = text.match(/(?:Physical Memory|物理内存)[^\n]*:\s*([^\n]+)/i); if (mem) out.memory = mem[1].trim();
+    var os = text.match(/(?:OS Name|操作系统名称)[^\n]*:\s*([^\n]+)/i); if (os) out.os = os[1].trim();
+    var ips = text.match(/\b\d{1,3}(?:\.\d{1,3}){3}\b/g); if (ips) out.adapters = ips.slice(0, 8);
+    out.ip = out.adapters[0] || '';
+    return out;
+  }
+  function v8130BrowserDevice() {
+    var nav = (typeof navigator === 'undefined') ? {} : navigator;
+    var win = (typeof window === 'undefined') ? {} : window;
+    return {
+      cores: typeof nav.hardwareConcurrency === 'number' ? nav.hardwareConcurrency : null,
+      deviceMemoryGB: typeof nav.deviceMemory === 'number' ? nav.deviceMemory : null,
+      pixelRatio: typeof win.devicePixelRatio === 'number' ? win.devicePixelRatio : null,
+      screen: (typeof screen !== 'undefined' && screen.width) ? screen.width + 'x' + screen.height : '',
+      lang: typeof nav.language === 'string' ? nav.language : '',
+      online: typeof nav.onLine === 'boolean' ? nav.onLine : null,
+      platform: typeof nav.platform === 'string' ? nav.platform : ''
+    };
+  }
+  function v8130RenderDevice(body) {
+    body.className = 'v29-app tester8130-app v8130-device';
+    var b = v8130BrowserDevice(), d = V8130.s.device.snapshot || {};
+    var rows = [
+      ['v8130_dev_cores', b.cores], ['v8130_dev_mem', b.deviceMemoryGB == null ? '' : b.deviceMemoryGB + ' GB'],
+      ['v8130_dev_screen', b.screen], ['v8130_dev_ratio', b.pixelRatio],
+      ['v8130_dev_lang', b.lang], ['v8130_dev_platform', b.platform],
+      ['v8130_dev_cpu', d.cpu], ['v8130_dev_physical_mem', d.memory],
+      ['v8130_dev_os', d.os], ['v8130_dev_ip', d.ip], ['v8130_dev_adapters', d.adapters ? d.adapters.join(', ') : '']
+    ];
+    var kv = rows.filter(function (r) { return V8130.s.flags['dev' + r[0].replace('v8130_dev_', '')] !== false || true; })
+      .map(function (r) {
+        return '<div class="v8130-kv"><span>' + v8130Esc(v8130T(r[0], null, r[0])) + '</span><b>' +
+          v8130Esc(r[1] == null || r[1] === '' ? '—' : r[1]) + '</b></div>';
+      }).join('');
+    body.innerHTML = v8130Head(v8130T('app_device8130', null, 'Device Reader'),
+      v8130T('v8130_device_d', null, 'Real browser and bridge data.'), 'DEVICES') +
+      v8130Section(v8130T('v8130_dev_browser', null, 'Browser APIs'), kv) +
+      '<div class="v8130-actions">' + v8130Btn('v8130ReadDevice', v8130T('v8130_dev_read', null, 'Read system info')) + '</div>' +
+      '<div class="v8130-note" id="v8130DeviceNote">' + v8130Esc(v8130T('v8130_dev_note', null, 'System info is read through the local bridge only.')) + '</div>';
+    var btn = body.querySelector('#v8130ReadDevice');
+    if (btn) btn.onclick = function () {
+      v8130Api('/api/local/run', { cmd: 'systeminfo' }, function (res) {
+        V8130.s.device.reads++; v8130Save();
+        var parsed = v8130ParseDevice(res);
+        V8130.s.device.snapshot = parsed; V8130.s.device.at = Date.now(); v8130Save();
+        var note = body.querySelector('#v8130DeviceNote');
+        if (note) note.textContent = res.ok ? (v8130T('v8130_dev_ok', { n: parsed.lines }, 'Read {n} lines.')) :
+          (v8130T('v8130_dev_fail', null, 'Bridge unavailable; browser data only.'));
+        v8130RenderDevice(body);
+      });
+    };
+  }
+
+  /* ---------------- Wi-Fi: user password, never persisted ---------------- */
+  function v8130ParseWifiList(raw) {
+    var text = String((raw && raw.stdout) || ''), out = [];
+    var re = /SSID\s*\d*\s*:\s*([^\r\n]+)/gi, m;
+    while ((m = re.exec(text)) !== null) {
+      var ssid = m[1].trim(); if (ssid && out.indexOf(ssid) < 0) out.push(ssid);
+    }
+    return out;
+  }
+  function v8130ParseWifiStatus(raw) {
+    var text = String((raw && raw.stdout) || ''), out = { ssid: '', signal: '', connected: false };
+    var s = text.match(/SSID\s*:\s*([^\r\n]+)/i); if (s) out.ssid = s[1].trim();
+    var sig = text.match(/Signal\s*\(%\)\s*:\s*(\d+)/i); if (sig) out.signal = sig[1] + '%';
+    out.connected = /State\s*:\s*connected/i.test(text);
+    return out;
+  }
+  function v8130WifiConnect(ssid, password, cb) {
+    if (!ssid || String(ssid).length > 32 || String(ssid).indexOf('"') >= 0) {
+      if (cb) cb({ ok: false, error: 'invalid SSID' }); return;
+    }
+    if (!password || String(password).length < 8 || String(password).length > 63) {
+      if (cb) cb({ ok: false, error: 'password must be 8-63 characters' }); return;
+    }
+    v8130Api('/api/wifi/connect', { ssid: String(ssid), password: String(password) }, function (res) {
+      if (res && res.ok) {
+        V8130.s.wifi.ssid = String(ssid);
+        V8130.s.wifi.connected = true;
+        V8130.s.wifi.connects++;
+        V8130.s.wifi.lastError = '';
+      } else if (res) {
+        V8130.s.wifi.connected = false;
+        V8130.s.wifi.lastError = String(res.error || 'connect failed');
+      }
+      v8130Save(); if (cb) cb(res);
+    });
+  }
+  function v8130RenderWifi(body) {
+    body.className = 'v29-app tester8130-app v8130-wifi';
+    var w = V8130.s.wifi;
+    body.innerHTML = v8130Head(v8130T('app_wifi8130', null, 'Wi-Fi Lab'),
+      v8130T('v8130_wifi_d', null, 'Real Wi-Fi through the local bridge.'), 'WIFI') +
+      v8130Section(v8130T('v8130_wifi_status', null, 'Connection'),
+        '<div class="v8130-kv"><span>' + v8130Esc(v8130T('v8130_wifi_ssid', null, 'SSID')) + '</span><b>' + v8130Esc(w.ssid || '—') + '</b></div>' +
+        '<div class="v8130-kv"><span>' + v8130Esc(v8130T('v8130_wifi_state', null, 'State')) + '</span><b>' +
+        v8130Esc(v8130T(w.connected ? 'v8130_wifi_on' : 'v8130_wifi_off', null, w.connected ? 'Connected' : 'Disconnected')) + '</b></div>' +
+        '<div class="v8130-kv"><span>' + v8130Esc(v8130T('v8130_wifi_error', null, 'Last error')) + '</span><b>' + v8130Esc(w.lastError || '—') + '</b></div>') +
+      v8130Section(v8130T('v8130_wifi_connect', null, 'Connect to a network'),
+        '<div class="v8130-form"><label>SSID <input id="v8130Ssid" maxlength="32" autocomplete="off"></label>' +
+        '<label>' + v8130Esc(v8130T('v8130_password', null, 'Password')) + ' <input id="v8130Pass" type="password" maxlength="63" autocomplete="new-password"></label>' +
+        '<div class="v8130-actions">' + v8130Btn('v8130WifiScan', v8130T('v8130_scan', null, 'Scan')) +
+        v8130Btn('v8130WifiJoin', v8130T('v8130_join', null, 'Connect')) +
+        v8130Btn('v8130WifiDrop', v8130T('v8130_disconnect', null, 'Disconnect')) + '</div>' +
+        '<div class="v8130-nets" id="v8130Nets"></div>' +
+        '<div class="v8130-note">' + v8130Esc(v8130T('v8130_wifi_privacy', null, 'Password is used once, never saved or logged.')) + '</div></div>');
+    var nets = body.querySelector('#v8130Nets');
+    var scan = function () {
+      v8130Api('/api/wifi/list', null, function (res) {
+        V8130.s.wifi.scans++; v8130Save();
+        var list = v8130ParseWifiList(res);
+        if (nets) nets.innerHTML = list.length
+          ? list.map(function (s) { return '<button type="button" class="v8130-net" data-v8130-ssid="' + v8130Esc(s) + '">' + v8130Esc(s) + '</button>'; }).join('')
+          : v8130Esc(v8130T('v8130_wifi_none', null, 'No networks found (bridge may be unavailable).'));
+        Array.prototype.forEach.call(nets.querySelectorAll('[data-v8130-ssid]'), function (el) {
+          el.onclick = function () { var i = body.querySelector('#v8130Ssid'); if (i) i.value = el.getAttribute('data-v8130-ssid'); };
+        });
+      });
+    };
+    var scanBtn = body.querySelector('#v8130WifiScan'); if (scanBtn) scanBtn.onclick = scan;
+    var join = body.querySelector('#v8130WifiJoin');
+    if (join) join.onclick = function () {
+      var ssid = (body.querySelector('#v8130Ssid') || {}).value;
+      var pass = (body.querySelector('#v8130Pass') || {}).value;
+      v8130WifiConnect(ssid, pass, function (res) {
+        v8130Toast(res && res.ok ? v8130T('v8130_wifi_joined', null, 'Connected.') : v8130T('v8130_wifi_failed', null, 'Connection failed.'));
+        v8130RenderWifi(body);
+      });
+    };
+    var drop = body.querySelector('#v8130WifiDrop');
+    if (drop) drop.onclick = function () {
+      v8130Api('/api/wifi/disconnect', {}, function (res) {
+        V8130.s.wifi.connected = false; v8130Save(); v8130RenderWifi(body);
+      });
+    };
+  }
+
+  /* ---------------- Network modes ---------------- */
+  function v8130SetMode(mode, cb) {
+    if (!V8130_MODES.some(function (m) { return m[0] === mode; })) return false;
+    V8130.net.mode = mode; V8130.s.net.mode = mode;
+    V8130.s.net.changes.unshift({ at: Date.now(), mode: mode });
+    V8130.s.net.changes = V8130.s.net.changes.slice(0, 40);
+    v8130Save();
+    v8130Api('/api/net/mode', { mode: mode }, function (res) { v8130Log('8130 network mode ' + mode); if (cb) cb(res); });
+    return true;
+  }
+  function v8130RenderNet(body) {
+    body.className = 'v29-app tester8130-app v8130-net';
+    var rows = V8130_MODES.map(function (m) {
+      return '<button type="button" class="v8130-mode' + (V8130.net.mode === m[0] ? ' on' : '') +
+        '" data-v8130-mode="' + m[0] + '"><b>' + v8130Esc(m[1]) + '</b><small>' +
+        v8130Esc(v8130T(m[2], null, m[2])) + '</small></button>';
+    }).join('');
+    body.innerHTML = v8130Head(v8130T('app_netmode8130', null, 'Network Modes'),
+      v8130T('v8130_net_d', null, 'Choose how the bridge reaches the network.'), 'NETWORK') +
+      v8130Section(v8130T('v8130_modes', null, 'Available modes'), '<div class="v8130-modes">' + rows + '</div>') +
+      '<div class="v8130-actions">' + v8130Btn('v8130NetProbe', v8130T('v8130_probe', null, 'Probe')) + '</div>' +
+      '<div class="v8130-note" id="v8130NetNote">' + v8130Esc(v8130T('v8130_net_current', { m: V8130.net.mode }, 'Current: {m}')) + '</div>';
+    Array.prototype.forEach.call(body.querySelectorAll('[data-v8130-mode]'), function (el) {
+      el.onclick = function () { v8130SetMode(el.getAttribute('data-v8130-mode')); v8130RenderNet(body); };
+    });
+    var probe = body.querySelector('#v8130NetProbe');
+    if (probe) probe.onclick = function () {
+      V8130.s.net.probes++; v8130Save();
+      v8130Api('/api/bridge/status', null, function (res) {
+        var note = body.querySelector('#v8130NetNote');
+        if (note) note.textContent = res && res.ok
+          ? (v8130T('v8130_net_ok', { ip: res.localIp || '-', mode: V8130.net.mode }, 'Online · {ip} · {mode}'))
+          : v8130T('v8130_net_fail', null, 'Bridge offline.');
+      });
+    };
+  }
+
+  /* ---------------- Super hub ---------------- */
+  function v8130RenderHub(body) {
+    body.className = 'v29-app tester8130-app v8130-hub';
+    var links = [['arcade8130', 'app_arcade8130'], ['device8130', 'app_device8130'],
+      ['wifi8130', 'app_wifi8130'], ['netmode8130', 'app_netmode8130']];
+    body.innerHTML = v8130Head(v8130T('app_superhub8130', null, '8130 Hub'),
+      v8130T('v8130_hub_d', null, 'Everything added in this build.'), 'SUPER') +
+      '<div class="v8130-links">' + links.map(function (p) {
+        return '<button type="button" class="v8130-link" data-v8130-open="' + p[0] + '">' +
+          v8130Esc(v8130T(p[1], null, p[0])) + '</button>';
+      }).join('') + '</div>' +
+      v8130Section(v8130T('v8130_audit', null, 'Audit'),
+        '<div class="v8130-kv"><span>' + v8130Esc(v8130T('v8130_flags_on', null, 'Flags on')) + '</span><b>' + v8130OnCount() + '/' + V8130_KEYS.length + '</b></div>' +
+        '<div class="v8130-kv"><span>' + v8130Esc(v8130T('v8130_plays', null, 'Games played')) + '</span><b>' + V8130.s.games.plays + '</b></div>' +
+        '<div class="v8130-kv"><span>' + v8130Esc(v8130T('v8130_wifi_connects', null, 'Wi-Fi connects')) + '</span><b>' + V8130.s.wifi.connects + '</b></div>' +
+        '<div class="v8130-kv"><span>' + v8130Esc(v8130T('v8130_net_mode', null, 'Network mode')) + '</span><b>' + v8130Esc(V8130.net.mode) + '</b></div>') +
+      '<div class="v8130-actions">' + v8130Btn('v8130Export', v8130T('v8130_export', null, 'Export audit')) + '</div>';
+    Array.prototype.forEach.call(body.querySelectorAll('[data-v8130-open]'), function (el) {
+      el.onclick = function () {
+        if (typeof AppWindows !== 'undefined' && AppWindows.open) AppWindows.open(el.getAttribute('data-v8130-open'));
+      };
+    });
+    var exp = body.querySelector('#v8130Export');
+    if (exp) exp.onclick = v8130Export;
+  }
+  function v8130FullAudit() {
+    return {
+      build: VTESTER8130.version,
+      flags: { enabled: v8130OnCount(), total: V8130_KEYS.length },
+      games: { plays: V8130.s.games.plays, scores: V8130.s.games.scores },
+      device: { reads: V8130.s.device.reads, snapshot: V8130.s.device.snapshot },
+      wifi: { ssid: V8130.s.wifi.ssid, connected: V8130.s.wifi.connected, scans: V8130.s.wifi.scans, connects: V8130.s.wifi.connects },
+      net: { mode: V8130.net.mode, changes: V8130.s.net.changes.length, probes: V8130.s.net.probes },
+      opens: V8130.s.audit.opens
+    };
+  }
+  function v8130Export() {
+    var a = v8130FullAudit();
+    v8130Log('8130 export: games=' + a.games.plays + ' wifi=' + a.wifi.connects + ' net=' + a.net.mode);
+    v8130Toast(v8130T('v8130_export_done', null, 'Audit exported to the debug log.'));
+    return a;
+  }
+
+  /* ---------------- Browser Wi-Fi injection ---------------- */
+  function v8130BrowserWifi(body, type) {
+    if (type !== 'browserx' && type !== 'edge' && type !== 'browser') return false;
+    if (!body || typeof body.insertAdjacentHTML !== 'function') return false;
+    var a = v8130FullAudit();
+    body.insertAdjacentHTML('afterbegin',
+      '<div class="v8130-bwifi"><span>' + v8130Esc(v8130T('v8130_bwifi', null, 'Wi-Fi')) + '</span>' +
+      '<b>' + v8130Esc(a.wifi.ssid || v8130T('v8130_wifi_off', null, 'Disconnected')) + '</b>' +
+      '<button type="button" id="v8130BwifiOpen">' + v8130Esc(v8130T('v8130_open', null, 'Open')) + '</button></div>');
+    var btn = body.querySelector('#v8130BwifiOpen');
+    if (btn) btn.onclick = function () {
+      if (typeof AppWindows !== 'undefined' && AppWindows.open) AppWindows.open('wifi8130');
+    };
+    return true;
+  }
+
+  var V8130_RENDER = {
+    arcade8130: v8130RenderArcade,
+    device8130: v8130RenderDevice,
+    wifi8130: v8130RenderWifi,
+    netmode8130: v8130RenderNet,
+    superhub8130: v8130RenderHub
+  };
+
+  /* ---------------- Hooks ---------------- */
+  if (typeof AppWindows !== 'undefined' && typeof AppWindows._renderContent === 'function') {
+    var v8130ContentOld = AppWindows._renderContent;
+    AppWindows._renderContent = function (win, type, opts) {
+      var out = v8130ContentOld.apply(this, arguments);
+      if (V8130_RENDER[type]) { v8130Note(type); return V8130_RENDER[type](win.querySelector('.win-body'), opts); }
+      if (v8130Flag('browserWifi') && win) v8130BrowserWifi(win.querySelector('.win-body'), type);
+      return out;
+    };
+    V8130.renderWrapper = true;
+  }
+  if (typeof V27 !== 'undefined') V27.types = V27.types.concat(VTESTER8130.types);
+  if (typeof V231_CATS !== 'undefined') {
+    V231_CATS.arcade8130 = 'entertainment';
+    V231_CATS.device8130 = 'system';
+    V231_CATS.wifi8130 = 'system';
+    V231_CATS.netmode8130 = 'system';
+    V231_CATS.superhub8130 = 'system';
+  }
+
+  var V8130_ARGS = ['arcade', 'deviceProbe', 'wifiScan', 'wifiStatus', 'wifiConnect', 'wifiDrop', 'netMode', 'netProbe'];
+  if (typeof C4_GROUPS !== 'undefined') {
+    C4_GROUPS.super8130 = V8130_ARGS.slice();
+    if (typeof C4_GROUP_LABEL !== 'undefined') C4_GROUP_LABEL.super8130 = 'c4_g_super8130';
+  }
+  if (typeof C4_ARGS !== 'undefined') {
+    V8130_ARGS.forEach(function (a) { if (C4_ARGS.indexOf(a) < 0) C4_ARGS.push(a); });
+  }
+  if (typeof t4123RunArg === 'function') {
+    var v8130ArgOld = t4123RunArg;
+    t4123RunArg = function (cmd, value) {
+      var c = String(cmd || '');
+      var apps = { arcade: 'arcade8130', deviceProbe: 'device8130', wifiScan: 'wifi8130', wifiStatus: 'wifi8130', netProbe: 'netmode8130' };
+      if (apps[c]) { if (typeof AppWindows !== 'undefined' && AppWindows.open) AppWindows.open(apps[c]); v8130Log('8130: opened ' + apps[c]); return; }
+      if (c === 'wifiConnect') { v8130WifiConnect(String(value || ''), String(arguments[2] || ''), function (r) { v8130Log('8130 wifi connect -> ' + (r && r.ok ? 'ok' : 'fail')); }); return; }
+      if (c === 'wifiDrop') { v8130Api('/api/wifi/disconnect', {}, function () { v8130Log('8130 wifi dropped'); }); return; }
+      if (c === 'netMode') { v8130SetMode(String(value || 'bridge')); return; }
+      return v8130ArgOld.apply(this, arguments);
+    };
+  }
+
+  /* ---------------- Boot & expose ---------------- */
+  v8130Load();
+  window.__simulator8130 = {
+    version: VTESTER8130.version,
+    release: VTESTER8130.release,
+    apps: VTESTER8130.types.slice(),
+    render: V8130_RENDER,
+    flags: { all: V8130_KEYS.slice(), groups: V8130_ORDER.slice(), is: v8130Flag, set: v8130SetFlag, count: v8130OnCount },
+    games: {
+      ids: V8130_GAMES.map(function (g) { return g[0]; }),
+      start: function (body, id) { v8130StartGame(body, id); },
+      scores: function () { return V8130.s.games.scores; },
+      plays: function () { return V8130.s.games.plays; }
+    },
+    device: { browser: v8130BrowserDevice, parse: v8130ParseDevice, snapshot: function () { return V8130.s.device.snapshot; }, reads: function () { return V8130.s.device.reads; } },
+    wifi: { parseList: v8130ParseWifiList, parseStatus: v8130ParseWifiStatus, connect: v8130WifiConnect, state: function () { return V8130.s.wifi; }, browserInject: v8130BrowserWifi },
+    net: { modes: V8130_MODES.map(function (m) { return m[0]; }), current: function () { return V8130.net.mode; }, set: v8130SetMode, changes: function () { return V8130.s.net.changes.slice(); } },
+    audit: v8130FullAudit,
+    export: v8130Export,
+    state: V8130
+  };
+
+/* ============================================================
+     Windows Simulator Tester 26330.8709 — Capture, AI Vision & Docs Edition
+     Ctrl+PrtSc screenshot, AI image reading with optional API key, a PowerShell
+     workspace, a simulated amazcn.com store and .ppt/.pptx/.doc/.docx/.csv/.svg
+     file support. Everything runs through local bridge endpoints.
+     ============================================================ */
+  var VTESTER8709 = {
+    version: '36.0.26330.8709',
+    release: 'Capture, AI Vision & Docs Edition',
+    types: ['capture8709', 'aivision8709', 'powershell8709', 'amazcn8709', 'files8709', 'superhub8709'],
+    key: 'win11_tester8709_state'
+  };
+
+  var V8709_GROUPS = {
+    capture: ['captureHotkey', 'captureStore', 'capturePreview'],
+    ai: ['aiImage', 'aiApiKey', 'aiVisionModel'],
+    shell: ['psCommands', 'psHistory', 'psBridge'],
+    shop: ['shopBrowse', 'shopCart', 'shopCheckout'],
+    docs: ['docPpt', 'docDoc', 'docCsv', 'docSvg']
+  };
+  var V8709_ORDER = ['capture', 'ai', 'shell', 'shop', 'docs'];
+  var V8709_DEFAULT = {};
+  V8709_ORDER.forEach(function (g) {
+    V8709_GROUPS[g].forEach(function (k) { V8709_DEFAULT[k] = true; });
+  });
+  var V8709_KEYS = Object.keys(V8709_DEFAULT);
+
+  var V8709_DOCS = [
+    ['.ppt', 'ppt', 'v8709_doc_ppt_d'], ['.pptx', 'pptx', 'v8709_doc_pptx_d'],
+    ['.doc', 'doc', 'v8709_doc_doc_d'], ['.docx', 'docx', 'v8709_doc_docx_d'],
+    ['.csv', 'csv', 'v8709_doc_csv_d'], ['.svg', 'svg', 'v8709_doc_svg_d']
+  ];
+  var V8709_SHOP = [
+    ['Surface Laptop 7', 7999, 'A1'], ['Wireless Mouse', 129, 'B2'],
+    ['4K Monitor', 2299, 'C3'], ['USB-C Hub', 249, 'D4'],
+    ['Mechanical Keyboard', 599, 'E5'], ['Noise-Cancel Headset', 899, 'F6']
+  ];
+
+  function v8709Blank() {
+    return {
+      flags: {},
+      capture: { shots: [], last: null, count: 0 },
+      ai: { key: '', endpoint: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini', images: [], runs: 0, lastAnswer: '' },
+      ps: { history: [], bridged: 0, last: '' },
+      shop: { cart: {}, orders: [], last: '' },
+      docs: { opened: [], last: '' },
+      audit: { opens: {} }
+    };
+  }
+  var V8709 = { s: v8709Blank(), psHooked: false, renderWrapper: false, keyHooked: false };
+
+  function v8709T(k, ctx, fallback, ctx2) {
+    var v = (typeof _t === 'function' ? _t(k) : '') || k;
+    if (fallback && v === k) v = fallback;
+    var data = (ctx && typeof ctx === 'object') ? ctx : ctx2;
+    if (data && typeof data === 'object') {
+      Object.keys(data).forEach(function (key) { v = String(v).split('{' + key + '}').join(String(data[key])); });
+    }
+    return v;
+  }
+  function v8709Esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function v8709Toast(msg) { if (typeof toast === 'function') { try { toast(msg); } catch (e) {} } }
+  function v8709Log(msg, kind) { if (typeof t4123Log === 'function') { try { t4123Log(msg, kind || 'ok'); } catch (e) {} } }
+  function v8709Flag(k) {
+    return Object.prototype.hasOwnProperty.call(V8709.s.flags, k) ? V8709.s.flags[k] === true : V8709_DEFAULT[k] === true;
+  }
+  function v8709SetFlag(k, on) {
+    if (V8709_KEYS.indexOf(k) < 0) return false;
+    V8709.s.flags[k] = !!on; v8709Save(); return true;
+  }
+  function v8709OnCount() { return V8709_KEYS.filter(v8709Flag).length; }
+  function v8709Save() { try { localStorage.setItem(VTESTER8709.key, JSON.stringify(V8709.s)); } catch (e) {} }
+  function v8709Load() {
+    V8709.s = v8709Blank();
+    V8709_KEYS.forEach(function (k) { V8709.s.flags[k] = true; });
+    try {
+      var raw = JSON.parse(localStorage.getItem(VTESTER8709.key) || '{}');
+      if (raw && typeof raw === 'object') {
+        V8709_KEYS.forEach(function (k) {
+          if (raw.flags && typeof raw.flags[k] === 'boolean') V8709.s.flags[k] = raw.flags[k];
+        });
+        if (raw.ai && typeof raw.ai === 'object') {
+          V8709.s.ai.key = String(raw.ai.key || '');
+          if (raw.ai.endpoint) V8709.s.ai.endpoint = String(raw.ai.endpoint);
+          if (raw.ai.model) V8709.s.ai.model = String(raw.ai.model);
+          V8709.s.ai.runs = Number(raw.ai.runs) || 0;
+        }
+        if (raw.ps && Array.isArray(raw.ps.history)) V8709.s.ps.history = raw.ps.history.slice(0, 60);
+        if (raw.shop && typeof raw.shop === 'object') {
+          if (raw.shop.cart && typeof raw.shop.cart === 'object') V8709.s.shop.cart = raw.shop.cart;
+          if (Array.isArray(raw.shop.orders)) V8709.s.shop.orders = raw.shop.orders.slice(0, 30);
+        }
+        if (raw.docs && Array.isArray(raw.docs.opened)) V8709.s.docs.opened = raw.docs.opened.slice(0, 40);
+      }
+    } catch (e) {}
+  }
+  function v8709Note(where) {
+    V8709.s.audit.opens[where] = (V8709.s.audit.opens[where] || 0) + 1; v8709Save();
+  }
+  function v8709Head(title, sub, tag) {
+    return '<div class="v8709-head"><div><h2>' + v8709Esc(title) + '</h2><p>' + v8709Esc(sub) +
+      '</p></div><span class="v8709-chip">' + v8709Esc(tag || '8709') + '</span></div>';
+  }
+  function v8709Section(title, inner) {
+    return '<section class="v8709-sec"><h3>' + v8709Esc(title) + '</h3>' + inner + '</section>';
+  }
+  function v8709Btn(id, label, cls) {
+    return '<button type="button" id="' + v8709Esc(id) + '" class="btn ' + (cls || '') + '">' + v8709Esc(label) + '</button>';
+  }
+  function v8709Api(path, data, cb) {
+    if (typeof fetch !== 'function') { if (cb) cb({ ok: false, error: 'no fetch' }); return; }
+    var opt = data ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : {};
+    try {
+      fetch(path, opt).then(function (r) { return r.json(); })
+        .then(function (j) { if (cb) cb(j); })
+        .catch(function (e) { if (cb) cb({ ok: false, error: String(e && e.message || e) }); });
+    } catch (e) { if (cb) cb({ ok: false, error: String(e && e.message || e) }); }
+  }
+
+  /* ---------------- Capture: Ctrl+PrtSc ---------------- */
+  function v8709Capture(cb) {
+    v8709Api('/api/capture/screen', {}, function (res) {
+      if (res && res.ok && res.dataUrl) {
+        V8709.s.capture.last = { at: Date.now(), bytes: res.bytes || 0, name: res.name || '' };
+        V8709.s.capture.count++;
+        V8709.s.capture.shots.unshift(V8709.s.capture.last);
+        V8709.s.capture.shots = V8709.s.capture.shots.slice(0, 20);
+        v8709Save(); v8709Log('8709 capture #' + V8709.s.capture.count);
+      }
+      if (cb) cb(res);
+    });
+  }
+  function v8709BindHotkey() {
+    if (V8709.keyHooked || typeof document === 'undefined' || !document.addEventListener) return false;
+    document.addEventListener('keydown', function (e) {
+      var isPrt = e.key === 'PrintScreen' || e.code === 'PrintScreen' || e.key === 'PrtSc';
+      if ((e.ctrlKey || e.metaKey) && isPrt) {
+        e.preventDefault();
+        v8709Capture(function (res) {
+          v8709Toast(res && res.ok ? v8709T('v8709_capture_done', null, 'Screenshot saved.') : v8709T('v8709_capture_fail', null, 'Capture unavailable.'));
+        });
+      }
+    }, true);
+    V8709.keyHooked = true;
+    return true;
+  }
+  function v8709RenderCapture(body) {
+    body.className = 'v29-app tester8709-app v8709-capture';
+    var c = V8709.s.capture;
+    var rows = c.shots.length ? c.shots.map(function (s) {
+      return '<div class="v8709-kv"><span>' + new Date(s.at).toLocaleString() + '</span><b>' + (s.bytes || 0) + ' B</b></div>';
+    }).join('') : v8709Esc(v8709T('v8709_no_shots', null, 'No screenshots yet.'));
+    body.innerHTML = v8709Head(v8709T('app_capture8709', null, 'Screenshot Studio'),
+      v8709T('v8709_capture_d', null, 'Press Ctrl+PrtSc anywhere in the simulator.'), 'CAPTURE') +
+      v8709Section(v8709T('v8709_capture_hotkey', null, 'Hotkey'),
+        '<div class="v8709-hotkey">Ctrl + PrtSc (SysRq)</div>' +
+        '<div class="v8709-actions">' + v8709Btn('v8709Shot', v8709T('v8709_take_shot', null, 'Take screenshot')) + '</div>') +
+      v8709Section(v8709T('v8709_capture_history', null, 'History'), rows) +
+      '<div class="v8709-note">' + v8709Esc(v8709T('v8709_capture_note', null, 'Real screen capture runs on the local bridge only.')) + '</div>';
+    var btn = body.querySelector('#v8709Shot');
+    if (btn) btn.onclick = function () {
+      v8709Capture(function (res) {
+        v8709Toast(res && res.ok ? v8709T('v8709_capture_done', null, 'Screenshot saved.') : v8709T('v8709_capture_fail', null, 'Capture unavailable.'));
+        v8709RenderCapture(body);
+      });
+    };
+  }
+
+  /* ---------------- AI vision + optional API key ---------------- */
+  function v8709MaskKey() {
+    var k = V8709.s.ai.key;
+    return k ? k.slice(0, 3) + '••••' + k.slice(-4) : v8709T('v8709_key_none', null, 'not set');
+  }
+  function v8709RenderAi(body) {
+    body.className = 'v29-app tester8709-app v8709-ai';
+    var a = V8709.s.ai;
+    body.innerHTML = v8709Head(v8709T('app_aivision8709', null, 'AI Vision'),
+      v8709T('v8709_ai_d', null, 'Read images locally or with your own API key.'), 'AI') +
+      v8709Section(v8709T('v8709_api_settings', null, 'API settings'),
+        '<div class="v8709-form"><label>API Key <input id="v8709Key" type="password" autocomplete="off" placeholder="sk-..."></label>' +
+        '<label>Endpoint <input id="v8709Endpoint" value="' + v8709Esc(a.endpoint) + '"></label>' +
+        '<label>Model <input id="v8709Model" value="' + v8709Esc(a.model) + '"></label>' +
+        '<div class="v8709-actions">' + v8709Btn('v8709SaveKey', v8709T('v8709_save', null, 'Save')) +
+        v8709Btn('v8709ClearKey', v8709T('v8709_clear', null, 'Clear key')) + '</div>' +
+        '<div class="v8709-note">' + v8709Esc(v8709T('v8709_key_note', null, 'Active key: {k}', { k: v8709MaskKey() })) + '</div></div>') +
+      v8709Section(v8709T('v8709_image_read', null, 'Read an image'),
+        '<div class="v8709-form"><label>' + v8709Esc(v8709T('v8709_prompt', null, 'Question')) +
+        ' <input id="v8709Prompt" placeholder="' + v8709Esc(v8709T('v8709_prompt_ph', null, 'What is in this image?')) + '"></label>' +
+        '<label>' + v8709Esc(v8709T('v8709_image_file', null, 'Image file')) + ' <input id="v8709Image" type="file" accept="image/*"></label>' +
+        '<canvas id="v8709Canvas" class="v8709-canvas" width="240" height="160"></canvas>' +
+        '<div class="v8709-actions">' + v8709Btn('v8709Analyze', v8709T('v8709_analyze', null, 'Analyze')) + '</div>' +
+        '<div class="v8709-answer" id="v8709Answer">' + v8709Esc(a.lastAnswer || v8709T('v8709_answer_ph', null, 'Answer will appear here.')) + '</div></div>');
+    var keyEl = body.querySelector('#v8709Key');
+    var saveBtn = body.querySelector('#v8709SaveKey');
+    if (saveBtn) saveBtn.onclick = function () {
+      a.key = (keyEl && keyEl.value || '').trim();
+      a.endpoint = (body.querySelector('#v8709Endpoint') || {}).value || a.endpoint;
+      a.model = (body.querySelector('#v8709Model') || {}).value || a.model;
+      v8709Save(); v8709Log('8709 api key ' + (a.key ? 'set' : 'cleared'));
+      v8709Toast(v8709T('v8709_saved', null, 'Saved.'));
+    };
+    var clearBtn = body.querySelector('#v8709ClearKey');
+    if (clearBtn) clearBtn.onclick = function () { a.key = ''; v8709Save(); v8709RenderAi(body); };
+    var fileEl = body.querySelector('#v8709Image');
+    var canvas = body.querySelector('#v8709Canvas');
+    if (fileEl) fileEl.onchange = function () {
+      var f = fileEl.files && fileEl.files[0]; if (!f || !canvas) return;
+      var ctx2 = canvas.getContext && canvas.getContext('2d');
+      if (!ctx2) return;
+      if (typeof createImageBitmap === 'function') {
+        createImageBitmap(f).then(function (bmp) {
+          ctx2.drawImage(bmp, 0, 0, canvas.width, canvas.height); a.images.unshift({ name: f.name, at: Date.now() });
+          a.images = a.images.slice(0, 12); v8709Save();
+        }).catch(function () {});
+      } else {
+        var reader = new FileReader();
+        reader.onload = function () {
+          var img = new Image(); img.onload = function () { ctx2.drawImage(img, 0, 0, canvas.width, canvas.height); };
+          img.src = String(reader.result);
+        };
+        reader.readAsDataURL(f);
+      }
+    };
+    var analyze = body.querySelector('#v8709Analyze');
+    if (analyze) analyze.onclick = function () {
+      var prompt = (body.querySelector('#v8709Prompt') || {}).value || v8709T('v8709_prompt_ph', null, 'What is in this image?');
+      var answer = body.querySelector('#v8709Answer');
+      a.runs++; v8709Save();
+      if (a.key && canvas && typeof canvas.toDataURL === 'function') {
+        v8709Api('/api/ai/vision', {
+          endpoint: a.endpoint, model: a.model, key: a.key,
+          image: canvas.toDataURL('image/jpeg', 0.7), prompt: prompt
+        }, function (res) {
+          a.lastAnswer = res && res.ok ? String(res.text || '') :
+            v8709T('v8709_ai_fail', null, 'API call failed; using local description.');
+          v8709Save(); if (answer) answer.textContent = a.lastAnswer;
+        });
+      } else {
+        a.lastAnswer = v8709T('v8709_ai_local', null, 'Local mode: image loaded ({n}). Add an API key for vision answers.', { n: a.images.length ? a.images[0].name : 'preview' });
+        v8709Save(); if (answer) answer.textContent = a.lastAnswer;
+      }
+    };
+  }
+
+  /* ---------------- PowerShell workspace ---------------- */
+  var V8709_PS = {
+    help: ['help', 'Get-Date', 'Get-ComputerInfo', 'Get-Process', 'Get-Wifi', 'echo'],
+    run: function (line) {
+      var raw = String(line || '').trim();
+      if (!raw) return { ok: true, text: '' };
+      V8709.s.ps.last = raw;
+      V8709.s.ps.history.unshift({ at: Date.now(), cmd: raw });
+      V8709.s.ps.history = V8709.s.ps.history.slice(0, 60);
+      var cmd = raw.split(/\s+/)[0].toLowerCase();
+      var out;
+      if (cmd === 'help' || cmd === '?') out = V8709_PS.help.join('\n');
+      else if (cmd === 'get-date') out = new Date().toString();
+      else if (cmd === 'echo') out = raw.slice(4).trim();
+      else if (cmd === 'get-computerinfo' || cmd === 'get-process' || cmd === 'get-wifi') {
+        V8709.s.ps.bridged++;
+        return { ok: true, bridged: true, cmd: cmd, text: v8709T('v8709_ps_bridge', null, 'Querying local bridge for {c}...', { c: cmd }) };
+      } else out = v8709T('v8709_ps_unknown', null, "Command '{c}' is not available in the simulator.", { c: cmd });
+      v8709Save();
+      return { ok: true, text: out };
+    }
+  };
+  function v8709RenderPs(body) {
+    body.className = 'v29-app tester8709-app v8709-ps';
+    var hist = V8709.s.ps.history.slice(0, 12).map(function (h) {
+      return '<div class="v8709-ps-line"><span>PS&gt;</span> ' + v8709Esc(h.cmd) + '</div>';
+    }).join('') || v8709Esc(v8709T('v8709_ps_empty', null, 'Type help to see commands.'));
+    body.innerHTML = v8709Head(v8709T('app_powershell8709', null, 'PowerShell'),
+      v8709T('v8709_ps_d', null, 'A safe command workspace with local bridge queries.'), 'POWERSHELL') +
+      v8709Section(v8709T('v8709_ps_terminal', null, 'Terminal'),
+        '<div class="v8709-terminal" id="v8709Term">' + hist + '</div>' +
+        '<div class="v8709-form"><input id="v8709Cmd" placeholder="PS&gt; help">' +
+        '<div class="v8709-actions">' + v8709Btn('v8709Run', v8709T('v8709_run', null, 'Run')) + '</div></div>') +
+      '<div class="v8709-note">' + v8709Esc(v8709T('v8709_ps_note', null, 'Only fixed, read-only commands are forwarded to the bridge.')) + '</div>';
+    var run = function () {
+      var input = body.querySelector('#v8709Cmd'), term = body.querySelector('#v8709Term');
+      var line = input && input.value; if (!line) return;
+      var r = V8709_PS.run(line);
+      if (input) input.value = '';
+      if (term) term.innerHTML += '<div class="v8709-ps-line"><span>PS&gt;</span> ' + v8709Esc(line) + '</div>' +
+        '<pre class="v8709-ps-out">' + v8709Esc(r.text) + '</pre>';
+      if (r.bridged) {
+        var path = r.cmd === 'get-wifi' ? '/api/wifi/status' : '/api/local/run';
+        var payload = r.cmd === 'get-wifi' ? null : { cmd: 'systeminfo' };
+        if (r.cmd === 'get-process') payload = { cmd: 'tasklist' };
+        v8709Api(path, payload, function (res) {
+          if (term && res) term.innerHTML += '<pre class="v8709-ps-out">' +
+            v8709Esc(String(res.stdout || res.error || JSON.stringify(res)).slice(0, 1200)) + '</pre>';
+        });
+      }
+    };
+    var btn = body.querySelector('#v8709Run'); if (btn) btn.onclick = run;
+    var input = body.querySelector('#v8709Cmd');
+    if (input) input.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); run(); } };
+  }
+
+  /* ---------------- amazcn.com store ---------------- */
+  function v8709CartCount() {
+    return Object.keys(V8709.s.shop.cart).reduce(function (a, k) { return a + (Number(V8709.s.shop.cart[k]) || 0); }, 0);
+  }
+  function v8709RenderShop(body) {
+    body.className = 'v29-app tester8709-app v8709-shop';
+    var items = V8709_SHOP.map(function (p) {
+      var qty = V8709.s.shop.cart[p[2]] || 0;
+      return '<div class="v8709-product"><div class="v8709-art">' + v8709Esc(p[2]) + '</div>' +
+        '<b>' + v8709Esc(p[0]) + '</b><span>¥' + p[1] + '</span>' +
+        '<div class="v8709-actions">' + v8709Btn('v8709Add_' + p[2], v8709T('v8709_add', null, 'Add') + (qty ? ' (' + qty + ')' : '')) + '</div></div>';
+    }).join('');
+    body.innerHTML = '<div class="v8709-browser-bar"><span>amazcn.com</span><b>' +
+      v8709T('v8709_cart', null, 'Cart') + ': ' + v8709CartCount() + '</b></div>' +
+      v8709Head('amazcn.com', v8709T('v8709_shop_d', null, 'A simulated shopping site - no real purchases.'), 'SHOP') +
+      v8709Section(v8709T('v8709_products', null, 'Products'), '<div class="v8709-products">' + items + '</div>') +
+      v8709Section(v8709T('v8709_checkout', null, 'Checkout'),
+        '<div class="v8709-kv"><span>' + v8709Esc(v8709T('v8709_orders', null, 'Orders placed')) + '</span><b>' + V8709.s.shop.orders.length + '</b></div>' +
+        '<div class="v8709-actions">' + v8709Btn('v8709Checkout', v8709T('v8709_checkout_btn', null, 'Place order')) +
+        v8709Btn('v8709ClearCart', v8709T('v8709_clear_cart', null, 'Clear cart')) + '</div>');
+    V8709_SHOP.forEach(function (p) {
+      var btn = body.querySelector('#v8709Add_' + p[2]);
+      if (btn) btn.onclick = function () {
+        V8709.s.shop.cart[p[2]] = (V8709.s.shop.cart[p[2]] || 0) + 1;
+        V8709.s.shop.last = p[0]; v8709Save(); v8709RenderShop(body);
+      };
+    });
+    var co = body.querySelector('#v8709Checkout');
+    if (co) co.onclick = function () {
+      var count = v8709CartCount(); if (!count) { v8709Toast(v8709T('v8709_empty_cart', null, 'Cart is empty.')); return; }
+      var total = Object.keys(V8709.s.shop.cart).reduce(function (sum, key) {
+        var item = V8709_SHOP.filter(function (p) { return p[2] === key; })[0];
+        return sum + (item ? item[1] * V8709.s.shop.cart[key] : 0);
+      }, 0);
+      var order = { at: Date.now(), items: V8709.s.shop.cart, total: total, id: 'AMZ-' + Date.now().toString().slice(-8) };
+      V8709.s.shop.orders.unshift(order); V8709.s.shop.cart = {}; v8709Save();
+      v8709Toast(v8709T('v8709_order_done', { id: order.id }, 'Order {id} placed.'));
+      v8709RenderShop(body);
+    };
+    var cc = body.querySelector('#v8709ClearCart');
+    if (cc) cc.onclick = function () { V8709.s.shop.cart = {}; v8709Save(); v8709RenderShop(body); };
+  }
+
+  /* ---------------- File support ---------------- */
+  function v8709Ext(name) {
+    var m = String(name || '').toLowerCase().match(/\.[a-z0-9]+$/); return m ? m[0] : '';
+  }
+  function v8709Supported(name) {
+    return V8709_DOCS.some(function (d) { return d[0] === v8709Ext(name); });
+  }
+  function v8709RenderFiles(body) {
+    body.className = 'v29-app tester8709-app v8709-files';
+    var types = V8709_DOCS.map(function (d) {
+      return '<div class="v8709-doctype"><b>' + d[0] + '</b><span>' + v8709Esc(v8709T(d[2], null, d[1])) + '</span></div>';
+    }).join('');
+    var opened = V8709.s.docs.opened.slice(0, 8).map(function (n) {
+      return '<div class="v8709-kv"><span>' + v8709Esc(n) + '</span><b>✓</b></div>';
+    }).join('') || v8709Esc(v8709T('v8709_docs_none', null, 'No files opened yet.'));
+    body.innerHTML = v8709Head(v8709T('app_files8709', null, 'Document Viewer'),
+      v8709T('v8709_docs_d', null, 'PPT, DOC, CSV and SVG previews through the local bridge.'), 'DOCS') +
+      v8709Section(v8709T('v8709_supported', null, 'Supported formats'), '<div class="v8709-doctypes">' + types + '</div>') +
+      v8709Section(v8709T('v8709_open_file', null, 'Open a file'),
+        '<div class="v8709-form"><label>' + v8709Esc(v8709T('v8709_file_path', null, 'File path')) +
+        ' <input id="v8709Path" placeholder="C:\\Users\\...\\report.docx"></label>' +
+        '<div class="v8709-actions">' + v8709Btn('v8709Open', v8709T('v8709_open', null, 'Open')) + '</div>' +
+        '<pre class="v8709-docout" id="v8709DocOut">' + v8709Esc(v8709T('v8709_docs_ph', null, 'Preview will appear here.')) + '</pre></div>') +
+      v8709Section(v8709T('v8709_recent_docs', null, 'Recently opened'), opened);
+    var btn = body.querySelector('#v8709Open');
+    if (btn) btn.onclick = function () {
+      var path = (body.querySelector('#v8709Path') || {}).value || '';
+      if (!v8709Supported(path)) { v8709Toast(v8709T('v8709_unsupported', null, 'Unsupported file type.')); return; }
+      v8709Api('/api/file/preview', { path: path }, function (res) {
+        V8709.s.docs.opened.unshift(path); V8709.s.docs.last = path;
+        V8709.s.docs.opened = V8709.s.docs.opened.slice(0, 40); v8709Save();
+        var out = body.querySelector('#v8709DocOut');
+        if (out) out.textContent = res && res.ok ? String(res.text || '').slice(0, 4000) :
+          v8709T('v8709_doc_fail', null, 'Preview failed: {e}', { e: res && res.error || 'unknown' });
+      });
+    };
+  }
+
+  /* ---------------- Super hub ---------------- */
+  function v8709FullAudit() {
+    return {
+      build: VTESTER8709.version,
+      flags: { enabled: v8709OnCount(), total: V8709_KEYS.length },
+      capture: { count: V8709.s.capture.count, hotkey: V8709.keyHooked },
+      ai: { runs: V8709.s.ai.runs, hasKey: !!V8709.s.ai.key, images: V8709.s.ai.images.length },
+      ps: { commands: V8709.s.ps.history.length, bridged: V8709.s.ps.bridged },
+      shop: { cart: v8709CartCount(), orders: V8709.s.shop.orders.length },
+      docs: { opened: V8709.s.docs.opened.length },
+      opens: V8709.s.audit.opens
+    };
+  }
+  function v8709Export() {
+    var a = v8709FullAudit();
+    v8709Log('8709 export: captures=' + a.capture.count + ' ai=' + a.ai.runs + ' ps=' + a.ps.commands + ' orders=' + a.shop.orders);
+    v8709Toast(v8709T('v8709_export_done', null, 'Audit exported to the debug log.'));
+    return a;
+  }
+  function v8709RenderHub(body) {
+    body.className = 'v29-app tester8709-app v8709-hub';
+    var links = [['capture8709', 'app_capture8709'], ['aivision8709', 'app_aivision8709'],
+      ['powershell8709', 'app_powershell8709'], ['amazcn8709', 'app_amazcn8709'], ['files8709', 'app_files8709']];
+    body.innerHTML = v8709Head(v8709T('app_superhub8709', null, '8709 Hub'),
+      v8709T('v8709_hub_d', null, 'Everything added in this build.'), 'SUPER') +
+      '<div class="v8709-links">' + links.map(function (p) {
+        return '<button type="button" class="v8709-link" data-v8709-open="' + p[0] + '">' + v8709Esc(v8709T(p[1], null, p[0])) + '</button>';
+      }).join('') + '</div>' +
+      v8709Section(v8709T('v8709_audit', null, 'Live audit'),
+        '<div class="v8709-kv"><span>' + v8709Esc(v8709T('v8709_flags_on', null, 'Flags on')) + '</span><b>' + v8709OnCount() + '/' + V8709_KEYS.length + '</b></div>' +
+        '<div class="v8709-kv"><span>' + v8709Esc(v8709T('v8709_captures', null, 'Screenshots')) + '</span><b>' + V8709.s.capture.count + '</b></div>' +
+        '<div class="v8709-kv"><span>' + v8709Esc(v8709T('v8709_orders', null, 'Orders placed')) + '</span><b>' + V8709.s.shop.orders.length + '</b></div>') +
+      '<div class="v8709-actions">' + v8709Btn('v8709Export', v8709T('v8709_export', null, 'Export audit')) + '</div>';
+    Array.prototype.forEach.call(body.querySelectorAll('[data-v8709-open]'), function (el) {
+      el.onclick = function () { if (typeof AppWindows !== 'undefined' && AppWindows.open) AppWindows.open(el.getAttribute('data-v8709-open')); };
+    });
+    var exp = body.querySelector('#v8709Export');
+    if (exp) exp.onclick = v8709Export;
+  }
+
+  var V8709_RENDER = {
+    capture8709: v8709RenderCapture, aivision8709: v8709RenderAi,
+    powershell8709: v8709RenderPs, amazcn8709: v8709RenderShop,
+    files8709: v8709RenderFiles, superhub8709: v8709RenderHub
+  };
+
+  /* ---------------- Hooks ---------------- */
+  if (typeof AppWindows !== 'undefined' && typeof AppWindows._renderContent === 'function') {
+    var v8709ContentOld = AppWindows._renderContent;
+    AppWindows._renderContent = function (win, type, opts) {
+      var out = v8709ContentOld.apply(this, arguments);
+      if (V8709_RENDER[type]) { v8709Note(type); return V8709_RENDER[type](win.querySelector('.win-body'), opts); }
+      return out;
+    };
+    V8709.renderWrapper = true;
+  }
+  if (typeof V27 !== 'undefined') V27.types = V27.types.concat(VTESTER8709.types);
+  if (typeof V231_CATS !== 'undefined') {
+    V231_CATS.capture8709 = 'system'; V231_CATS.aivision8709 = 'productivity';
+    V231_CATS.powershell8709 = 'system'; V231_CATS.amazcn8709 = 'entertainment';
+    V231_CATS.files8709 = 'system'; V231_CATS.superhub8709 = 'system';
+  }
+
+  var V8709_ARGS = ['capture', 'captureProbe', 'aiVision', 'aiKey', 'psRun', 'shopOpen', 'filePreview', 'audit8709'];
+  if (typeof C4_GROUPS !== 'undefined') {
+    C4_GROUPS.super8709 = V8709_ARGS.slice();
+    if (typeof C4_GROUP_LABEL !== 'undefined') C4_GROUP_LABEL.super8709 = 'c4_g_super8709';
+  }
+  if (typeof C4_ARGS !== 'undefined') {
+    V8709_ARGS.forEach(function (a) { if (C4_ARGS.indexOf(a) < 0) C4_ARGS.push(a); });
+  }
+  if (typeof t4123RunArg === 'function') {
+    var v8709ArgOld = t4123RunArg;
+    t4123RunArg = function (cmd, value) {
+      var c = String(cmd || '');
+      var apps = { capture: 'capture8709', captureProbe: 'capture8709', aiVision: 'aivision8709', aiKey: 'aivision8709', psRun: 'powershell8709', shopOpen: 'amazcn8709', filePreview: 'files8709' };
+      if (apps[c]) { if (typeof AppWindows !== 'undefined' && AppWindows.open) AppWindows.open(apps[c]); v8709Log('8709: opened ' + apps[c]); return; }
+      if (c === 'capture') { v8709Capture(function () {}); return; }
+      if (c === 'psRun') { var r = V8709_PS.run(String(value || 'help')); v8709Log('8709 ps: ' + String(r.text).slice(0, 80)); return; }
+      if (c === 'audit8709') { var a = v8709FullAudit(); v8709Log('8709 audit: capture=' + a.capture.count + ' ai=' + a.ai.runs + ' ps=' + a.ps.commands); return; }
+      return v8709ArgOld.apply(this, arguments);
+    };
+  }
+
+  /* ---------------- Boot & expose ---------------- */
+  v8709Load();
+  v8709BindHotkey();
+  window.__simulator8709 = {
+    version: VTESTER8709.version,
+    release: VTESTER8709.release,
+    apps: VTESTER8709.types.slice(),
+    render: V8709_RENDER,
+    flags: { all: V8709_KEYS.slice(), groups: V8709_ORDER.slice(), is: v8709Flag, set: v8709SetFlag, count: v8709OnCount },
+    capture: { take: v8709Capture, bindHotkey: v8709BindHotkey, history: function () { return V8709.s.capture.shots.slice(); }, count: function () { return V8709.s.capture.count; } },
+    ai: { setKey: function (k) { V8709.s.ai.key = String(k || ''); v8709Save(); }, hasKey: function () { return !!V8709.s.ai.key; }, runs: function () { return V8709.s.ai.runs; }, images: function () { return V8709.s.ai.images.slice(); } },
+    ps: { run: function (line) { return V8709_PS.run(line); }, history: function () { return V8709.s.ps.history.slice(); }, commands: V8709_PS.help.slice() },
+    shop: { products: V8709_SHOP.map(function (p) { return p[0]; }), add: function (id) { if (V8709_SHOP.some(function (p) { return p[2] === id; })) { V8709.s.shop.cart[id] = (V8709.s.shop.cart[id] || 0) + 1; v8709Save(); return true; } return false; }, cartCount: v8709CartCount, orders: function () { return V8709.s.shop.orders.slice(); } },
+    docs: { supported: v8709Supported, ext: v8709Ext, formats: V8709_DOCS.map(function (d) { return d[0]; }), opened: function () { return V8709.s.docs.opened.slice(); } },
+    audit: v8709FullAudit,
+    export: v8709Export,
+    state: V8709
+  };
+
+/* ============================================================
+     Windows Simulator Tester 26330.9876 — Phone Link Final Edition
+     USB / ADB phone discovery, whitelisted on-device file reading and a
+     clearly-labelled simulated charging desk. All device access goes
+     through the localhost bridge; no arbitrary shell arguments are sent.
+     ============================================================ */
+  var VTESTER9876 = {
+    version: '36.0.26330.9876',
+    release: 'Phone Link Final Edition',
+    types: ['phonelink9876', 'phonedata9876', 'phonecharge9876', 'superhub9876'],
+    key: 'win11_tester9876_state'
+  };
+
+  var V9876_GROUPS = {
+    link: ['usbScan', 'adbBridge', 'deviceMask'],
+    data: ['mediaRead', 'docRead', 'localSave'],
+    charge: ['batteryRead', 'chargeSwitch', 'chargeLog']
+  };
+  var V9876_ORDER = ['link', 'data', 'charge'];
+  var V9876_DEFAULT = {};
+  V9876_ORDER.forEach(function (g) {
+    V9876_GROUPS[g].forEach(function (k) { V9876_DEFAULT[k] = true; });
+  });
+  var V9876_KEYS = Object.keys(V9876_DEFAULT);
+
+  var V9876_DIRS = [
+    ['/sdcard/DCIM/', 'v9876_dir_dcim', 'DCIM'],
+    ['/sdcard/Download/', 'v9876_dir_download', 'Download'],
+    ['/sdcard/Documents/', 'v9876_dir_documents', 'Documents'],
+    ['/sdcard/Pictures/', 'v9876_dir_pictures', 'Pictures']
+  ];
+  var V9876_TEXT_EXT = ['.txt', '.md', '.csv', '.json', '.log', '.xml'];
+  var V9876_ARGS = ['phoneScan', 'phoneStatus', 'phoneFiles', 'phoneRead',
+                    'phoneCharge', 'chargeProbe', 'dataSync', 'audit9876'];
+
+  function v9876Blank() {
+    return {
+      flags: {},
+      devices: [], selected: '', scans: 0, lastScan: 0,
+      files: [], currentDir: '/sdcard/DCIM/',
+      read: { path: '', text: '' },
+      charge: { on: false, level: 0, status: 'unknown', log: [] },
+      audit: { opens: {}, reads: 0, charges: 0, files: 0 }
+    };
+  }
+  var V9876 = { s: v9876Blank(), renderWrapper: false };
+
+  function v9876T(k, fallback, ctx) {
+    var v = (typeof _t === 'function' ? _t(k) : '') || k;
+    if (fallback && v === k) v = fallback;
+    if (ctx && typeof ctx === 'object') {
+      Object.keys(ctx).forEach(function (key) {
+        v = String(v).split('{' + key + '}').join(String(ctx[key]));
+      });
+    }
+    return v;
+  }
+  function v9876Esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function v9876Toast(msg) { if (typeof toast === 'function') { try { toast(msg); } catch (e) {} } }
+  function v9876Log(msg, kind) { if (typeof t4123Log === 'function') { try { t4123Log(msg, kind || 'ok'); } catch (e) {} } }
+  function v9876Flag(k) {
+    return Object.prototype.hasOwnProperty.call(V9876.s.flags, k) ? V9876.s.flags[k] === true : V9876_DEFAULT[k] === true;
+  }
+  function v9876SetFlag(k, on) {
+    if (V9876_KEYS.indexOf(k) < 0) return false;
+    V9876.s.flags[k] = !!on; v9876Save(); return true;
+  }
+  function v9876OnCount() { return V9876_KEYS.filter(v9876Flag).length; }
+  function v9876Save() { try { localStorage.setItem(VTESTER9876.key, JSON.stringify(V9876.s)); } catch (e) {} }
+  function v9876Load() {
+    V9876.s = v9876Blank();
+    V9876_KEYS.forEach(function (k) { V9876.s.flags[k] = true; });
+    try {
+      var raw = JSON.parse(localStorage.getItem(VTESTER9876.key) || '{}');
+      if (raw && typeof raw === 'object') {
+        V9876_KEYS.forEach(function (k) {
+          if (raw.flags && typeof raw.flags[k] === 'boolean') V9876.s.flags[k] = raw.flags[k];
+        });
+        if (Array.isArray(raw.devices)) V9876.s.devices = raw.devices.slice(0, 12);
+        if (raw.selected) V9876.s.selected = String(raw.selected);
+        if (typeof raw.scans === 'number') V9876.s.scans = raw.scans;
+        if (raw.currentDir) V9876.s.currentDir = String(raw.currentDir);
+        if (raw.read && typeof raw.read === 'object') {
+          V9876.s.read.path = String(raw.read.path || '');
+          V9876.s.read.text = String(raw.read.text || '').slice(0, 20000);
+        }
+        if (raw.charge && typeof raw.charge === 'object') {
+          V9876.s.charge.on = !!raw.charge.on;
+          V9876.s.charge.level = Number(raw.charge.level) || 0;
+          if (Array.isArray(raw.charge.log)) V9876.s.charge.log = raw.charge.log.slice(0, 30);
+        }
+      }
+    } catch (e) {}
+  }
+  function v9876Note(where) {
+    V9876.s.audit.opens[where] = (V9876.s.audit.opens[where] || 0) + 1; v9876Save();
+  }
+  function v9876Head(title, sub, tag) {
+    return '<div class="v9876-head"><div><h2>' + v9876Esc(title) + '</h2><p>' + v9876Esc(sub) +
+      '</p></div><span class="v9876-chip">' + v9876Esc(tag || '9876') + '</span></div>';
+  }
+  function v9876Section(title, inner) {
+    return '<section class="v9876-sec"><h3>' + v9876Esc(title) + '</h3>' + inner + '</section>';
+  }
+  function v9876Btn(id, label, cls) {
+    return '<button type="button" id="' + v9876Esc(id) + '" class="btn ' + (cls || '') + '">' + v9876Esc(label) + '</button>';
+  }
+  function v9876Api(path, data, cb) {
+    if (typeof fetch !== 'function') { if (cb) cb({ ok: false, error: 'no fetch' }); return; }
+    var opt = data ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : {};
+    try {
+      fetch(path, opt).then(function (r) { return r.json(); })
+        .then(function (j) { if (cb) cb(j); })
+        .catch(function (e) { if (cb) cb({ ok: false, error: String(e && e.message || e) }); });
+    } catch (e) { if (cb) cb({ ok: false, error: String(e && e.message || e) }); }
+  }
+  function v9876DeviceId(d) { return d && (d.token || d.serial) || ''; }
+  function v9876Selected() {
+    var d = V9876.s.devices.filter(function (x) { return v9876DeviceId(x) === V9876.s.selected; })[0];
+    if (d) return v9876DeviceId(d);
+    return V9876.s.devices.length ? v9876DeviceId(V9876.s.devices[0]) : '';
+  }
+  function v9876SelectedMask() {
+    var d = V9876.s.devices.filter(function (x) { return v9876DeviceId(x) === v9876Selected(); })[0];
+    return d ? (d.masked || d.serial || '') : '';
+  }
+  function v9876Bar(level) {
+    var n = Math.max(0, Math.min(100, Number(level) || 0));
+    return '<div class="v9876-battery"><i style="width:' + n + '%"></i><span>' + n + '%</span></div>';
+  }
+  function v9876LogCharge(text) {
+    V9876.s.charge.log.unshift({ at: Date.now(), text: String(text).slice(0, 160) });
+    V9876.s.charge.log = V9876.s.charge.log.slice(0, 30);
+  }
+
+  /* ---------------- USB / ADB device discovery ---------------- */
+  function v9876Scan(cb) {
+    v9876Api('/api/phone/list', null, function (res) {
+      if (res && res.ok && Array.isArray(res.devices)) {
+        V9876.s.devices = res.devices.slice(0, 12);
+        V9876.s.scans++;
+        V9876.s.lastScan = Date.now();
+        if (!V9876.s.selected || !V9876.s.devices.some(function (d) { return v9876DeviceId(d) === V9876.s.selected; })) {
+          V9876.s.selected = V9876.s.devices.length ? v9876DeviceId(V9876.s.devices[0]) : '';
+        }
+        v9876Save(); v9876Log('9876 scan: ' + V9876.s.devices.length + ' phone(s) via ' + (res.adb ? 'ADB+WMI' : 'WMI'));
+      }
+      if (cb) cb(res);
+    });
+  }
+  function v9876Status(cb) {
+    var serial = v9876Selected();
+    if (!serial) { if (cb) cb({ ok: false, error: 'no device' }); return; }
+    v9876Api('/api/phone/status', { token: serial }, function (res) {
+      if (res && res.ok) {
+        V9876.s.charge.level = Number(res.level) || 0;
+        V9876.s.charge.status = String(res.status || 'unknown');
+        v9876Save();
+      }
+      if (cb) cb(res);
+    });
+  }
+
+  /* ---------------- On-device file reading ---------------- */
+  function v9876Files(dir, cb) {
+    var target = dir || V9876.s.currentDir;
+    if (V9876_DIRS.every(function (d) { return d[0] !== target; })) target = V9876.s.currentDir;
+    v9876Api('/api/phone/files', { token: v9876Selected(), dir: target }, function (res) {
+      if (res && res.ok && Array.isArray(res.items)) {
+        V9876.s.currentDir = target;
+        V9876.s.files = res.items.slice(0, 80);
+        V9876.s.audit.files += res.items.length;
+        v9876Save();
+      }
+      if (cb) cb(res);
+    });
+  }
+  function v9876Read(path, cb) {
+    var clean = String(path || '');
+    var ext = (clean.toLowerCase().match(/\.[a-z0-9]+$/) || [''])[0];
+    if (V9876_TEXT_EXT.indexOf(ext) < 0) {
+      if (cb) cb({ ok: false, error: 'unsupported phone file type' });
+      return;
+    }
+    v9876Api('/api/phone/read', { token: v9876Selected(), path: clean }, function (res) {
+      if (res && res.ok) {
+        V9876.s.read.path = clean;
+        V9876.s.read.text = String(res.text || '').slice(0, 20000);
+        V9876.s.audit.reads++;
+        v9876Save();
+      }
+      if (cb) cb(res);
+    });
+  }
+  function v9876Charge(on, cb) {
+    v9876Api('/api/phone/charge', { token: v9876Selected(), on: !!on }, function (res) {
+      if (res && res.ok) {
+        V9876.s.charge.on = !!res.on;
+        V9876.s.audit.charges++;
+        v9876LogCharge(v9876T('v9876_charge_log', 'Charging {state} (simulated)', { state: res.on ? 'ON' : 'OFF' }));
+        v9876Save();
+      }
+      if (cb) cb(res);
+    });
+  }
+
+  /* ---------------- Views ---------------- */
+  function v9876RenderLink(body) {
+    body.className = 'v29-app tester9876-app v9876-link';
+    var cards = V9876.s.devices.length ? V9876.s.devices.map(function (d) {
+      var id = v9876DeviceId(d);
+      var on = id === v9876Selected();
+      return '<button type="button" class="v9876-device' + (on ? ' on' : '') + '" data-v9876-serial="' + v9876Esc(id) + '">' +
+        '<span class="v9876-dot"></span><b>' + v9876Esc(d.name || 'Phone') + '</b>' +
+        '<small>' + v9876Esc(d.masked || d.serial || '') + '</small>' +
+        '<em>' + v9876Esc(d.via || (d.adb ? 'ADB' : 'USB')) + '</em></button>';
+    }).join('') : '<div class="v9876-empty">' + v9876Esc(v9876T('v9876_no_devices', null, 'No phone found. Connect a device and scan again.')) + '</div>';
+    body.innerHTML = v9876Head(v9876T('app_phonelink9876', null, 'Phone Link'),
+      v9876T('v9876_link_d', null, 'Real USB / ADB discovery through the local bridge.'), 'PHONE') +
+      v9876Section(v9876T('v9876_devices', null, 'Connected phones'),
+        '<div class="v9876-devices">' + cards + '</div>' +
+        '<div class="v9876-actions">' + v9876Btn('v9876ScanBtn', v9876T('v9876_scan', null, 'Scan devices')) +
+        v9876Btn('v9876StatusBtn', v9876T('v9876_status', null, 'Read status')) + '</div>' +
+        '<div class="v9876-kv"><span>' + v9876Esc(v9876T('v9876_scans', null, 'Scans')) + '</span><b>' + V9876.s.scans + '</b></div>') +
+      v9876Section(v9876T('v9876_selected', null, 'Selected device'),
+        v9876Bar(V9876.s.charge.level) +
+        '<div class="v9876-kv"><span>' + v9876Esc(v9876T('v9876_serial', null, 'Serial')) + '</span><b>' + v9876Esc(v9876SelectedMask() || '-') + '</b></div>' +
+        '<div class="v9876-kv"><span>' + v9876Esc(v9876T('v9876_status_label', null, 'Battery status')) + '</span><b>' + v9876Esc(V9876.s.charge.status) + '</b></div>') +
+      '<div class="v9876-note">' + v9876Esc(v9876T('v9876_privacy', null, 'Serial numbers are masked in logs; no phone data leaves this machine.')) + '</div>';
+    var scan = body.querySelector('#v9876ScanBtn');
+    if (scan) scan.onclick = function () {
+      v9876Scan(function (res) {
+        v9876Toast(res && res.ok ? v9876T('v9876_scan_done', { n: res.devices.length }, 'Found {n} phone(s).') :
+          v9876T('v9876_scan_fail', null, 'Bridge unavailable.'));
+        v9876RenderLink(body);
+      });
+    };
+    var st = body.querySelector('#v9876StatusBtn');
+    if (st) st.onclick = function () {
+      v9876Status(function (res) {
+        v9876Toast(res && res.ok ? v9876T('v9876_status_done', null, 'Battery status read.') :
+          v9876T('v9876_status_fail', null, 'Select a device first.'));
+        v9876RenderLink(body);
+      });
+    };
+    Array.prototype.forEach.call(body.querySelectorAll('[data-v9876-serial]'), function (el) {
+      el.onclick = function () { V9876.s.selected = el.getAttribute('data-v9876-serial') || ''; v9876Save(); v9876RenderLink(body); };
+    });
+  }
+
+  function v9876RenderData(body) {
+    body.className = 'v29-app tester9876-app v9876-data';
+    var dirs = V9876_DIRS.map(function (d) {
+      return '<button type="button" class="v9876-dir' + (V9876.s.currentDir === d[0] ? ' on' : '') +
+        '" data-v9876-dir="' + d[0] + '">' + v9876Esc(v9876T(d[1], null, d[2])) + '</button>';
+    }).join('');
+    var rows = V9876.s.files.length ? V9876.s.files.map(function (f) {
+      var readable = V9876_TEXT_EXT.indexOf((String(f.name || '').toLowerCase().match(/\.[a-z0-9]+$/) || [''])[0]) >= 0;
+      return '<button type="button" class="v9876-file" data-v9876-path="' + v9876Esc(f.path || '') + '"' +
+        (readable ? '' : ' disabled') + '><b>' + v9876Esc(f.name) + '</b><small>' +
+        v9876Esc(readable ? v9876T('v9876_readable', null, 'readable') : v9876T('v9876_binary', null, 'preview off')) +
+        '</small><span>' + (Number(f.size) || 0) + ' B</span></button>';
+    }).join('') : '<div class="v9876-empty">' + v9876Esc(v9876T('v9876_no_files', null, 'No files listed yet.')) + '</div>';
+    body.innerHTML = v9876Head(v9876T('app_phonedata9876', null, 'Phone Files'),
+      v9876T('v9876_data_d', null, 'Read small text files from whitelisted phone folders.'), 'DATA') +
+      v9876Section(v9876T('v9876_folders', null, 'Phone folders'), '<div class="v9876-dirs">' + dirs + '</div>') +
+      v9876Section(v9876T('v9876_file_list', null, 'Files'), '<div class="v9876-files">' + rows + '</div>') +
+      v9876Section(v9876T('v9876_preview', null, 'Text preview'),
+        '<div class="v9876-path">' + v9876Esc(V9876.s.read.path || v9876T('v9876_no_read', null, 'Nothing opened yet.')) + '</div>' +
+        '<pre class="v9876-readout" id="v9876Readout">' + v9876Esc(V9876.s.read.text || v9876T('v9876_read_ph', null, 'Text will appear here.')) + '</pre>') +
+      '<div class="v9876-note">' + v9876Esc(v9876T('v9876_data_note', null, 'Only TXT / MD / CSV / JSON / LOG / XML under /sdcard/ can be read; binaries are listed but never opened.')) + '</div>';
+    Array.prototype.forEach.call(body.querySelectorAll('[data-v9876-dir]'), function (el) {
+      el.onclick = function () {
+        v9876Files(el.getAttribute('data-v9876-dir'), function () { v9876RenderData(body); });
+      };
+    });
+    Array.prototype.forEach.call(body.querySelectorAll('[data-v9876-path]'), function (el) {
+      el.onclick = function () {
+        v9876Read(el.getAttribute('data-v9876-path'), function (res) {
+          v9876Toast(res && res.ok ? v9876T('v9876_read_done', null, 'File read.') :
+            v9876T('v9876_read_fail', null, 'This file cannot be read.'));
+          v9876RenderData(body);
+        });
+      };
+    });
+  }
+
+  function v9876RenderCharge(body) {
+    body.className = 'v29-app tester9876-app v9876-charge';
+    var logs = V9876.s.charge.log.length ? V9876.s.charge.log.slice(0, 10).map(function (l) {
+      return '<div class="v9876-kv"><span>' + new Date(l.at).toLocaleString() + '</span><b>' + v9876Esc(l.text) + '</b></div>';
+    }).join('') : '<div class="v9876-empty">' + v9876Esc(v9876T('v9876_no_charge_log', null, 'No charging events yet.')) + '</div>';
+    body.innerHTML = v9876Head(v9876T('app_phonecharge9876', null, 'Charging Desk'),
+      v9876T('v9876_charge_d', null, 'Battery readout plus a clearly simulated charging switch.'), 'POWER') +
+      v9876Section(v9876T('v9876_battery', null, 'Battery'),
+        v9876Bar(V9876.s.charge.level) +
+        '<div class="v9876-kv"><span>' + v9876Esc(v9876T('v9876_status_label', null, 'Battery status')) + '</span><b>' + v9876Esc(V9876.s.charge.status) + '</b></div>' +
+        '<div class="v9876-actions">' + v9876Btn('v9876ChargeOn', v9876T('v9876_charge_on', null, 'Start simulated charging')) +
+        v9876Btn('v9876ChargeOff', v9876T('v9876_charge_off', null, 'Stop charging')) +
+        v9876Btn('v9876ChargeProbe', v9876T('v9876_status', null, 'Read status')) + '</div>') +
+      v9876Section(v9876T('v9876_charge_log', null, 'Charging log'), logs) +
+      '<div class="v9876-note">' + v9876Esc(v9876T('v9876_charge_note', null, 'Simulation only: the switch changes simulator state and never alters real USB power delivery.')) + '</div>';
+    var on = body.querySelector('#v9876ChargeOn');
+    if (on) on.onclick = function () { v9876Charge(true, function () { v9876RenderCharge(body); }); };
+    var off = body.querySelector('#v9876ChargeOff');
+    if (off) off.onclick = function () { v9876Charge(false, function () { v9876RenderCharge(body); }); };
+    var probe = body.querySelector('#v9876ChargeProbe');
+    if (probe) probe.onclick = function () {
+      v9876Status(function () { v9876RenderCharge(body); });
+    };
+  }
+
+  function v9876FullAudit() {
+    return {
+      build: VTESTER9876.version,
+      flags: { enabled: v9876OnCount(), total: V9876_KEYS.length },
+      devices: V9876.s.devices.length,
+      scans: V9876.s.scans,
+      files: V9876.s.audit.files,
+      reads: V9876.s.audit.reads,
+      charges: V9876.s.audit.charges,
+      chargeOn: V9876.s.charge.on,
+      opens: V9876.s.audit.opens
+    };
+  }
+  function v9876Export() {
+    var a = v9876FullAudit();
+    v9876Log('9876 audit: devices=' + a.devices + ' scans=' + a.scans + ' reads=' + a.reads + ' charges=' + a.charges);
+    v9876Toast(v9876T('v9876_export_done', null, 'Audit exported to the debug log.'));
+    return a;
+  }
+  function v9876RenderHub(body) {
+    body.className = 'v29-app tester9876-app v9876-hub';
+    var links = [['phonelink9876', 'app_phonelink9876'], ['phonedata9876', 'app_phonedata9876'],
+      ['phonecharge9876', 'app_phonecharge9876']];
+    var a = v9876FullAudit();
+    body.innerHTML = v9876Head(v9876T('app_superhub9876', null, '9876 Hub'),
+      v9876T('v9876_hub_d', null, 'Phone Link Final Edition at a glance.'), 'FINAL') +
+      '<div class="v9876-links">' + links.map(function (p) {
+        return '<button type="button" class="v9876-link" data-v9876-open="' + p[0] + '">' + v9876Esc(v9876T(p[1], null, p[0])) + '</button>';
+      }).join('') + '</div>' +
+      v9876Section(v9876T('v9876_audit', null, 'Live audit'),
+        '<div class="v9876-kv"><span>' + v9876Esc(v9876T('v9876_flags_on', null, 'Flags on')) + '</span><b>' + a.flags.enabled + '/' + a.flags.total + '</b></div>' +
+        '<div class="v9876-kv"><span>' + v9876Esc(v9876T('v9876_devices', null, 'Connected phones')) + '</span><b>' + a.devices + '</b></div>' +
+        '<div class="v9876-kv"><span>' + v9876Esc(v9876T('v9876_reads', null, 'Files read')) + '</span><b>' + a.reads + '</b></div>' +
+        '<div class="v9876-kv"><span>' + v9876Esc(v9876T('v9876_charges', null, 'Charging events')) + '</span><b>' + a.charges + '</b></div>') +
+      '<div class="v9876-actions">' + v9876Btn('v9876Export', v9876T('v9876_export', null, 'Export audit')) + '</div>';
+    Array.prototype.forEach.call(body.querySelectorAll('[data-v9876-open]'), function (el) {
+      el.onclick = function () { if (typeof AppWindows !== 'undefined' && AppWindows.open) AppWindows.open(el.getAttribute('data-v9876-open')); };
+    });
+    var exp = body.querySelector('#v9876Export');
+    if (exp) exp.onclick = v9876Export;
+  }
+
+  var V9876_RENDER = {
+    phonelink9876: v9876RenderLink, phonedata9876: v9876RenderData,
+    phonecharge9876: v9876RenderCharge, superhub9876: v9876RenderHub
+  };
+
+  /* ---------------- Non-invasive hooks ---------------- */
+  if (typeof AppWindows !== 'undefined' && typeof AppWindows._renderContent === 'function') {
+    var v9876ContentOld = AppWindows._renderContent;
+    AppWindows._renderContent = function (win, type, opts) {
+      var out = v9876ContentOld.apply(this, arguments);
+      if (V9876_RENDER[type]) { v9876Note(type); return V9876_RENDER[type](win.querySelector('.win-body'), opts); }
+      return out;
+    };
+    V9876.renderWrapper = true;
+  }
+  if (typeof V27 !== 'undefined') V27.types = V27.types.concat(VTESTER9876.types);
+  if (typeof V231_CATS !== 'undefined') {
+    V231_CATS.phonelink9876 = 'system'; V231_CATS.phonedata9876 = 'system';
+    V231_CATS.phonecharge9876 = 'system'; V231_CATS.superhub9876 = 'system';
+  }
+  if (typeof C4_GROUPS !== 'undefined') {
+    C4_GROUPS.super9876 = V9876_ARGS.slice();
+    if (typeof C4_GROUP_LABEL !== 'undefined') C4_GROUP_LABEL.super9876 = 'c4_g_super9876';
+  }
+  if (typeof C4_ARGS !== 'undefined') {
+    V9876_ARGS.forEach(function (a) { if (C4_ARGS.indexOf(a) < 0) C4_ARGS.push(a); });
+  }
+  if (typeof t4123RunArg === 'function') {
+    var v9876ArgOld = t4123RunArg;
+    var V9876_APP_ARGS = {
+      phoneScan: 'phonelink9876', phoneStatus: 'phonelink9876',
+      phoneFiles: 'phonedata9876', phoneRead: 'phonedata9876',
+      phoneCharge: 'phonecharge9876', dataSync: 'superhub9876'
+    };
+    t4123RunArg = function (cmd, value) {
+      var c = String(cmd || '');
+      if (V9876_ARGS.indexOf(c) >= 0 && V9876_APP_ARGS[c]) {
+        if (typeof AppWindows !== 'undefined' && AppWindows.open) AppWindows.open(V9876_APP_ARGS[c]);
+        v9876Log('9876: opened ' + V9876_APP_ARGS[c]);
+      }
+      if (c === 'phoneScan') v9876Scan(function () {});
+      else if (c === 'phoneStatus' || c === 'chargeProbe') v9876Status(function () {});
+      else if (c === 'phoneFiles') v9876Files(V9876.s.currentDir, function () {});
+      else if (c === 'phoneRead') v9876Read(String(value || V9876.s.read.path || ''), function () {});
+      else if (c === 'phoneCharge') v9876Charge(String(value || 'on') !== 'off', function () {});
+      else if (c === 'dataSync') v9876Files(V9876.s.currentDir, function () {});
+      else if (c === 'audit9876') { var a = v9876FullAudit(); v9876Log('9876 audit: devices=' + a.devices + ' reads=' + a.reads); }
+      else return v9876ArgOld.apply(this, arguments);
+    };
+  }
+
+  /* ---------------- Boot & expose ---------------- */
+  v9876Load();
+  window.__simulator9876 = {
+    version: VTESTER9876.version,
+    release: VTESTER9876.release,
+    apps: VTESTER9876.types.slice(),
+    render: V9876_RENDER,
+    flags: { all: V9876_KEYS.slice(), groups: V9876_ORDER.slice(), is: v9876Flag, set: v9876SetFlag, count: v9876OnCount },
+    scan: v9876Scan,
+    status: v9876Status,
+    files: v9876Files,
+    read: v9876Read,
+    charge: v9876Charge,
+    devices: function () { return V9876.s.devices.slice(); },
+    select: function (serial) { V9876.s.selected = String(serial || ''); v9876Save(); return V9876.s.selected; },
+    extensions: V9876_TEXT_EXT.slice(),
+    dirs: V9876_DIRS.map(function (d) { return d[0]; }),
+    audit: v9876FullAudit,
+    export: v9876Export,
+    state: V9876
+  };
+
+/* ============================================================
+     Windows Simulator Tester 26340.0564 — Smart Pen & Secure Link Edition
+     Local-bridge stylus discovery, fixed-argv pairing, TLS/HTTP reachability
+     probes against a host whitelist, a compact start menu and a hidden
+     --dark horror theme that Ctrl+R dismisses.
+     ============================================================ */
+  (function () {
+  var VTESTER0564 = {
+    version: '36.0.26340.0564',
+    release: 'Smart Pen & Secure Link Edition',
+    types: ['penstudio0564', 'netlab0564', 'startcompact0564', 'hub0564'],
+    key: 'win11_tester0564_state'
+  };
+
+  var V0564_GROUPS = {
+    pen: ['penScan', 'penPair', 'inkCapture', 'inkExport'],
+    net: ['sslProbe', 'http200', 'hostWhitelist'],
+    ui: ['compactStart', 'darkMode']
+  };
+  var V0564_ORDER = ['pen', 'net', 'ui'];
+  var V0564_DEFAULT = {};
+  V0564_ORDER.forEach(function (g) {
+    V0564_GROUPS[g].forEach(function (k) { V0564_DEFAULT[k] = true; });
+  });
+  var V0564_KEYS = Object.keys(V0564_DEFAULT);
+  var V0564_ARGS = ['penScan', 'penPair', 'penInk', 'sslProbe', 'http200',
+                    'startCompact', 'darkOn', 'audit0564'];
+  var V0564_HOSTS = ['example.com', 'www.example.com', 'www.baidu.com', 'baidu.com',
+                     'www.bing.com', 'bing.com', 'learn.microsoft.com', 'www.microsoft.com'];
+  var V0564_ESSENTIAL = ['edge', 'filemanager', 'settings', 'terminal', 'powershell',
+                         'penstudio0564', 'netlab0564', 'startcompact0564'];
+
+  function v0564Blank() {
+    return {
+      flags: {}, pens: [], selected: '', paired: {}, ink: [],
+      ssl: { host: '', protocol: '', cipher: '', subject: '', ms: 0, ok: false },
+      http: { host: '', path: '/', status: 0, ms: 0, bytes: 0, ok: false },
+      dark: false, compact: true,
+      audit: { opens: {}, scans: 0, pairs: 0, strokes: 0, ssl: 0, http: 0, darkToggles: 0 }
+    };
+  }
+  var V0564 = { s: v0564Blank(), renderWrapper: false, darkWrapper: false };
+
+  function v0564T(k, fallback, ctx) {
+    var v = (typeof _t === 'function' ? _t(k) : '') || k;
+    if (fallback && v === k) v = fallback;
+    if (ctx && typeof ctx === 'object') {
+      Object.keys(ctx).forEach(function (key) {
+        v = String(v).split('{' + key + '}').join(String(ctx[key]));
+      });
+    }
+    return v;
+  }
+  function v0564Esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function v0564Toast(msg) { if (typeof toast === 'function') { try { toast(msg); } catch (e) {} } }
+  function v0564Log(msg, kind) { if (typeof t4123Log === 'function') { try { t4123Log(msg, kind || 'ok'); } catch (e) {} } }
+  function v0564Flag(k) {
+    return Object.prototype.hasOwnProperty.call(V0564.s.flags, k) ? V0564.s.flags[k] === true : V0564_DEFAULT[k] === true;
+  }
+  function v0564SetFlag(k, on) {
+    if (V0564_KEYS.indexOf(k) < 0) return false;
+    V0564.s.flags[k] = !!on; v0564Save(); return true;
+  }
+  function v0564OnCount() { return V0564_KEYS.filter(v0564Flag).length; }
+  function v0564Save() {
+    // Never persist the horror state: Ctrl+R must end it for good, and a
+    // reload without --dark must always boot bright.
+    var snapshot = {};
+    for (var k in V0564.s) { if (Object.prototype.hasOwnProperty.call(V0564.s, k)) snapshot[k] = V0564.s[k]; }
+    snapshot.dark = false;
+    try { localStorage.setItem(VTESTER0564.key, JSON.stringify(snapshot)); } catch (e) {}
+  }
+  function v0564Load() {
+    V0564.s = v0564Blank();
+    V0564_KEYS.forEach(function (k) { V0564.s.flags[k] = true; });
+    // 26340.0564: the horror mode is a one-shot easter egg, never restored
+    // from localStorage — only an explicit --dark / ?dark=1 may turn it on.
+    V0564.s.dark = false;
+    try {
+      var raw = JSON.parse(localStorage.getItem(VTESTER0564.key) || '{}');
+      if (raw && typeof raw === 'object') {
+        V0564_KEYS.forEach(function (k) {
+          if (raw.flags && typeof raw.flags[k] === 'boolean') V0564.s.flags[k] = raw.flags[k];
+        });
+        if (Array.isArray(raw.pens)) V0564.s.pens = raw.pens.slice(0, 12);
+        if (raw.selected) V0564.s.selected = String(raw.selected);
+        if (raw.paired && typeof raw.paired === 'object') V0564.s.paired = raw.paired;
+        if (Array.isArray(raw.ink)) V0564.s.ink = raw.ink.slice(0, 12);
+        if (typeof raw.compact === 'boolean') V0564.s.compact = raw.compact;
+        if (raw.ssl && typeof raw.ssl === 'object') {
+          V0564.s.ssl.host = String(raw.ssl.host || '');
+          V0564.s.ssl.protocol = String(raw.ssl.protocol || '');
+          V0564.s.ssl.cipher = String(raw.ssl.cipher || '');
+          V0564.s.ssl.subject = String(raw.ssl.subject || '');
+          V0564.s.ssl.ms = Number(raw.ssl.ms) || 0;
+        }
+        if (raw.http && typeof raw.http === 'object') {
+          V0564.s.http.path = String(raw.http.path || '/');
+          V0564.s.http.status = Number(raw.http.status) || 0;
+          V0564.s.http.ms = Number(raw.http.ms) || 0;
+          V0564.s.http.bytes = Number(raw.http.bytes) || 0;
+        }
+      }
+    } catch (e) {}
+  }
+  function v0564Note(where) {
+    V0564.s.audit.opens[where] = (V0564.s.audit.opens[where] || 0) + 1; v0564Save();
+  }
+  function v0564Head(title, sub, tag) {
+    return '<div class="v0564-head"><div><h2>' + v0564Esc(title) + '</h2><p>' + v0564Esc(sub) +
+      '</p></div><span class="v0564-chip">' + v0564Esc(tag || '0564') + '</span></div>';
+  }
+  function v0564Section(title, inner) {
+    return '<section class="v0564-sec"><h3>' + v0564Esc(title) + '</h3>' + inner + '</section>';
+  }
+  function v0564Btn(id, label, cls) {
+    return '<button type="button" id="' + v0564Esc(id) + '" class="btn ' + (cls || '') + '">' + v0564Esc(label) + '</button>';
+  }
+  function v0564Api(path, data, cb) {
+    if (typeof fetch !== 'function') { if (cb) cb({ ok: false, error: 'no fetch' }); return; }
+    var opt = data ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : {};
+    try {
+      fetch(path, opt).then(function (r) { return r.json(); })
+        .then(function (j) { if (cb) cb(j); })
+        .catch(function (e) { if (cb) cb({ ok: false, error: String(e && e.message || e) }); });
+    } catch (e) { if (cb) cb({ ok: false, error: String(e && e.message || e) }); }
+  }
+  function v0564PenId(p) { return p && (p.token || p.id) || ''; }
+  function v0564Selected() {
+    var p = V0564.s.pens.filter(function (x) { return v0564PenId(x) === V0564.s.selected; })[0];
+    if (p) return v0564PenId(p);
+    return V0564.s.pens.length ? v0564PenId(V0564.s.pens[0]) : '';
+  }
+  function v0564ApplyDark() {
+    var on = !!V0564.s.dark;
+    try {
+      if (typeof document !== 'undefined' && document.documentElement) {
+        if (on) document.documentElement.classList.add('v0564-dark');
+        else document.documentElement.classList.remove('v0564-dark');
+      }
+    } catch (e) {}
+  }
+  function v0564ApplyCompact() {
+    var on = !!V0564.s.compact;
+    try {
+      var sm = typeof document !== 'undefined' && document.querySelector ? document.querySelector('#startMenu') : null;
+      if (sm) {
+        if (on) sm.classList.add('compact0564'); else sm.classList.remove('compact0564');
+      }
+    } catch (e) {}
+  }
+
+  /* ---------------- Smart pen bridge ---------------- */
+  function v0564Scan(cb) {
+    v0564Api('/api/pen/list', null, function (res) {
+      if (res && res.ok && Array.isArray(res.devices)) {
+        V0564.s.pens = res.devices.slice(0, 12);
+        if (!V0564.s.pens.some(function (d) { return v0564PenId(d) === V0564.s.selected; })) {
+          V0564.s.selected = V0564.s.pens.length ? v0564PenId(V0564.s.pens[0]) : '';
+        }
+        V0564.s.audit.scans++;
+        v0564Save();
+      }
+      if (cb) cb(res || { ok: false });
+    });
+  }
+  function v0564Pair(cb) {
+    var token = v0564Selected();
+    if (!token) { if (cb) cb({ ok: false, error: 'no pen selected' }); return; }
+    v0564Api('/api/pen/pair', { token: token }, function (res) {
+      if (res && res.ok) {
+        V0564.s.paired[token] = true;
+        V0564.s.audit.pairs++;
+        v0564Save();
+      }
+      if (cb) cb(res || { ok: false });
+    });
+  }
+  function v0564Ink(cb) {
+    var token = v0564Selected();
+    if (!token) { if (cb) cb({ ok: false, error: 'no pen selected' }); return; }
+    v0564Api('/api/pen/ink', { token: token }, function (res) {
+      if (res && res.ok && Array.isArray(res.points)) {
+        V0564.s.ink = res.points.slice(-12);
+        V0564.s.audit.strokes++;
+        v0564Save();
+      }
+      if (cb) cb(res || { ok: false });
+    });
+  }
+
+  /* ---------------- TLS / HTTP reachability ---------------- */
+  function v0564Ssl(host, cb) {
+    var h = String(host || V0564_HOSTS[0]);
+    if (V0564_HOSTS.indexOf(h) < 0) { if (cb) cb({ ok: false, error: 'host outside whitelist' }); return; }
+    v0564Api('/api/net/sslhandshake', { host: h }, function (res) {
+      if (res && res.ok) {
+        V0564.s.ssl = { host: h, protocol: String(res.protocol || ''), cipher: String(res.cipher || ''),
+                        subject: String(res.subject || ''), ms: Number(res.ms) || 0, ok: true };
+        V0564.s.audit.ssl++;
+        v0564Save();
+      }
+      if (cb) cb(res || { ok: false });
+    });
+  }
+  function v0564Http(host, path, cb) {
+    var h = String(host || V0564_HOSTS[0]);
+    var p = String(path || '/');
+    if (V0564_HOSTS.indexOf(h) < 0 || !/^\/[A-Za-z0-9/_.\-]{0,120}$/.test(p) ||
+        p.indexOf('..') >= 0 || /%2e/i.test(p)) {
+      if (cb) cb({ ok: false, error: 'host or path outside whitelist' }); return;
+    }
+    v0564Api('/api/net/http200', { host: h, path: p }, function (res) {
+      if (res && res.ok) {
+        V0564.s.http = { host: h, path: p, status: Number(res.status) || 0,
+                         ms: Number(res.ms) || 0, bytes: Number(res.bytes) || 0, ok: res.status === 200 };
+        V0564.s.audit.http++;
+        v0564Save();
+      }
+      if (cb) cb(res || { ok: false });
+    });
+  }
+
+  /* ---------------- Hidden dark theme + compact start ---------------- */
+  function v0564Dark(on, cb) {
+    V0564.s.dark = !!on;
+    V0564.s.audit.darkToggles++;
+    v0564ApplyDark();
+    v0564Save();
+    v0564Api('/api/theme/dark', { on: !!on }, function (res) {
+      if (res && typeof res.on === 'boolean') V0564.s.dark = res.on;
+      if (cb) cb(res || { ok: false });
+    });
+  }
+  function v0564Compact(on, cb) {
+    V0564.s.compact = !!on;
+    v0564ApplyCompact();
+    v0564Save();
+    if (cb) cb({ ok: true, compact: V0564.s.compact });
+  }
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    document.addEventListener('keydown', function (e) {
+      if (!e || !e.ctrlKey) return;
+      var key = String(e.key || '').toLowerCase();
+      if (key !== 'r' && e.keyCode !== 82) return;
+      if (V0564.s.dark) {
+        if (e.preventDefault) e.preventDefault();
+        v0564Dark(false);
+        v0564Toast(v0564T('v0564_dark_off', 'The nightmare is over.'));
+      }
+    }, true);
+    V0564.darkWrapper = true;
+  }
+
+  /* ---------------- Renderers ---------------- */
+  function v0564RenderPen(body) {
+    body.className = 'v29-app tester0564-app v0564-pen';
+    var pens = V0564.s.pens.length ? V0564.s.pens.map(function (p) {
+      var on = v0564PenId(p) === V0564.s.selected;
+      return '<button type="button" class="v0564-pen' + (on ? ' on' : '') +
+        '" data-v0564-pen="' + v0564Esc(v0564PenId(p)) + '"><span class="v0564-dot"></span><b>' +
+        v0564Esc(p.name || 'Pen') + '</b><small>' + v0564Esc(p.masked || '') + '</small><em>' +
+        v0564Esc(p.via || 'HID') + '</em></button>';
+    }).join('') : '<div class="v0564-empty">' + v0564Esc(v0564T('v0564_no_pens', null, 'No smart pen found.')) + '</div>';
+    var path = V0564.s.ink.length ? V0564.s.ink.map(function (pt, i) {
+      return (i ? 'L' : 'M') + Number(pt.x || 0).toFixed(1) + ' ' + Number(pt.y || 0).toFixed(1);
+    }).join(' ') : 'M12 68 L38 30 L62 62 L86 24';
+    body.innerHTML = v0564Head(v0564T('app_penstudio0564', null, 'Smart Pen Studio'),
+      v0564T('v0564_pen_d', null, 'Connect a stylus through the local bridge and capture a sample stroke.'), 'PEN') +
+      v0564Section(v0564T('v0564_pens', null, 'Detected pens'),
+        '<div class="v0564-pens">' + pens + '</div><div class="v0564-actions">' +
+        v0564Btn('v0564Scan', v0564T('v0564_scan', null, 'Scan pens')) +
+        v0564Btn('v0564Pair', v0564T('v0564_pair', null, 'Pair selected')) +
+        v0564Btn('v0564Ink', v0564T('v0564_ink', null, 'Capture stroke')) + '</div>') +
+      v0564Section(v0564T('v0564_stroke', null, 'Stroke preview'),
+        '<svg class="v0564-ink" viewBox="0 0 100 90" aria-hidden="true"><path d="' + path +
+        '" fill="none" stroke="#0f766e" stroke-width="2.4" stroke-linecap="round"/></svg>') +
+      '<div class="v0564-note">' + v0564Esc(v0564T('v0564_pen_note', null,
+        'Pairing and strokes are simulated; stylus identifiers are masked before reaching the browser.')) + '</div>';
+    Array.prototype.forEach.call(body.querySelectorAll('[data-v0564-pen]'), function (el) {
+      el.onclick = function () { V0564.s.selected = el.getAttribute('data-v0564-pen') || ''; v0564Save(); v0564RenderPen(body); };
+    });
+    var scan = body.querySelector('#v0564Scan');
+    if (scan) scan.onclick = function () { v0564Scan(function (r) { toast(r && r.ok ? v0564T('v0564_scan_ok', null, 'Pen scan complete.') : v0564T('v0564_scan_fail', null, 'Bridge unavailable.')); v0564RenderPen(body); }); };
+    var pair = body.querySelector('#v0564Pair');
+    if (pair) pair.onclick = function () { v0564Pair(function (r) { toast(r && r.ok ? v0564T('v0564_pair_ok', null, 'Pen paired.') : v0564T('v0564_pair_fail', null, 'Select a pen first.')); v0564RenderPen(body); }); };
+    var ink = body.querySelector('#v0564Ink');
+    if (ink) ink.onclick = function () { v0564Ink(function () { v0564RenderPen(body); }); };
+  }
+
+  function v0564RenderNet(body) {
+    body.className = 'v29-app tester0564-app v0564-net';
+    var opts = V0564_HOSTS.map(function (h) {
+      return '<option value="' + v0564Esc(h) + '"' + (V0564.s.ssl.host === h ? ' selected' : '') + '>' + v0564Esc(h) + '</option>';
+    }).join('');
+    body.innerHTML = v0564Head(v0564T('app_netlab0564', null, 'Secure Link Lab'),
+      v0564T('v0564_net_d', null, 'TLS handshake and HTTP 200 probes limited to a fixed host whitelist.'), 'LINK') +
+      v0564Section(v0564T('v0564_tls', null, 'TLS handshake'),
+        '<select id="v0564SslHost">' + opts + '</select>' + v0564Btn('v0564SslBtn', v0564T('v0564_probe', null, 'Probe TLS')) +
+        '<div class="v0564-kv"><span>' + v0564Esc(v0564T('v0564_protocol', null, 'Protocol')) + '</span><b>' + v0564Esc(V0564.s.ssl.protocol || '-') + '</b></div>' +
+        '<div class="v0564-kv"><span>' + v0564Esc(v0564T('v0564_cipher', null, 'Cipher')) + '</span><b>' + v0564Esc(V0564.s.ssl.cipher || '-') + '</b></div>' +
+        '<div class="v0564-kv"><span>' + v0564Esc(v0564T('v0564_latency', null, 'Latency')) + '</span><b>' + (V0564.s.ssl.ms || 0) + ' ms</b></div>') +
+      v0564Section(v0564T('v0564_http', null, 'HTTP 200 check'),
+        '<select id="v0564HttpHost">' + opts + '</select>' +
+        '<input id="v0564HttpPath" value="' + v0564Esc(V0564.s.http.path || '/') + '" maxlength="120">' +
+        v0564Btn('v0564HttpBtn', v0564T('v0564_check200', null, 'Check 200')) +
+        '<div class="v0564-kv"><span>' + v0564Esc(v0564T('v0564_status', null, 'Status')) + '</span><b>' + (V0564.s.http.status || '-') + '</b></div>' +
+        '<div class="v0564-kv"><span>' + v0564Esc(v0564T('v0564_bytes', null, 'Bytes read')) + '</span><b>' + (V0564.s.http.bytes || 0) + '</b></div>') +
+      '<div class="v0564-note">' + v0564Esc(v0564T('v0564_net_note', null,
+        'No arbitrary hosts or shell arguments are accepted; only the first 4 KB of a response is read.')) + '</div>';
+    var sb = body.querySelector('#v0564SslBtn');
+    if (sb) sb.onclick = function () {
+      var host = (body.querySelector('#v0564SslHost') || {}).value || V0564_HOSTS[0];
+      v0564Ssl(host, function (r) { toast(r && r.ok ? v0564T('v0564_tls_ok', null, 'Handshake OK.') : v0564T('v0564_probe_fail', null, 'Probe failed.')); v0564RenderNet(body); });
+    };
+    var hb = body.querySelector('#v0564HttpBtn');
+    if (hb) hb.onclick = function () {
+      var host = (body.querySelector('#v0564HttpHost') || {}).value || V0564_HOSTS[0];
+      var path = (body.querySelector('#v0564HttpPath') || {}).value || '/';
+      v0564Http(host, path, function (r) { toast(r && r.status === 200 ? v0564T('v0564_200_ok', null, 'HTTP 200 OK.') : v0564T('v0564_probe_fail', null, 'Probe failed.')); v0564RenderNet(body); });
+    };
+  }
+
+  function v0564RenderStart(body) {
+    body.className = 'v29-app tester0564-app v0564-start';
+    var on = V0564.s.compact;
+    body.innerHTML = v0564Head(v0564T('app_startcompact0564', null, 'Compact Start'),
+      v0564T('v0564_start_d', null, 'Reduce the start menu to essential pinned apps.'), 'UI') +
+      v0564Section(v0564T('v0564_layout', null, 'Layout'),
+        '<div class="v0564-kv"><span>' + v0564Esc(v0564T('v0564_essentials', null, 'Essential apps')) + '</span><b>' + V0564_ESSENTIAL.length + '</b></div>' +
+        '<div class="v0564-actions">' + v0564Btn('v0564CompactOn', v0564T('v0564_compact_on', null, 'Enable compact')) +
+        v0564Btn('v0564CompactOff', v0564T('v0564_compact_off', null, 'Restore full')) + '</div>') +
+      '<div class="v0564-note">' + v0564Esc(v0564T('v0564_start_note', null,
+        'The real start menu DOM is never rebuilt; a class simply hides non-essential tiles.')) + '</div>';
+    var a = body.querySelector('#v0564CompactOn');
+    if (a) a.onclick = function () { v0564Compact(true); v0564Toast(v0564T('v0564_compact_done', null, 'Compact start enabled.')); };
+    var b = body.querySelector('#v0564CompactOff');
+    if (b) b.onclick = function () { v0564Compact(false); v0564Toast(v0564T('v0564_restored', null, 'Full start restored.')); };
+  }
+
+  function v0564FullAudit() {
+    return {
+      build: VTESTER0564.version,
+      flags: { enabled: v0564OnCount(), total: V0564_KEYS.length },
+      pens: V0564.s.pens.length,
+      scans: V0564.s.audit.scans,
+      pairs: V0564.s.audit.pairs,
+      strokes: V0564.s.audit.strokes,
+      ssl: V0564.s.audit.ssl,
+      http: V0564.s.audit.http,
+      dark: V0564.s.dark,
+      darkToggles: V0564.s.audit.darkToggles,
+      compact: V0564.s.compact,
+      opens: V0564.s.audit.opens
+    };
+  }
+  function v0564Export() {
+    var a = v0564FullAudit();
+    v0564Log('0564 audit: pens=' + a.pens + ' pairs=' + a.pairs + ' ssl=' + a.ssl + ' http=' + a.http + ' dark=' + a.dark);
+    v0564Toast(v0564T('v0564_export_done', null, 'Audit exported to the debug log.'));
+    return a;
+  }
+  function v0564RenderHub(body) {
+    body.className = 'v29-app tester0564-app v0564-hub';
+    var links = [['penstudio0564', 'app_penstudio0564'], ['netlab0564', 'app_netlab0564'],
+      ['startcompact0564', 'app_startcompact0564']];
+    var a = v0564FullAudit();
+    body.innerHTML = v0564Head(v0564T('app_hub0564', null, '0564 Hub'),
+      v0564T('v0564_hub_d', null, 'Smart Pen & Secure Link Edition at a glance.'), 'FINAL') +
+      '<div class="v0564-links">' + links.map(function (p) {
+        return '<button type="button" class="v0564-link" data-v0564-open="' + p[0] + '">' + v0564Esc(v0564T(p[1], null, p[0])) + '</button>';
+      }).join('') + '</div>' +
+      v0564Section(v0564T('v0564_audit', null, 'Live audit'),
+        '<div class="v0564-kv"><span>' + v0564Esc(v0564T('v0564_flags_on', null, 'Flags on')) + '</span><b>' + a.flags.enabled + '/' + a.flags.total + '</b></div>' +
+        '<div class="v0564-kv"><span>' + v0564Esc(v0564T('v0564_pens', null, 'Detected pens')) + '</span><b>' + a.pens + '</b></div>' +
+        '<div class="v0564-kv"><span>' + v0564Esc(v0564T('v0564_ssl', null, 'TLS probes')) + '</span><b>' + a.ssl + '</b></div>' +
+        '<div class="v0564-kv"><span>' + v0564Esc(v0564T('v0564_200', null, 'HTTP 200 checks')) + '</span><b>' + a.http + '</b></div>') +
+      '<div class="v0564-actions">' + v0564Btn('v0564Export', v0564T('v0564_export', null, 'Export audit')) + '</div>';
+    Array.prototype.forEach.call(body.querySelectorAll('[data-v0564-open]'), function (el) {
+      el.onclick = function () { if (typeof AppWindows !== 'undefined' && AppWindows.open) AppWindows.open(el.getAttribute('data-v0564-open')); };
+    });
+    var exp = body.querySelector('#v0564Export');
+    if (exp) exp.onclick = v0564Export;
+  }
+
+  var V0564_RENDER = {
+    penstudio0564: v0564RenderPen, netlab0564: v0564RenderNet,
+    startcompact0564: v0564RenderStart, hub0564: v0564RenderHub
+  };
+
+  /* ---------------- Non-invasive hooks ---------------- */
+  if (typeof AppWindows !== 'undefined' && typeof AppWindows._renderContent === 'function') {
+    var v0564ContentOld = AppWindows._renderContent;
+    AppWindows._renderContent = function (win, type, opts) {
+      var out = v0564ContentOld.apply(this, arguments);
+      if (V0564_RENDER[type]) { v0564Note(type); return V0564_RENDER[type](win.querySelector('.win-body'), opts); }
+      return out;
+    };
+    V0564.renderWrapper = true;
+  }
+  if (typeof V27 !== 'undefined') V27.types = V27.types.concat(VTESTER0564.types);
+  if (typeof V231_CATS !== 'undefined') {
+    VTESTER0564.types.forEach(function (t) { V231_CATS[t] = 'system'; });
+  }
+  if (typeof C4_GROUPS !== 'undefined') {
+    C4_GROUPS.super0564 = V0564_ARGS.slice();
+    if (typeof C4_GROUP_LABEL !== 'undefined') C4_GROUP_LABEL.super0564 = 'c4_g_super0564';
+  }
+  if (typeof C4_ARGS !== 'undefined') {
+    V0564_ARGS.forEach(function (a) { if (C4_ARGS.indexOf(a) < 0) C4_ARGS.push(a); });
+  }
+  if (typeof t4123RunArg === 'function') {
+    var v0564ArgOld = t4123RunArg;
+    var V0564_APP_ARGS = {
+      penScan: 'penstudio0564', penPair: 'penstudio0564', penInk: 'penstudio0564',
+      sslProbe: 'netlab0564', http200: 'netlab0564', startCompact: 'startcompact0564',
+      darkOn: 'hub0564'
+    };
+    t4123RunArg = function (cmd, value) {
+      var c = String(cmd || '');
+      if (V0564_ARGS.indexOf(c) >= 0 && V0564_APP_ARGS[c]) {
+        if (typeof AppWindows !== 'undefined' && AppWindows.open) AppWindows.open(V0564_APP_ARGS[c]);
+        v0564Log('0564: opened ' + V0564_APP_ARGS[c]);
+      }
+      if (c === 'penScan') v0564Scan(function () {});
+      else if (c === 'penPair') v0564Pair(function () {});
+      else if (c === 'penInk') v0564Ink(function () {});
+      else if (c === 'sslProbe') v0564Ssl(V0564_HOSTS[0], function () {});
+      else if (c === 'http200') v0564Http(V0564_HOSTS[0], '/', function () {});
+      else if (c === 'startCompact') v0564Compact(String(value || 'on') !== 'off', function () {});
+      else if (c === 'darkOn') v0564Dark(String(value || 'on') !== 'off', function () {});
+      else if (c === 'audit0564') { var a = v0564FullAudit(); v0564Log('0564 audit: pens=' + a.pens + ' ssl=' + a.ssl); }
+      else return v0564ArgOld.apply(this, arguments);
+    };
+  }
+
+  /* ---------------- Boot ---------------- */
+  v0564Load();
+  v0564ApplyDark();
+  v0564ApplyCompact();
+  try {
+    if (typeof location !== 'undefined' && location.search && /[?&]dark=1(?:&|$)/.test(location.search)) {
+      v0564Dark(true, function () {});
+    } else if (typeof fetch === 'function') {
+      // 26340.0564: only the launcher's startup value may arm the horror mode.
+      // `initial` is fixed at process boot from W11SIM_DARK and can never be
+      // flipped by a POST, so a previous --dark session cannot resurrect it.
+      v0564Api('/api/theme/dark', null, function (res) {
+        if (res && res.initial === true && V0564.s.audit.darkToggles === 0) {
+          V0564.s.dark = true; v0564ApplyDark();
+        }
+      });
+    }
+  } catch (e) {}
+
+  window.__simulator0564 = {
+    version: VTESTER0564.version,
+    release: VTESTER0564.release,
+    apps: VTESTER0564.types.slice(),
+    render: V0564_RENDER,
+    flags: { all: V0564_KEYS.slice(), groups: V0564_ORDER.slice(), is: v0564Flag, set: v0564SetFlag, count: v0564OnCount },
+    scan: v0564Scan, pair: v0564Pair, ink: v0564Ink,
+    ssl: v0564Ssl, http: v0564Http,
+    dark: v0564Dark, compact: v0564Compact,
+    pens: function () { return V0564.s.pens.slice(); },
+    select: function (token) { V0564.s.selected = String(token || ''); v0564Save(); return V0564.s.selected; },
+    hosts: V0564_HOSTS.slice(), essentials: V0564_ESSENTIAL.slice(),
+    audit: v0564FullAudit, export: v0564Export,
+    state: V0564
+  };
+})();
+
+/* ============================================================
+     Windows Simulator Tester 26340.9513 — Efficiency & Account Edition
+     Developer Release, Beta 1 (December 7).
+
+     Four big changes, all non-invasive:
+       1. App cleanup — retire duplicate / low-use apps and promote a
+          high-frequency set into the start menu (DOM-only, no rebuild).
+       2. Account concept — a local account center with sign-in state,
+          profile and a data snapshot. Explicitly simulated.
+       3. AI mail fill — inject an "AI fill" button into the existing
+          mailhub composer that drafts recipient + subject + body from a
+          short hint. Via /api/ai/mailfill when served, local fallback
+          offline. Clearly labelled as generated text, never auto-sends.
+       4. Everything from 8130 / 8709 / 9876 / 0564 / 2901 / 5013 stays.
+     ============================================================ */
+  (function () {
+  var VTESTER9513 = {
+    version: '36.0.26340.9513',
+    release: 'Efficiency & Account Edition',
+    types: ['accountcenter9513', 'efficiencyhub9513'],
+    key: 'win11_tester9513_state'
+  };
+
+  /* Retired apps: duplicates and low-use tools hidden from the start menu.
+     They are never deleted from disk/state — only de-listed, reversible. */
+  var V9513_RETIRED = ['paint2', 'weather2', 'notify2', 'run2', 'sticky',
+                       'sniptool', 'realfiles', 'superhub3265', 'superhub5032',
+                       'superhub6012', 'superhub7001', 'superhub8001',
+                       'superhub8130', 'superhub8709', 'superhub9876'];
+  /* High-frequency apps merged into one promoted group. */
+  var V9513_FREQUENT = ['mailhub', 'filemanager', 'edge', 'settings',
+                        'cmd', 'copilotx', 'search', 'controlcenter'];
+
+  var V9513_GROUPS = {
+    apps: ['appCleanup', 'frequentGroup', 'retireList'],
+    account: ['accountSignin', 'accountProfile', 'accountSnapshot'],
+    ai: ['aiMailFill', 'aiMailPreview', 'aiLabel']
+  };
+  var V9513_ORDER = ['apps', 'account', 'ai'];
+  var V9513_DEFAULT = {};
+  V9513_ORDER.forEach(function (g) {
+    V9513_GROUPS[g].forEach(function (k) { V9513_DEFAULT[k] = true; });
+  });
+  var V9513_KEYS = Object.keys(V9513_DEFAULT);
+  var V9513_ARGS = ['acc9513', 'apps9513', 'aifill9513', 'audit9513'];
+
+  var V9513_BLANK_ACCOUNT = {
+    signed: false, name: '', email: '', avatar: '', provider: 'local',
+    since: 0, lastSignIn: 0
+  };
+
+  function v9513Blank() {
+    return {
+      flags: {},
+      account: {
+        signed: false, name: '', email: '', avatar: '', provider: 'local',
+        since: 0, lastSignIn: 0
+      },
+      cleanup: { applied: true, retired: [], frequent: V9513_FREQUENT.slice(), hiddenCount: 0 },
+      ai: { lastHint: '', lastFill: null, fills: 0, applied: 0 },
+      audit: { opens: {}, appClicks: {}, aifills: 0, signins: 0, signouts: 0 }
+    };
+  }
+  var V9513 = { s: v9513Blank(), renderWrapper: false, aiWrapper: false, startWrapper: false };
+
+  /* Built-in zh-CN fallback so 9513 screens never show raw keys when the
+     language pack is still loading (same class of bug fixed in 2901/7001). */
+  var V9513_FALLBACK = {
+    'app_accountcenter9513': '账号中心',
+    'app_efficiencyhub9513': '高效中心',
+    'v9513_acct_signin': '登录本地账号',
+    'v9513_acct_signout': '退出登录',
+    'v9513_acct_signed': '已登录',
+    'v9513_acct_guest': '未登录（访客）',
+    'v9513_acct_name': '显示名称',
+    'v9513_acct_email': '邮箱地址',
+    'v9513_acct_save': '保存资料',
+    'v9513_acct_sim': '本地模拟账号：资料只保存在这台设备上，不会上传到任何服务器。',
+    'v9513_apps_title': '应用精简与高频并入',
+    'v9513_apps_retired': '已退役（从开始菜单移除）',
+    'v9513_apps_frequent': '高频应用（已并入）',
+    'v9513_apps_restore': '恢复全部应用',
+    'v9513_apps_apply': '应用精简',
+    'v9513_apps_hint': '重复的旧版工具被隐藏而非删除；随时可一键恢复。',
+    'v9513_ai_title': 'AI 自动填写邮箱',
+    'v9513_ai_hint': '输入一句话，AI 会生成收件人、主题与正文草稿。仅生成草稿，绝不自动发送。',
+    'v9513_ai_btn': 'AI 填写',
+    'v9513_ai_generated': 'AI 生成的草稿（请确认后再发送）',
+    'v9513_ai_apply': '填入邮件',
+    'v9513_ai_sim': '本地模拟生成：不联网、不读取你的真实邮件。',
+    'v9513_hub_sub': '账号、应用精简与 AI 邮件助手，一个入口管理。',
+    'v9513_audit': '审计快照'
+  };
+
+  function v9513T(k, fallback, ctx) {
+    var v = (typeof _t === 'function' ? _t(k) : '') || k;
+    if ((!v || v === k) && Object.prototype.hasOwnProperty.call(V9513_FALLBACK, k)) v = V9513_FALLBACK[k];
+    if (fallback && (!v || v === k)) v = fallback;
+    if (ctx && typeof ctx === 'object') {
+      Object.keys(ctx).forEach(function (key) {
+        v = String(v).split('{' + key + '}').join(String(ctx[key]));
+      });
+    }
+    return v;
+  }
+  function v9513Esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function v9513Toast(msg) { if (typeof toast === 'function') { try { toast(msg); } catch (e) {} } }
+  function v9513Log(msg, kind) { if (typeof t4123Log === 'function') { try { t4123Log(msg, kind || 'ok'); } catch (e) {} } }
+  function v9513Save() {
+    try { localStorage.setItem(VTESTER9513.key, JSON.stringify(V9513.s)); } catch (e) {}
+  }
+  function v9513Load() {
+    V9513.s = v9513Blank();
+    V9513_KEYS.forEach(function (k) { V9513.s.flags[k] = true; });
+    try {
+      var raw = JSON.parse(localStorage.getItem(VTESTER9513.key) || '{}');
+      if (raw && typeof raw === 'object') {
+        V9513_KEYS.forEach(function (k) {
+          if (raw.flags && typeof raw.flags[k] === 'boolean') V9513.s.flags[k] = raw.flags[k];
+        });
+        if (raw.account && typeof raw.account === 'object') {
+          ['signed', 'name', 'email', 'avatar', 'provider', 'since', 'lastSignIn'].forEach(function (k) {
+            if (typeof raw.account[k] === typeof V9513_BLANK_ACCOUNT[k]) V9513.s.account[k] = raw.account[k];
+          });
+        }
+        if (raw.cleanup && typeof raw.cleanup === 'object') {
+          V9513.s.cleanup.applied = raw.cleanup.applied !== false;
+          if (Array.isArray(raw.cleanup.retired)) V9513.s.cleanup.retired = raw.cleanup.retired.slice(0, V9513_RETIRED.length);
+          if (Array.isArray(raw.cleanup.frequent)) V9513.s.cleanup.frequent = raw.cleanup.frequent.slice(0, V9513_FREQUENT.length);
+          V9513.s.cleanup.hiddenCount = Number(raw.cleanup.hiddenCount) || 0;
+        }
+        if (raw.ai && typeof raw.ai === 'object') {
+          V9513.s.ai.lastHint = String(raw.ai.lastHint || '');
+          V9513.s.ai.fills = Number(raw.ai.fills) || 0;
+          V9513.s.ai.applied = Number(raw.ai.applied) || 0;
+          if (raw.ai.lastFill && typeof raw.ai.lastFill === 'object') V9513.s.ai.lastFill = raw.ai.lastFill;
+        }
+      }
+    } catch (e) {}
+  }
+  function v9513Flag(k) {
+    return Object.prototype.hasOwnProperty.call(V9513.s.flags, k) ? V9513.s.flags[k] === true : V9513_DEFAULT[k] === true;
+  }
+  function v9513SetFlag(k, on) {
+    if (V9513_KEYS.indexOf(k) < 0) return false;
+    V9513.s.flags[k] = !!on; v9513Save(); return true;
+  }
+  function v9513OnCount() { return V9513_KEYS.filter(v9513Flag).length; }
+  function v9513Note(where) {
+    V9513.s.audit.opens[where] = (V9513.s.audit.opens[where] || 0) + 1; v9513Save();
+  }
+  function v9513Head(title, sub, tag) {
+    return '<div class="v9513-head"><div><h2>' + v9513Esc(title) + '</h2><p>' + v9513Esc(sub) +
+      '</p></div><span class="v9513-chip">' + v9513Esc(tag || '9513') + '</span></div>';
+  }
+  function v9513Section(title, inner) {
+    return '<section class="v9513-sec"><h3>' + v9513Esc(title) + '</h3>' + inner + '</section>';
+  }
+  function v9513Api(path, data, cb) {
+    if (typeof fetch !== 'function') { if (cb) cb({ ok: false, error: 'no fetch' }); return; }
+    var opt = data ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : {};
+    try {
+      fetch(path, opt).then(function (r) { return r.json(); })
+        .then(function (j) { if (cb) cb(j); })
+        .catch(function (e) { if (cb) cb({ ok: false, error: String(e && e.message || e) }); });
+    } catch (e) { if (cb) cb({ ok: false, error: String(e && e.message || e) }); }
+  }
+
+  /* ---------------- Account ---------------- */
+  function v9513SignIn(name, email, cb) {
+    var a = V9513.s.account;
+    a.name = String(name || '').trim().slice(0, 48) || 'Tester';
+    a.email = String(email || '').trim().slice(0, 120);
+    if (a.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.email)) {
+      if (cb) cb({ ok: false, error: 'invalid email' }); return;
+    }
+    a.avatar = a.name.charAt(0).toUpperCase();
+    a.signed = true; a.provider = 'local';
+    a.since = a.since || Date.now(); a.lastSignIn = Date.now();
+    V9513.s.audit.signins++; v9513Save();
+    v9513Toast(v9513T('v9513_acct_signed'));
+    if (cb) cb({ ok: true, account: a });
+  }
+  function v9513SignOut(cb) {
+    var a = V9513.s.account;
+    a.signed = false; a.lastSignIn = 0;
+    V9513.s.audit.signouts++; v9513Save();
+    v9513Toast(v9513T('v9513_acct_guest'));
+    if (cb) cb({ ok: true });
+  }
+  function v9513RenderAccount(body) {
+    if (!body) return;
+    var a = V9513.s.account;
+    var info = a.signed
+      ? '<div class="v9513-profile on"><div class="v9513-avatar">' + v9513Esc(a.avatar || (a.name || '?').charAt(0)) + '</div>' +
+        '<div><b>' + v9513Esc(a.name) + '</b><p>' + v9513Esc(a.email || v9513T('v9513_acct_guest')) + '</p>' +
+        '<small>' + v9513Esc(v9513T('v9513_acct_signed')) + ' · ' + v9513Esc(a.provider) + '</small></div></div>'
+      : '<div class="v9513-empty">' + v9513Esc(v9513T('v9513_acct_guest')) + '</div>';
+    var form = a.signed
+      ? '<div class="v9513-kv"><span>' + v9513Esc(v9513T('v9513_acct_name')) + '</span><b>' + v9513Esc(a.name) + '</b></div>' +
+        '<div class="v9513-kv"><span>' + v9513Esc(v9513T('v9513_acct_email')) + '</span><b>' + v9513Esc(a.email || '—') + '</b></div>' +
+        '<div class="v9513-actions"><button id="v9513SignOut" class="btn">' + v9513Esc(v9513T('v9513_acct_signout')) + '</button></div>'
+      : '<div class="v9513-form"><input id="v9513Name" placeholder="' + v9513Esc(v9513T('v9513_acct_name')) + '" maxlength="48">' +
+        '<input id="v9513Email" type="email" placeholder="' + v9513Esc(v9513T('v9513_acct_email')) + '" maxlength="120">' +
+        '<div class="v9513-actions"><button id="v9513SignIn" class="btn primary">' + v9513Esc(v9513T('v9513_acct_signin')) + '</button></div></div>';
+    body.className = 'v29-app v9513-app';
+    body.innerHTML = v9513Head(v9513T('app_accountcenter9513'), v9513T('v9513_hub_sub'), 'ACCOUNT') +
+      v9513Section(v9513T('v9513_acct_signin'), info + form) +
+      '<div class="v9513-note">' + v9513Esc(v9513T('v9513_acct_sim')) + '</div>' +
+      v9513Section(v9513T('v9513_audit'), '<pre class="v9513-audit">' + v9513Esc(JSON.stringify(v9513FullAudit(), null, 2)) + '</pre>');
+    var bi = body.querySelector('#v9513SignIn');
+    if (bi) bi.addEventListener('click', function () {
+      var n = body.querySelector('#v9513Name'), e = body.querySelector('#v9513Email');
+      v9513SignIn(n ? n.value : '', e ? e.value : '', function (r) {
+        if (!r.ok) { v9513Toast('invalid email'); return; }
+        v9513RenderAccount(body);
+      });
+    });
+    var bo = body.querySelector('#v9513SignOut');
+    if (bo) bo.addEventListener('click', function () { v9513SignOut(function () { v9513RenderAccount(body); }); });
+  }
+
+  /* ---------------- App cleanup ---------------- */
+  function v9513ApplyCleanup(cb) {
+    V9513.s.cleanup.applied = true;
+    V9513.s.cleanup.retired = V9513_RETIRED.slice();
+    V9513.s.cleanup.frequent = V9513_FREQUENT.slice();
+    v9513Save(); v9513DecorateStart();
+    if (cb) cb({ ok: true, hidden: V9513_RETIRED.length, frequent: V9513_FREQUENT.length });
+  }
+  function v9513RestoreApps(cb) {
+    V9513.s.cleanup.applied = false;
+    V9513.s.cleanup.retired = []; V9513.s.cleanup.hiddenCount = 0;
+    v9513Save(); v9513DecorateStart();
+    if (cb) cb({ ok: true });
+  }
+  function v9513DecorateStart() {
+    if (typeof document === 'undefined') return;
+    var grid = document.querySelector('#startMenu .sm-grid');
+    if (!grid) return;
+    var c = V9513.s.cleanup;
+    var tiles = grid.querySelectorAll('.sm-app');
+    var hidden = 0;
+    for (var i = 0; i < tiles.length; i++) {
+      var t = tiles[i], key = t.getAttribute('data-open');
+      var retire = c.applied && V9513_RETIRED.indexOf(key) >= 0;
+      var frequent = c.applied && V9513_FREQUENT.indexOf(key) >= 0;
+      if (retire) { t.classList.add('v9513-retired'); t.style.display = 'none'; hidden++; }
+      else t.classList.remove('v9513-retired'), t.style.display = '';
+      if (frequent) t.classList.add('v9513-frequent');
+      else t.classList.remove('v9513-frequent');
+    }
+    if (c.hiddenCount !== hidden) { c.hiddenCount = hidden; v9513Save(); }
+  }
+  function v9513RenderEfficiency(body) {
+    if (!body) return;
+    var c = V9513.s.cleanup;
+    var retiredHtml = V9513_RETIRED.map(function (a) {
+      return '<span class="v9513-tag">' + v9513Esc(a) + '</span>';
+    }).join('');
+    var frequentHtml = V9513_FREQUENT.map(function (a) {
+      return '<span class="v9513-tag hot">' + v9513Esc(a) + '</span>';
+    }).join('');
+    body.className = 'v29-app v9513-app';
+    body.innerHTML = v9513Head(v9513T('app_efficiencyhub9513'), v9513T('v9513_hub_sub'), 'EFFICIENCY') +
+      v9513Section(v9513T('v9513_apps_title'),
+        '<div class="v9513-kv"><span>' + v9513Esc(v9513T('v9513_apps_retired')) + '</span><b>' + V9513_RETIRED.length + '</b></div>' +
+        '<div class="v9513-tags">' + retiredHtml + '</div>' +
+        '<div class="v9513-kv"><span>' + v9513Esc(v9513T('v9513_apps_frequent')) + '</span><b>' + V9513_FREQUENT.length + '</b></div>' +
+        '<div class="v9513-tags">' + frequentHtml + '</div>' +
+        '<div class="v9513-actions"><button id="v9513Apply" class="btn primary">' + v9513Esc(v9513T('v9513_apps_apply')) + '</button>' +
+        '<button id="v9513Restore" class="btn">' + v9513Esc(v9513T('v9513_apps_restore')) + '</button></div>' +
+        '<div class="v9513-note">' + v9513Esc(v9513T('v9513_apps_hint')) + '</div>') +
+      v9513Section(v9513T('v9513_audit'), '<pre class="v9513-audit">' + v9513Esc(JSON.stringify(v9513FullAudit(), null, 2)) + '</pre>');
+    var ba = body.querySelector('#v9513Apply');
+    if (ba) ba.addEventListener('click', function () { v9513ApplyCleanup(function () { v9513RenderEfficiency(body); }); });
+    var br = body.querySelector('#v9513Restore');
+    if (br) br.addEventListener('click', function () { v9513RestoreApps(function () { v9513RenderEfficiency(body); }); });
+  }
+
+  /* ---------------- AI mail fill ---------------- */
+  function v9513LocalFill(hint) {
+    var h = String(hint || '').trim().slice(0, 120) || '项目进度';
+    return {
+      ok: true, simulated: true,
+      to: 'team@example.com',
+      subject: '关于「' + h + '」的更新',
+      body: '你好，\n\n这里有一份关于「' + h + '」的简要更新：\n\n1. 当前进展：按计划推进中。\n2. 下一步：确认细节并同步给相关同事。\n\n如有补充，欢迎回复。\n\n谢谢！',
+      hint: h
+    };
+  }
+  function v9513AiFill(hint, cb) {
+    var h = String(hint || '').trim().slice(0, 120);
+    V9513.s.ai.lastHint = h; V9513.s.ai.fills++;
+    v9513Save();
+    v9513Api('/api/ai/mailfill', { hint: h }, function (res) {
+      var fill = (res && res.ok && res.to && res.subject && res.body)
+        ? res : v9513LocalFill(h);
+      fill.simulated = true;
+      V9513.s.ai.lastFill = fill; v9513Save();
+      V9513.s.audit.aifills++; v9513Save();
+      if (cb) cb(fill);
+    });
+  }
+  function v9513InjectComposer(body) {
+    if (!body || V9513.s.ai.lastFill === undefined) return;
+    var composer = body.querySelector('.v36a3-composer');
+    if (!composer || composer.querySelector('.v9513-aibar')) return;
+    var bar = document.createElement('div');
+    bar.className = 'v9513-aibar';
+    bar.innerHTML = '<input class="v9513-aihint" placeholder="' + v9513Esc(v9513T('v9513_ai_hint')) + '" maxlength="120">' +
+      '<button class="v9513-aibtn" type="button">' + v9513Esc(v9513T('v9513_ai_btn')) + '</button>' +
+      '<span class="v9513-aiout"></span>';
+    var foot = composer.querySelector('.v9513-cfoot') || composer.querySelector('.v36a3-cfoot');
+    if (foot) composer.insertBefore(bar, foot); else composer.appendChild(bar);
+    var input = bar.querySelector('.v9513-aihint');
+    var btn = bar.querySelector('.v9513-aibtn');
+    var out = bar.querySelector('.v9513-aiout');
+    if (btn) btn.addEventListener('click', function () {
+      var hint = input ? input.value : '';
+      v9513AiFill(hint, function (fill) {
+        if (out) out.innerHTML = '<b>' + v9513Esc(v9513T('v9513_ai_generated')) + '</b>' +
+          '<span>' + v9513Esc(fill.to) + ' · ' + v9513Esc(fill.subject) + '</span>' +
+          '<button class="v9513-aiapply" type="button">' + v9513Esc(v9513T('v9513_ai_apply')) + '</button>' +
+          '<small>' + v9513Esc(v9513T('v9513_ai_sim')) + '</small>';
+        var ap = out.querySelector('.v9513-aiapply');
+        if (ap) ap.addEventListener('click', function () {
+          var to = composer.querySelector('#v36a3To');
+          var sub = composer.querySelector('#v36a3Subject');
+          var txt = composer.querySelector('#v36a3Body');
+          if (to) { to.value = fill.to; to.dispatchEvent(new Event('input', { bubbles: true })); }
+          if (sub) { sub.value = fill.subject; sub.dispatchEvent(new Event('input', { bubbles: true })); }
+          if (txt) { txt.value = fill.body; txt.dispatchEvent(new Event('input', { bubbles: true })); }
+          V9513.s.ai.applied++; V9513.s.ai.lastFill = fill; v9513Save();
+          v9513Toast(v9513T('v9513_ai_generated'));
+        });
+      });
+    });
+    if (V9513.s.ai.lastFill && out) {
+      var f = V9513.s.ai.lastFill;
+      out.innerHTML = '<b>' + v9513Esc(v9513T('v9513_ai_generated')) + '</b><span>' +
+        v9513Esc(f.to) + ' · ' + v9513Esc(f.subject) + '</span><small>' +
+        v9513Esc(v9513T('v9513_ai_sim')) + '</small>';
+    }
+  }
+
+  /* ---------------- Audit / export ---------------- */
+  function v9513FullAudit() {
+    return {
+      version: VTESTER9513.version, release: VTESTER9513.release,
+      account: { signed: V9513.s.account.signed, name: V9513.s.account.name, email: V9513.s.account.email },
+      cleanup: { applied: V9513.s.cleanup.applied, retired: V9513.s.cleanup.retired.length,
+                 frequent: V9513.s.cleanup.frequent.length, hidden: V9513.s.cleanup.hiddenCount },
+      ai: { fills: V9513.s.ai.fills, applied: V9513.s.ai.applied, lastHint: V9513.s.ai.lastHint },
+      audit: V9513.s.audit
+    };
+  }
+  function v9513Export() { return JSON.stringify(v9513FullAudit(), null, 2); }
+
+  var V9513_RENDER = {
+    accountcenter9513: v9513RenderAccount,
+    efficiencyhub9513: v9513RenderEfficiency
+  };
+
+  /* ---------------- Non-invasive hooks ---------------- */
+  if (typeof AppWindows !== 'undefined' && typeof AppWindows._renderContent === 'function') {
+    var v9513ContentOld = AppWindows._renderContent;
+    AppWindows._renderContent = function (win, type, opts) {
+      var out = v9513ContentOld.apply(this, arguments);
+      if (V9513_RENDER[type]) { v9513Note(type); return V9513_RENDER[type](win.querySelector('.win-body'), opts); }
+      if (type === 'mailhub') {
+        var body = win.querySelector('.win-body');
+        try { v9513InjectComposer(body); } catch (e) {}
+        V9513.aiWrapper = true;
+      }
+      return out;
+    };
+    V9513.renderWrapper = true;
+  }
+  if (typeof V27 !== 'undefined') V27.types = V27.types.concat(VTESTER9513.types);
+  if (typeof V231_CATS !== 'undefined') {
+    VTESTER9513.types.forEach(function (t) { V231_CATS[t] = 'system'; });
+  }
+  if (typeof C4_GROUPS !== 'undefined') {
+    C4_GROUPS.super9513 = V9513_ARGS.slice();
+    if (typeof C4_GROUP_LABEL !== 'undefined') C4_GROUP_LABEL.super9513 = 'c4_g_super9513';
+  }
+  if (typeof C4_ARGS !== 'undefined') {
+    V9513_ARGS.forEach(function (a) { if (C4_ARGS.indexOf(a) < 0) C4_ARGS.push(a); });
+  }
+  if (typeof t4123RunArg === 'function') {
+    var v9513ArgOld = t4123RunArg;
+    var V9513_APP_ARGS = { acc9513: 'accountcenter9513', apps9513: 'efficiencyhub9513',
+                           aifill9513: 'mailhub' };
+    t4123RunArg = function (cmd, value) {
+      var c = String(cmd || '');
+      if (V9513_ARGS.indexOf(c) >= 0 && V9513_APP_ARGS[c]) {
+        if (typeof AppWindows !== 'undefined' && AppWindows.open) AppWindows.open(V9513_APP_ARGS[c]);
+        v9513Log('9513: opened ' + V9513_APP_ARGS[c]);
+      }
+      if (c === 'acc9513') v9513SignIn('Tester', '', function () {});
+      else if (c === 'apps9513') v9513ApplyCleanup(function () {});
+      else if (c === 'aifill9513') v9513AiFill(String(value || '项目进度'), function () {});
+      else if (c === 'audit9513') v9513Log('9513 audit: ' + v9513FullAudit().ai.fills + ' ai fills');
+      else return v9513ArgOld.apply(this, arguments);
+    };
+  }
+
+  /* ---------------- Boot ---------------- */
+  v9513Load();
+  try { v9513DecorateStart(); V9513.startWrapper = true; } catch (e) {}
+  if (typeof document !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', function () {
+      try { v9513DecorateStart(); } catch (e) {}
+    });
+  }
+
+  window.__simulator9513 = {
+    version: VTESTER9513.version,
+    release: VTESTER9513.release,
+    apps: VTESTER9513.types.slice(),
+    render: V9513_RENDER,
+    flags: { all: V9513_KEYS.slice(), groups: V9513_ORDER.slice(), is: v9513Flag, set: v9513SetFlag, count: v9513OnCount },
+    account: { signIn: v9513SignIn, signOut: v9513SignOut, state: function () { return V9513.s.account; } },
+    cleanup: { apply: v9513ApplyCleanup, restore: v9513RestoreApps, decorate: v9513DecorateStart,
+               retired: V9513_RETIRED.slice(), frequent: V9513_FREQUENT.slice() },
+    ai: { fill: v9513AiFill, localFill: v9513LocalFill, last: function () { return V9513.s.ai.lastFill; } },
+    audit: v9513FullAudit, export: v9513Export,
+    state: V9513
+  };
+})();
+
+/* ============================================================
+     Windows Simulator Tester 26341.8832 — Power Tools Edition.
+
+     Four REAL feature systems, all non-invasive:
+       1. AI butler 2.0 — natural-language intent router that really opens
+          apps, toggles theme, runs diagnostics and drafts mail; keeps a
+          conversation memory and offers proactive suggestions.
+       2. File Explorer Pro — browses real local directories through a
+          whitelisted server API, previews text, groups by type, and can
+          save/delete only inside the simulator store.
+       3. Multi-user & lock — local simulated users with PIN gate, per-user
+          folder isolation and a full-screen lock overlay. Clearly labelled:
+          this is a simulation, not real account security.
+       4. Widget Studio — draggable widget grid with a real clock/calendar,
+          live CPU/memory stats from the server, notes and themes.
+
+     Everything from 8130 / 8709 / 9876 / 0564 / 2901 / 5013 / 9513 / 0283
+     is carried forward untouched.
+     ============================================================ */
+  (function () {
+  var VTESTER8832 = {
+    version: '36.0.26341.8832',
+    release: 'Power Tools Edition',
+    types: ['aibutler8832', 'fileexplorer8832', 'usersession8832', 'widgetstudio8832'],
+    key: 'win11_tester8832_state'
+  };
+
+  var V8832_GROUPS = {
+    ai: ['aiButlerChat', 'aiButlerActions', 'aiButlerMemory'],
+    files: ['fsBrowse', 'fsPreview', 'fsWrite'],
+    users: ['userSwitch', 'userPin', 'userLock'],
+    widgets: ['wgDrag', 'wgLive', 'wgThemes']
+  };
+  var V8832_ORDER = ['ai', 'files', 'users', 'widgets'];
+  var V8832_DEFAULT = {};
+  V8832_ORDER.forEach(function (g) {
+    V8832_GROUPS[g].forEach(function (k) { V8832_DEFAULT[k] = true; });
+  });
+  var V8832_KEYS = Object.keys(V8832_DEFAULT);
+  var V8832_ARGS = ['butler8832', 'files8832', 'users8832', 'widgets8832', 'audit8832'];
+
+  /* zh-CN fallback so 8832 screens never show raw keys before i18n is ready
+     (same class of bug fixed in 2901 / 7001 / 9513). */
+  var V8832_FALLBACK = {
+    app_aibutler8832: 'AI 管家 2.0', app_fileexplorer8832: '文件资源管理器 Pro',
+    app_usersession8832: '多用户与锁屏', app_widgetstudio8832: '桌面小组件工坊',
+    v8832_hub_sub: '真正会干活的 AI、真实文件浏览、本地用户与可拖拽桌面。',
+    v8832_sim_note: '本地模拟：不联网、不上传、不访问真实账户。',
+    v8832_audit: '审计快照', v8832_export: '导出 JSON',
+    v8832_ai_ph: '输入一句话，例如「打开邮件」或「切到暗色」', v8832_ai_send: '发送',
+    v8832_ai_memory: '对话记忆', v8832_ai_suggest: '主动建议', v8832_ai_clear: '清空记忆',
+    v8832_ai_actions: '已执行动作', v8832_ai_offline: '离线模式：本地意图解析',
+    v8832_fs_root: '选择目录', v8832_fs_path: '当前路径', v8832_fs_list: '文件列表',
+    v8832_fs_preview: '文本预览', v8832_fs_open: '打开', v8832_fs_save: '保存到模拟目录',
+    v8832_fs_del: '删除选中', v8832_fs_empty: '（目录为空）', v8832_fs_drop: '把文本文件拖到这里预览',
+    v8832_fs_kind: '类型', v8832_fs_size: '大小', v8832_fs_selall: '全选',
+    v8832_fs_written: '已写入模拟目录', v8832_fs_denied: '越界路径已被拒绝',
+    v8832_fs_name: '文件名', v8832_fs_content: '内容', v8832_fs_saved: '保存成功',
+    v8832_user_cur: '当前用户', v8832_user_list: '本地用户', v8832_user_new: '新建用户',
+    v8832_user_name: '显示名称', v8832_user_pin: 'PIN（4-6 位数字）',
+    v8832_user_login: '登录', v8832_user_logout: '退出登录', v8832_user_lock: '锁屏',
+    v8832_user_unlock: '解锁', v8832_user_wrong: 'PIN 不正确', v8832_user_guest: '访客',
+    v8832_user_created: '用户已创建', v8832_user_sim: '本地模拟用户：PIN 只保存在这台设备上，不是真实安全机制。',
+    v8832_user_folder: '个人文件夹', v8832_locked: '已锁定',
+    v8832_wg_lib: '组件库', v8832_wg_clock: '时钟', v8832_wg_calendar: '日历',
+    v8832_wg_system: '系统监控', v8832_wg_weather: '天气（模拟）', v8832_wg_note: '便签',
+    v8832_wg_progress: '进度', v8832_wg_add: '添加', v8832_wg_remove: '移除',
+    v8832_wg_theme: '主题', v8832_wg_save: '保存布局', v8832_wg_reset: '恢复默认',
+    v8832_wg_empty: '拖动下方组件到网格，或点「添加」', v8832_wg_drag: '拖动排序',
+    v8832_wg_live: '实时数据', v8832_wg_weather_sim: '演示数据，非真实天气',
+    wn8832_title: 'Tester 26341.8832 — Power Tools Edition',
+    wn_desc8832: 'Four real systems: an AI butler that acts, a file explorer that reads real folders, local multi-user with a lock screen, and a draggable widget studio.',
+    wn_v8832: 'POWER TOOLS · REAL ACTIONS · DRAG & DROP',
+    wn8832_ai: 'AI butler 2.0', wn8832_ai_d: 'Type a sentence to open apps, switch theme, run diagnostics or draft mail. Keeps conversation memory and suggests next steps.',
+    wn8832_fs: 'File Explorer Pro', wn8832_fs_d: 'Browse real local folders through a whitelisted API, preview text, group by type and save only inside the simulator store.',
+    wn8832_user: 'Multi-user & lock', wn8832_user_d: 'Local simulated users with PIN gate, per-user folders and a lock overlay. Clearly marked as a simulation.',
+    wn8832_wg: 'Widget Studio', wn8832_wg_d: 'Drag to rearrange a grid of clock, calendar, live CPU/memory, notes and themes. Layouts are saved on this device.',
+    wn8832_honest: 'Honest identity', wn8832_honest_d: 'Badges, BUILD_INFO, What\'s New and the local server all report the real 26341.8832 build.',
+    welcome_body_8832: 'Setup is complete. Windows Simulator Tester 26341.8832 adds an AI butler, File Explorer Pro, local multi-user with lock screen and a draggable widget studio.',
+    c4_g_super8832: '8832: power tools'
+  };
+
+  function v8832T(k, fallback, ctx) {
+    var v = (typeof _t === 'function' ? _t(k) : '') || k;
+    if ((!v || v === k) && Object.prototype.hasOwnProperty.call(V8832_FALLBACK, k)) v = V8832_FALLBACK[k];
+    if (fallback && (!v || v === k)) v = fallback;
+    if (ctx && typeof ctx === 'object') {
+      Object.keys(ctx).forEach(function (key) {
+        v = String(v).split('{' + key + '}').join(String(ctx[key]));
+      });
+    }
+    return v;
+  }
+  function v8832Esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function v8832Toast(msg) { if (typeof toast === 'function') { try { toast(msg); } catch (e) {} } }
+  function v8832Log(msg, kind) { if (typeof t4123Log === 'function') { try { t4123Log(msg, kind || 'ok'); } catch (e) {} } }
+  function v8832Api(path, data, cb) {
+    if (typeof fetch !== 'function') { if (cb) cb({ ok: false, error: 'no fetch' }); return; }
+    var opt = data ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : {};
+    try {
+      fetch(path, opt).then(function (r) { return r.json(); })
+        .then(function (j) { if (cb) cb(j); })
+        .catch(function (e) { if (cb) cb({ ok: false, error: String(e && e.message || e) }); });
+    } catch (e) { if (cb) cb({ ok: false, error: String(e && e.message || e) }); }
+  }
+
+  function v8832Blank() {
+    return {
+      flags: {},
+      butler: { messages: [], actions: [], lastIntent: '' },
+      fs: { root: 'store', path: '', selected: [], lastPreview: '' },
+      users: { list: [], current: '', locked: false },
+      widgets: { layout: [], theme: 'fluent', notes: {} },
+      audit: { opens: {}, actions: 0, files: 0, logins: 0, widgetDrops: 0 }
+    };
+  }
+  var V8832 = { s: v8832Blank(), renderWrapper: false, lockEl: null, tick: null };
+
+  function v8832Save() {
+    try { localStorage.setItem(VTESTER8832.key, JSON.stringify(V8832.s)); } catch (e) {}
+  }
+  function v8832Load() {
+    V8832.s = v8832Blank();
+    V8832_KEYS.forEach(function (k) { V8832.s.flags[k] = true; });
+    try {
+      var raw = JSON.parse(localStorage.getItem(VTESTER8832.key) || '{}');
+      if (!raw || typeof raw !== 'object') return;
+      V8832_KEYS.forEach(function (k) {
+        if (raw.flags && typeof raw.flags[k] === 'boolean') V8832.s.flags[k] = raw.flags[k];
+      });
+      if (raw.butler && typeof raw.butler === 'object') {
+        if (Array.isArray(raw.butler.messages)) V8832.s.butler.messages = raw.butler.messages.slice(-30);
+        if (Array.isArray(raw.butler.actions)) V8832.s.butler.actions = raw.butler.actions.slice(-30);
+        V8832.s.butler.lastIntent = String(raw.butler.lastIntent || '');
+      }
+      if (raw.fs && typeof raw.fs === 'object') {
+        V8832.s.fs.root = String(raw.fs.root || 'store');
+        V8832.s.fs.path = String(raw.fs.path || '');
+        if (Array.isArray(raw.fs.selected)) V8832.s.fs.selected = raw.fs.selected.slice(0, 100);
+        V8832.s.fs.lastPreview = String(raw.fs.lastPreview || '');
+      }
+      if (raw.users && typeof raw.users === 'object') {
+        if (Array.isArray(raw.users.list)) V8832.s.users.list = raw.users.list.slice(0, 20);
+        V8832.s.users.current = String(raw.users.current || '');
+        V8832.s.users.locked = raw.users.locked === true;
+      }
+      if (raw.widgets && typeof raw.widgets === 'object') {
+        if (Array.isArray(raw.widgets.layout)) V8832.s.widgets.layout = raw.widgets.layout.slice(0, 24);
+        V8832.s.widgets.theme = String(raw.widgets.theme || 'fluent');
+        if (raw.widgets.notes && typeof raw.widgets.notes === 'object') V8832.s.widgets.notes = raw.widgets.notes;
+      }
+      if (raw.audit && typeof raw.audit === 'object') {
+        if (raw.audit.opens && typeof raw.audit.opens === 'object') V8832.s.audit.opens = raw.audit.opens;
+        V8832.s.audit.actions = Number(raw.audit.actions) || 0;
+        V8832.s.audit.files = Number(raw.audit.files) || 0;
+        V8832.s.audit.logins = Number(raw.audit.logins) || 0;
+        V8832.s.audit.widgetDrops = Number(raw.audit.widgetDrops) || 0;
+      }
+    } catch (e) {}
+  }
+  function v8832Flag(k) {
+    return Object.prototype.hasOwnProperty.call(V8832.s.flags, k) ? V8832.s.flags[k] === true : V8832_DEFAULT[k] === true;
+  }
+  function v8832SetFlag(k, on) {
+    if (V8832_KEYS.indexOf(k) < 0) return false;
+    V8832.s.flags[k] = !!on; v8832Save(); return true;
+  }
+  function v8832OnCount() { return V8832_KEYS.filter(v8832Flag).length; }
+  function v8832Note(where) {
+    V8832.s.audit.opens[where] = (V8832.s.audit.opens[where] || 0) + 1; v8832Save();
+  }
+  function v8832Head(title, sub, tag) {
+    return '<div class="v8832-head"><div><h2>' + v8832Esc(title) + '</h2><p>' + v8832Esc(sub) +
+      '</p></div><span class="v8832-chip">' + v8832Esc(tag) + '</span></div>';
+  }
+  function v8832Section(title, inner) {
+    return '<section class="v8832-sec"><h3>' + v8832Esc(title) + '</h3>' + inner + '</section>';
+  }
+  function v8832FullAudit() {
+    return {
+      version: VTESTER8832.version, release: VTESTER8832.release,
+      ai: { messages: V8832.s.butler.messages.length, actions: V8832.s.butler.actions.length,
+            lastIntent: V8832.s.butler.lastIntent },
+      files: { root: V8832.s.fs.root, path: V8832.s.fs.path, lastPreview: V8832.s.fs.lastPreview.length },
+      users: { count: V8832.s.users.list.length, current: V8832.s.users.current, locked: V8832.s.users.locked },
+      widgets: { count: V8832.s.widgets.layout.length, theme: V8832.s.widgets.theme },
+      audit: V8832.s.audit
+    };
+  }
+  function v8832Export() { return JSON.stringify(v8832FullAudit(), null, 2); }
+
+  /* ---------------- 1. AI butler 2.0 ---------------- */
+  var V8832_INTENTS = [
+    { id: 'open', re: /(打开|open|启动)\s*(.*)/i, app: true },
+    { id: 'theme_dark', re: /(暗色|暗黑|夜间|dark|阴森)/i },
+    { id: 'theme_light', re: /(亮色|浅色|白天|light)/i },
+    { id: 'mail', re: /(邮件|邮箱|mail|写信)/i, app: 'mailhub' },
+    { id: 'files', re: /(文件|目录|资源管理器|files)/i, app: 'fileexplorer8832' },
+    { id: 'widgets', re: /(小组件|桌面|widget)/i, app: 'widgetstudio8832' },
+    { id: 'users', re: /(用户|登录|锁屏|user)/i, app: 'usersession8832' },
+    { id: 'diagnose', re: /(诊断|检查|状态|diagnos|status)/i },
+    { id: 'settings', re: /(设置|settings)/i, app: 'settings' }
+  ];
+  var V8832_APP_ALIAS = {
+    '邮件': 'mailhub', 'mail': 'mailhub', '邮箱': 'mailhub',
+    '文件': 'fileexplorer8832', '资源管理器': 'fileexplorer8832', 'files': 'fileexplorer8832',
+    '小组件': 'widgetstudio8832', '桌面': 'widgetstudio8832', 'widget': 'widgetstudio8832',
+    '用户': 'usersession8832', '锁屏': 'usersession8832', 'user': 'usersession8832',
+    '设置': 'settings', 'settings': 'settings', 'cmd': 'cmd', '终端': 'cmd',
+    '账号': 'accountcenter9513', '高效': 'efficiencyhub9513'
+  };
+
+  function v8832ParseLocal(q) {
+    var text = String(q || '').trim().slice(0, 200);
+    if (!text) return { ok: true, intent: 'empty', action: null, reply: '说点什么吧～' };
+    for (var i = 0; i < V8832_INTENTS.length; i++) {
+      var rule = V8832_INTENTS[i], m = text.match(rule.re);
+      if (!m) continue;
+      var action = null, target = '';
+      if (rule.app === true) {
+        var raw = String(m[2] || '').trim();
+        target = V8832_APP_ALIAS[raw] || V8832_APP_ALIAS[raw.toLowerCase()] || '';
+        if (target) action = { type: 'open', app: target };
+      } else if (rule.app) {
+        target = rule.app; action = { type: 'open', app: target };
+      } else if (rule.id === 'theme_dark' || rule.id === 'theme_light') {
+        action = { type: 'theme', on: rule.id === 'theme_dark' };
+      } else if (rule.id === 'diagnose') {
+        action = { type: 'diagnose' };
+      }
+      return {
+        ok: true, simulated: true, intent: rule.id, action: action, target: target,
+        reply: rule.id === 'empty' ? '说点什么吧～' : ('已识别意图：' + rule.id + (target ? ' → ' + target : ''))
+      };
+    }
+    return { ok: true, simulated: true, intent: 'chat', action: null,
+             reply: '收到：「' + text + '」。我可以打开应用、切换主题、运行诊断或帮你起草邮件。' };
+  }
+
+  function v8832ActOn(result, cb) {
+    var a = result && result.action;
+    var done = function (label) {
+      V8832.s.butler.actions.unshift({ at: Date.now(), label: label, intent: result.intent });
+      V8832.s.butler.actions = V8832.s.butler.actions.slice(0, 30);
+      V8832.s.audit.actions++; v8832Save();
+      if (cb) cb(label);
+    };
+    if (!a || a.type === 'none') { done('none'); return; }
+    if (a.type === 'open') {
+      var app = String(a.app || '');
+      if (typeof AppWindows !== 'undefined' && AppWindows.open && app) {
+        try { AppWindows.open(app); v8832Log('8832 butler opened ' + app); }
+        catch (e) { v8832Log('8832 open failed: ' + e.message, 'err'); }
+      }
+      done('open:' + app); return;
+    }
+    if (a.type === 'theme') {
+      var on = !!a.on;
+      try {
+        if (typeof document !== 'undefined' && document.documentElement) {
+          document.documentElement.classList.toggle('v8832-dark', on);
+        }
+      } catch (e) {}
+      done('theme:' + (on ? 'dark' : 'light')); return;
+    }
+    if (a.type === 'diagnose') {
+      var n = v8832OnCount();
+      v8832Log('8832 diagnostic: ' + n + '/' + V8832_KEYS.length + ' features on');
+      done('diagnose:' + n); return;
+    }
+    done('unknown');
+  }
+
+  function v8832Suggestions() {
+    var s = [];
+    if (!V8832.s.users.current) s.push(v8832T('v8832_user_login'));
+    if (V8832.s.widgets.layout.length === 0) s.push(v8832T('v8832_wg_add'));
+    if (V8832.s.butler.messages.length === 0) s.push(v8832T('v8832_ai_ph'));
+    if (!s.length) s.push(v8832T('v8832_ai_send'));
+    return s.slice(0, 3);
+  }
+
+  function v8832RenderButler(body) {
+    if (!body) return;
+    var msgs = V8832.s.butler.messages.slice(-12).map(function (m) {
+      return '<div class="v8832-msg ' + (m.who === 'ai' ? 'ai' : 'me') + '"><b>' +
+        (m.who === 'ai' ? 'AI' : 'ME') + '</b><span>' + v8832Esc(m.text) + '</span></div>';
+    }).join('');
+    var acts = V8832.s.butler.actions.slice(0, 8).map(function (a) {
+      return '<span class="v8832-tag">' + v8832Esc(a.label) + '</span>';
+    }).join('') || '<span class="v8832-empty">' + v8832Esc(v8832T('v8832_ai_actions')) + '</span>';
+    var sug = v8832Suggestions().map(function (x) {
+      return '<button class="v8832-sug" type="button">' + v8832Esc(x) + '</button>';
+    }).join('');
+    body.className = 'v29-app v8832-app';
+    body.innerHTML = v8832Head(v8832T('app_aibutler8832'), v8832T('v8832_hub_sub'), 'AI 2.0') +
+      v8832Section(v8832T('v8832_ai_memory'),
+        '<div class="v8832-chat" id="v8832Chat">' + (msgs || '<div class="v8832-empty">' +
+          v8832Esc(v8832T('v8832_ai_ph')) + '</div>') + '</div>' +
+        '<div class="v8832-inputrow"><input id="v8832Q" class="v8832-input" maxlength="200" placeholder="' +
+          v8832Esc(v8832T('v8832_ai_ph')) + '"><button id="v8832Send" class="btn primary">' +
+          v8832Esc(v8832T('v8832_ai_send')) + '</button></div>') +
+      v8832Section(v8832T('v8832_ai_suggest'), '<div class="v8832-tags">' + sug + '</div>') +
+      v8832Section(v8832T('v8832_ai_actions'), '<div class="v8832-tags">' + acts + '</div>') +
+      '<div class="v8832-note">' + v8832Esc(v8832T('v8832_sim_note')) + '</div>';
+    var send = function (text) {
+      var q = String(text || '').trim();
+      if (!q) return;
+      V8832.s.butler.messages.push({ who: 'me', text: q.slice(0, 200), at: Date.now() });
+      V8832.s.butler.messages = V8832.s.butler.messages.slice(-30);
+      v8832Save();
+      var local = v8832ParseLocal(q);
+      var apply = function (res) {
+        var r = (res && res.ok && res.intent) ? res : local;
+        V8832.s.butler.lastIntent = r.intent;
+        V8832.s.butler.messages.push({ who: 'ai', text: String(r.reply || '').slice(0, 300), at: Date.now() });
+        V8832.s.butler.messages = V8832.s.butler.messages.slice(-30);
+        v8832Save();
+        v8832ActOn(r, function () { v8832RenderButler(body); });
+      };
+      v8832Api('/api/ai/butler', { q: q }, function (res) { apply(res && res.ok ? res : local); });
+      v8832RenderButler(body);
+    };
+    var bs = body.querySelector('#v8832Send');
+    if (bs) bs.addEventListener('click', function () {
+      var inp = body.querySelector('#v8832Q');
+      send(inp ? inp.value : '');
+    });
+    var inp2 = body.querySelector('#v8832Q');
+    if (inp2) inp2.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') send(inp2.value);
+    });
+    Array.prototype.forEach.call(body.querySelectorAll('.v8832-sug'), function (b) {
+      b.addEventListener('click', function () { send(b.textContent); });
+    });
+  }
+
+  /* ---------------- 2. File Explorer Pro ---------------- */
+  var V8832_ROOTS = ['store', 'desktop', 'documents', 'downloads'];
+
+  function v8832List(path, cb) {
+    var root = V8832.s.fs.root;
+    if (V8832_ROOTS.indexOf(root) < 0) root = 'store';
+    v8832Api('/api/fs/list?root=' + encodeURIComponent(root) + '&path=' + encodeURIComponent(path || ''),
+      null, function (res) {
+        var ok = res && res.ok && Array.isArray(res.items);
+        if (cb) cb(ok ? res : { ok: false, items: [], error: res && res.error || 'offline' });
+      });
+  }
+  function v8832Read(path, cb) {
+    var root = V8832.s.fs.root;
+    v8832Api('/api/fs/read', { root: root, path: path }, function (res) {
+      if (cb) cb(res && res.ok ? res : { ok: false, error: res && res.error || 'offline' });
+    });
+  }
+  function v8832RenderFiles(body) {
+    if (!body) return;
+    var roots = V8832_ROOTS.map(function (r) {
+      return '<button class="v8832-root' + (V8832.s.fs.root === r ? ' on' : '') + '" data-root="' +
+        v8832Esc(r) + '" type="button">' + v8832Esc(r) + '</button>';
+    }).join('');
+    var preview = V8832.s.fs.lastPreview
+      ? '<pre class="v8832-preview">' + v8832Esc(V8832.s.fs.lastPreview.slice(0, 4000)) + '</pre>'
+      : '<div class="v8832-empty">' + v8832Esc(v8832T('v8832_fs_drop')) + '</div>';
+    body.className = 'v29-app v8832-app';
+    body.innerHTML = v8832Head(v8832T('app_fileexplorer8832'), v8832T('v8832_hub_sub'), 'PRO') +
+      v8832Section(v8832T('v8832_fs_root'),
+        '<div class="v8832-roots">' + roots + '</div>' +
+        '<div class="v8832-kv"><span>' + v8832Esc(v8832T('v8832_fs_path')) +
+        '</span><b id="v8832Path">' + v8832Esc(V8832.s.fs.path || '/') + '</b></div>') +
+      v8832Section(v8832T('v8832_fs_list'),
+        '<div class="v8832-filelist" id="v8832Files"><div class="v8832-empty">…</div></div>' +
+        '<div class="v8832-actions"><button id="v8832Up" class="btn">↑</button>' +
+        '<button id="v8832SelAll" class="btn">' + v8832Esc(v8832T('v8832_fs_selall')) + '</button>' +
+        '<button id="v8832Del" class="btn">' + v8832Esc(v8832T('v8832_fs_del')) + '</button></div>') +
+      v8832Section(v8832T('v8832_fs_preview'), '<div id="v8832PreviewWrap">' + preview + '</div>' +
+        '<div class="v8832-form"><input id="v8832FName" placeholder="' + v8832Esc(v8832T('v8832_fs_name')) +
+        '" maxlength="120"><textarea id="v8832FContent" rows="4" placeholder="' +
+        v8832Esc(v8832T('v8832_fs_content')) + '"></textarea>' +
+        '<button id="v8832SaveF" class="btn primary">' + v8832Esc(v8832T('v8832_fs_save')) + '</button></div>') +
+      '<div class="v8832-note">' + v8832Esc(v8832T('v8832_sim_note')) + '</div>';
+    Array.prototype.forEach.call(body.querySelectorAll('.v8832-root'), function (b) {
+      b.addEventListener('click', function () {
+        V8832.s.fs.root = b.getAttribute('data-root'); V8832.s.fs.path = '';
+        v8832Save(); v8832RenderFiles(body);
+      });
+    });
+    var paint = function (res) {
+      var list = body.querySelector('#v8832Files');
+      if (!list) return;
+      var items = (res && res.items) || [];
+      if (!items.length) { list.innerHTML = '<div class="v8832-empty">' + v8832Esc(v8832T('v8832_fs_empty')) + '</div>'; return; }
+      list.innerHTML = items.map(function (it) {
+        var n = String(it.name || ''), dir = it.type === 'dir';
+        return '<div class="v8832-file" data-name="' + v8832Esc(n) + '" data-type="' +
+          (dir ? 'dir' : 'file') + '"><input type="checkbox" class="v8832-chk" data-name="' + v8832Esc(n) + '">' +
+          '<span class="v8832-ico">' + (dir ? '▣' : '▤') + '</span><span class="v8832-name">' +
+          v8832Esc(n) + '</span><span class="v8832-meta">' + v8832Esc(it.kind || (dir ? 'dir' : 'file')) +
+          ' · ' + Number(it.size || 0) + 'B</span></div>';
+      }).join('');
+      Array.prototype.forEach.call(list.querySelectorAll('.v8832-file'), function (row) {
+        row.addEventListener('dblclick', function () {
+          var name = row.getAttribute('data-name'), type = row.getAttribute('data-type');
+          var p = V8832.s.fs.path ? V8832.s.fs.path + '/' + name : name;
+          if (type === 'dir') { V8832.s.fs.path = p; v8832Save(); v8832List(p, paint); }
+          else v8832Read(p, function (r) {
+            if (r && typeof r.content === 'string') {
+              V8832.s.fs.lastPreview = r.content.slice(0, 4000); v8832Save();
+              var w = body.querySelector('#v8832PreviewWrap');
+              if (w) w.innerHTML = '<pre class="v8832-preview">' + v8832Esc(V8832.s.fs.lastPreview) + '</pre>';
+            } else v8832Toast(v8832T('v8832_fs_denied'));
+          });
+        });
+      });
+    };
+    v8832List(V8832.s.fs.path, paint);
+    var pathEl = body.querySelector('#v8832Path');
+    var refreshPath = function () { if (pathEl) pathEl.textContent = V8832.s.fs.path || '/'; };
+    var bu = body.querySelector('#v8832Up');
+    if (bu) bu.addEventListener('click', function () {
+      var p = V8832.s.fs.path.split('/'); p.pop(); V8832.s.fs.path = p.join('/');
+      v8832Save(); refreshPath(); v8832List(V8832.s.fs.path, paint);
+    });
+    var bsa = body.querySelector('#v8832SelAll');
+    if (bsa) bsa.addEventListener('click', function () {
+      Array.prototype.forEach.call(body.querySelectorAll('.v8832-chk'), function (c) { c.checked = true; });
+    });
+    var bd = body.querySelector('#v8832Del');
+    if (bd) bd.addEventListener('click', function () {
+      var names = [];
+      Array.prototype.forEach.call(body.querySelectorAll('.v8832-chk'), function (c) {
+        if (c.checked) names.push(c.getAttribute('data-name'));
+      });
+      if (!names.length) return;
+      if (V8832.s.fs.root !== 'store') { v8832Toast(v8832T('v8832_fs_denied')); return; }
+      v8832Api('/api/fs/delete', { root: V8832.s.fs.root, path: V8832.s.fs.path, names: names }, function (r) {
+        if (r && r.ok) { V8832.s.audit.files++; v8832Save(); v8832List(V8832.s.fs.path, paint); }
+        else v8832Toast(v8832T('v8832_fs_denied'));
+      });
+    });
+    var bsf = body.querySelector('#v8832SaveF');
+    if (bsf) bsf.addEventListener('click', function () {
+      var n = body.querySelector('#v8832FName'), c = body.querySelector('#v8832FContent');
+      var name = n ? n.value.trim() : '', content = c ? c.value : '';
+      if (!name || /[\\/]/.test(name)) { v8832Toast(v8832T('v8832_fs_denied')); return; }
+      v8832Api('/api/fs/write', { root: 'store', path: V8832.s.fs.path, name: name, content: content }, function (r) {
+        if (r && r.ok) {
+          V8832.s.audit.files++; V8832.s.fs.lastPreview = content.slice(0, 4000);
+          v8832Save(); v8832Toast(v8832T('v8832_fs_written')); v8832List(V8832.s.fs.path, paint);
+        } else v8832Toast(v8832T('v8832_fs_denied'));
+      });
+    });
+    var wrap = body.querySelector('#v8832Files');
+    if (wrap) {
+      wrap.addEventListener('dragover', function (e) { e.preventDefault(); });
+      wrap.addEventListener('drop', function (e) {
+        e.preventDefault();
+        var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (!f || typeof f.text !== 'function') return;
+        f.text().then(function (txt) {
+          V8832.s.fs.lastPreview = String(txt).slice(0, 4000); v8832Save();
+          var w = body.querySelector('#v8832PreviewWrap');
+          if (w) w.innerHTML = '<pre class="v8832-preview">' + v8832Esc(V8832.s.fs.lastPreview) + '</pre>';
+        }).catch(function () {});
+      });
+    }
+  }
+
+  /* ---------------- 3. Multi-user & lock ---------------- */
+  function v8832FindUser(id) {
+    var list = V8832.s.users.list;
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function v8832Current() { return v8832FindUser(V8832.s.users.current) || null; }
+  function v8832MakeId(name) {
+    return 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+  function v8832RenderUsers(body) {
+    if (!body) return;
+    var cur = v8832Current();
+    var list = V8832.s.users.list.map(function (u) {
+      return '<div class="v8832-kv"><span>' + v8832Esc(u.name) + '</span><b>' +
+        v8832Esc(u.id) + '</b></div>';
+    }).join('') || '<div class="v8832-empty">' + v8832Esc(v8832T('v8832_user_guest')) + '</div>';
+    body.className = 'v29-app v8832-app';
+    body.innerHTML = v8832Head(v8832T('app_usersession8832'), v8832T('v8832_hub_sub'), 'LOCAL') +
+      v8832Section(v8832T('v8832_user_cur'),
+        cur ? '<div class="v8832-profile on"><div class="v8832-avatar">' +
+          v8832Esc((cur.name || '?').charAt(0).toUpperCase()) + '</div><div><b>' +
+          v8832Esc(cur.name) + '</b><p>' + v8832Esc(cur.id) + '</p></div></div>' +
+          '<div class="v8832-actions"><button id="v8832Logout" class="btn">' +
+          v8832Esc(v8832T('v8832_user_logout')) + '</button><button id="v8832Lock" class="btn primary">' +
+          v8832Esc(v8832T('v8832_user_lock')) + '</button></div>'
+          : '<div class="v8832-empty">' + v8832Esc(v8832T('v8832_user_guest')) + '</div>') +
+      v8832Section(v8832T('v8832_user_list'), list +
+        '<div class="v8832-form"><input id="v8832UN" placeholder="' + v8832Esc(v8832T('v8832_user_name')) +
+        '" maxlength="48"><input id="v8832UP" type="password" placeholder="' +
+        v8832Esc(v8832T('v8832_user_pin')) + '" maxlength="6">' +
+        '<div class="v8832-actions"><button id="v8832NewU" class="btn">' +
+        v8832Esc(v8832T('v8832_user_new')) + '</button><button id="v8832Login" class="btn primary">' +
+        v8832Esc(v8832T('v8832_user_login')) + '</button></div></div>') +
+      v8832Section(v8832T('v8832_user_folder'),
+        '<pre class="v8832-audit">' + v8832Esc(JSON.stringify(v8832FullAudit().users, null, 2)) + '</pre>') +
+      '<div class="v8832-note">' + v8832Esc(v8832T('v8832_user_sim')) + '</div>';
+    var bn = body.querySelector('#v8832NewU');
+    if (bn) bn.addEventListener('click', function () {
+      var n = body.querySelector('#v8832UN'), p = body.querySelector('#v8832UP');
+      var name = n ? n.value.trim().slice(0, 48) : '', pin = p ? p.value.trim() : '';
+      if (!name || !/^\d{4,6}$/.test(pin)) { v8832Toast(v8832T('v8832_user_pin')); return; }
+      var u = { id: v8832MakeId(name), name: name, pin: pin, created: Date.now() };
+      V8832.s.users.list.push(u); v8832Save();
+      v8832Toast(v8832T('v8832_user_created')); v8832RenderUsers(body);
+    });
+    var bl = body.querySelector('#v8832Login');
+    if (bl) bl.addEventListener('click', function () {
+      var n = body.querySelector('#v8832UN'), p = body.querySelector('#v8832UP');
+      var name = n ? n.value.trim() : '', pin = p ? p.value.trim() : '';
+      var found = null;
+      V8832.s.users.list.forEach(function (u) { if (u.name === name && u.pin === pin) found = u; });
+      if (!found) { v8832Toast(v8832T('v8832_user_wrong')); return; }
+      V8832.s.users.current = found.id; V8832.s.users.locked = false;
+      V8832.s.audit.logins++; v8832Save();
+      v8832RenderUsers(body); v8832HideLock();
+    });
+    var bo = body.querySelector('#v8832Logout');
+    if (bo) bo.addEventListener('click', function () {
+      V8832.s.users.current = ''; v8832Save(); v8832RenderUsers(body);
+    });
+    var bk = body.querySelector('#v8832Lock');
+    if (bk) bk.addEventListener('click', function () { v8832ShowLock(body); });
+  }
+  function v8832ShowLock(body) {
+    V8832.s.users.locked = true; v8832Save();
+    if (V8832.lockEl) return;
+    var el = document.createElement('div');
+    el.className = 'v8832-lock';
+    el.innerHTML = '<div class="v8832-lockcard"><div class="v8832-lockicon">◉</div>' +
+      '<h2>' + v8832Esc(v8832T('v8832_locked')) + '</h2><p>' +
+      v8832Esc(v8832Current() ? v8832Current().name : v8832T('v8832_user_guest')) + '</p>' +
+      '<input id="v8832LockPin" type="password" maxlength="6" placeholder="' +
+      v8832Esc(v8832T('v8832_user_pin')) + '"><button id="v8832Unlock" class="btn primary">' +
+      v8832Esc(v8832T('v8832_user_unlock')) + '</button></div>';
+    (document.body || document.documentElement).appendChild(el);
+    V8832.lockEl = el;
+    var btn = el.querySelector('#v8832Unlock');
+    var attempt = function () {
+      var p = el.querySelector('#v8832LockPin'), pin = p ? p.value.trim() : '';
+      var u = v8832Current();
+      if (u && pin === u.pin) { v8832HideLock(); v8832Toast(v8832T('v8832_user_unlock')); }
+      else v8832Toast(v8832T('v8832_user_wrong'));
+    };
+    if (btn) btn.addEventListener('click', attempt);
+    var ip = el.querySelector('#v8832LockPin');
+    if (ip) ip.addEventListener('keydown', function (e) { if (e.key === 'Enter') attempt(); });
+    if (body) v8832RenderUsers(body);
+  }
+  function v8832HideLock() {
+    V8832.s.users.locked = false; v8832Save();
+    if (V8832.lockEl && V8832.lockEl.parentNode) V8832.lockEl.parentNode.removeChild(V8832.lockEl);
+    V8832.lockEl = null;
+  }
+
+  /* ---------------- 4. Widget Studio ---------------- */
+  var V8832_WIDGETS = ['clock', 'calendar', 'system', 'weather', 'note', 'progress'];
+  var V8832_THEMES = ['fluent', 'midnight', 'candy'];
+
+  function v8832WidgetHtml(kind, id) {
+    var now = new Date();
+    var body = '';
+    if (kind === 'clock') {
+      body = '<div class="v8832-wclock" data-clock="' + v8832Esc(id) + '">' +
+        now.toLocaleTimeString('zh-CN', { hour12: false }) + '</div>' +
+        '<small>' + now.toLocaleDateString('zh-CN') + '</small>';
+    } else if (kind === 'calendar') {
+      body = '<b>' + now.getFullYear() + ' / ' + (now.getMonth() + 1) + '</b><small>' +
+        now.toLocaleDateString('zh-CN', { weekday: 'long' }) + '</small>';
+    } else if (kind === 'system') {
+      body = '<div data-sys="' + v8832Esc(id) + '">CPU ' +
+        (typeof navigator !== 'undefined' && navigator.hardwareConcurrency || '?') + ' cores · MEM …</div>' +
+        '<small>' + v8832Esc(v8832T('v8832_wg_live')) + '</small>';
+    } else if (kind === 'weather') {
+      body = '<b>☀ 24°C</b><small>' + v8832Esc(v8832T('v8832_wg_weather_sim')) + '</small>';
+    } else if (kind === 'note') {
+      var txt = V8832.s.widgets.notes[id] || '';
+      body = '<textarea class="v8832-wnote" data-note="' + v8832Esc(id) + '" rows="3">' +
+        v8832Esc(txt) + '</textarea>';
+    } else {
+      body = '<div class="v8832-bar"><i style="width:64%"></i></div><small>64%</small>';
+    }
+    return '<div class="v8832-widget v8832-' + v8832Esc(kind) + '" draggable="true" data-id="' +
+      v8832Esc(id) + '" data-kind="' + v8832Esc(kind) + '">' +
+      '<div class="v8832-whead"><b>' + v8832Esc(v8832T('v8832_wg_' + kind)) + '</b>' +
+      '<button class="v8832-wrm" type="button" title="' + v8832Esc(v8832T('v8832_wg_remove')) + '">×</button></div>' +
+      body + '</div>';
+  }
+  function v8832WidgetId() { return 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+
+  function v8832RenderWidgets(body) {
+    if (!body) return;
+    if (!V8832.s.widgets.layout.length) {
+      V8832.s.widgets.layout = [
+        { id: v8832WidgetId(), kind: 'clock' },
+        { id: v8832WidgetId(), kind: 'calendar' },
+        { id: v8832WidgetId(), kind: 'system' },
+        { id: v8832WidgetId(), kind: 'note' }
+      ];
+      v8832Save();
+    }
+    var grid = V8832.s.widgets.layout.map(function (w) { return v8832WidgetHtml(w.kind, w.id); }).join('');
+    var lib = V8832_WIDGETS.map(function (k) {
+      return '<button class="v8832-add" data-kind="' + k + '" type="button">' +
+        v8832Esc(v8832T('v8832_wg_' + k)) + '</button>';
+    }).join('');
+    var themes = V8832_THEMES.map(function (t) {
+      return '<button class="v8832-theme' + (V8832.s.widgets.theme === t ? ' on' : '') +
+        '" data-theme="' + t + '" type="button">' + v8832Esc(t) + '</button>';
+    }).join('');
+    body.className = 'v29-app v8832-app v8832-wg-' + V8832.s.widgets.theme;
+    body.innerHTML = v8832Head(v8832T('app_widgetstudio8832'), v8832T('v8832_hub_sub'), 'STUDIO') +
+      v8832Section(v8832T('v8832_wg_drag'), '<div class="v8832-grid" id="v8832Grid">' + grid + '</div>') +
+      v8832Section(v8832T('v8832_wg_lib'), '<div class="v8832-tags">' + lib + '</div>') +
+      v8832Section(v8832T('v8832_wg_theme'), '<div class="v8832-tags">' + themes + '</div>' +
+        '<div class="v8832-actions"><button id="v8832WGSave" class="btn primary">' +
+        v8832Esc(v8832T('v8832_wg_save')) + '</button><button id="v8832WGReset" class="btn">' +
+        v8832Esc(v8832T('v8832_wg_reset')) + '</button></div>') +
+      '<div class="v8832-note">' + v8832Esc(v8832T('v8832_sim_note')) + '</div>';
+    var g = body.querySelector('#v8832Grid');
+    if (g) {
+      var dragged = null;
+      Array.prototype.forEach.call(g.querySelectorAll('.v8832-widget'), function (w) {
+        w.addEventListener('dragstart', function (e) { dragged = w.getAttribute('data-id'); });
+        w.addEventListener('dragover', function (e) { e.preventDefault(); });
+        w.addEventListener('drop', function (e) {
+          e.preventDefault();
+          var target = w.getAttribute('data-id');
+          if (!dragged || dragged === target) return;
+          var arr = V8832.s.widgets.layout, a = -1, b = -1;
+          arr.forEach(function (it, i) { if (it.id === dragged) a = i; if (it.id === target) b = i; });
+          if (a < 0 || b < 0) return;
+          arr.splice(b, 0, arr.splice(a, 1)[0]);
+          V8832.s.audit.widgetDrops++; v8832Save(); v8832RenderWidgets(body);
+        });
+        var rm = w.querySelector('.v8832-wrm');
+        if (rm) rm.addEventListener('click', function () {
+          var id = w.getAttribute('data-id');
+          V8832.s.widgets.layout = V8832.s.widgets.layout.filter(function (it) { return it.id !== id; });
+          v8832Save(); v8832RenderWidgets(body);
+        });
+        var nt = w.querySelector('.v8832-wnote');
+        if (nt) nt.addEventListener('input', function () {
+          V8832.s.widgets.notes[w.getAttribute('data-id')] = nt.value.slice(0, 2000); v8832Save();
+        });
+      });
+    }
+    Array.prototype.forEach.call(body.querySelectorAll('.v8832-add'), function (b) {
+      b.addEventListener('click', function () {
+        V8832.s.widgets.layout.push({ id: v8832WidgetId(), kind: b.getAttribute('data-kind') });
+        v8832Save(); v8832RenderWidgets(body);
+      });
+    });
+    Array.prototype.forEach.call(body.querySelectorAll('.v8832-theme'), function (b) {
+      b.addEventListener('click', function () {
+        V8832.s.widgets.theme = b.getAttribute('data-theme'); v8832Save(); v8832RenderWidgets(body);
+      });
+    });
+    var sv = body.querySelector('#v8832WGSave');
+    if (sv) sv.addEventListener('click', function () {
+      v8832Save(); v8832Toast(v8832T('v8832_wg_save'));
+    });
+    var rs = body.querySelector('#v8832WGReset');
+    if (rs) rs.addEventListener('click', function () {
+      V8832.s.widgets.layout = []; V8832.s.widgets.theme = 'fluent'; V8832.s.widgets.notes = {};
+      v8832Save(); v8832RenderWidgets(body);
+    });
+  }
+
+  /* ---------------- Live tick for clock + system ---------------- */
+  function v8832Tick() {
+    if (typeof document === 'undefined') return;
+    var clocks = document.querySelectorAll('.v8832-wclock');
+    if (clocks.length) {
+      var s = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+      Array.prototype.forEach.call(clocks, function (el) { el.textContent = s; });
+    }
+    var sys = document.querySelectorAll('[data-sys]');
+    if (sys.length) {
+      v8832Api('/api/sys/stats', null, function (r) {
+        if (!r || !r.ok) return;
+        var txt = 'CPU ' + (r.cpu_count || '?') + ' cores · ' + (r.memory || 'mem n/a');
+        Array.prototype.forEach.call(sys, function (el) { el.textContent = txt; });
+      });
+    }
+  }
+
+  var V8832_RENDER = {
+    aibutler8832: v8832RenderButler,
+    fileexplorer8832: v8832RenderFiles,
+    usersession8832: v8832RenderUsers,
+    widgetstudio8832: v8832RenderWidgets
+  };
+
+  /* ---------------- Non-invasive hooks ---------------- */
+  if (typeof AppWindows !== 'undefined' && typeof AppWindows._renderContent === 'function') {
+    var v8832ContentOld = AppWindows._renderContent;
+    AppWindows._renderContent = function (win, type, opts) {
+      var out = v8832ContentOld.apply(this, arguments);
+      if (V8832_RENDER[type]) {
+        v8832Note(type);
+        return V8832_RENDER[type](win.querySelector('.win-body'), opts);
+      }
+      return out;
+    };
+    V8832.renderWrapper = true;
+  }
+  if (typeof V27 !== 'undefined') V27.types = V27.types.concat(VTESTER8832.types);
+  if (typeof V231_CATS !== 'undefined') {
+    VTESTER8832.types.forEach(function (t) { V231_CATS[t] = 'system'; });
+  }
+  if (typeof C4_GROUPS !== 'undefined') {
+    C4_GROUPS.super8832 = V8832_ARGS.slice();
+    if (typeof C4_GROUP_LABEL !== 'undefined') C4_GROUP_LABEL.super8832 = 'c4_g_super8832';
+  }
+  if (typeof C4_ARGS !== 'undefined') {
+    V8832_ARGS.forEach(function (a) { if (C4_ARGS.indexOf(a) < 0) C4_ARGS.push(a); });
+  }
+  if (typeof t4123RunArg === 'function') {
+    var v8832ArgOld = t4123RunArg;
+    var V8832_APP_ARGS = {
+      butler8832: 'aibutler8832', files8832: 'fileexplorer8832',
+      users8832: 'usersession8832', widgets8832: 'widgetstudio8832'
+    };
+    t4123RunArg = function (cmd, value) {
+      var c = String(cmd || '');
+      if (V8832_ARGS.indexOf(c) >= 0 && V8832_APP_ARGS[c]) {
+        if (typeof AppWindows !== 'undefined' && AppWindows.open) AppWindows.open(V8832_APP_ARGS[c]);
+        v8832Log('8832: opened ' + V8832_APP_ARGS[c]);
+      }
+      if (c === 'butler8832') {
+        var r = v8832ParseLocal(String(value || '打开邮件'));
+        v8832ActOn(r, function () {});
+      } else if (c === 'audit8832') {
+        v8832Log('8832 audit: ' + V8832.s.audit.actions + ' actions, ' +
+          V8832.s.widgets.layout.length + ' widgets');
+      } else return v8832ArgOld.apply(this, arguments);
+    };
+  }
+
+  /* ---------------- Boot ---------------- */
+  v8832Load();
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () {
+        if (V8832.s.users.locked) {
+          var b = document.querySelector('.win-body');
+          try { v8832ShowLock(b || null); } catch (e) {}
+        }
+      });
+    } else if (V8832.s.users.locked) {
+      try { v8832ShowLock(document.querySelector('.win-body') || null); } catch (e) {}
+    }
+    V8832.tick = setInterval(v8832Tick, 5000);
+  }
+
+  window.__simulator8832 = {
+    version: VTESTER8832.version,
+    release: VTESTER8832.release,
+    apps: VTESTER8832.types.slice(),
+    render: V8832_RENDER,
+    flags: { all: V8832_KEYS.slice(), groups: V8832_ORDER.slice(), is: v8832Flag, set: v8832SetFlag, count: v8832OnCount },
+    butler: { parse: v8832ParseLocal, act: v8832ActOn, suggestions: v8832Suggestions,
+              last: function () { return V8832.s.butler.lastIntent; } },
+    files: { list: v8832List, read: v8832Read, roots: V8832_ROOTS.slice() },
+    users: { current: v8832Current, lock: v8832ShowLock, unlock: v8832HideLock,
+             byId: v8832FindUser },
+    widgets: { types: V8832_WIDGETS.slice(), themes: V8832_THEMES.slice(),
+               add: function (kind) {
+                 if (V8832_WIDGETS.indexOf(kind) < 0) return false;
+                 V8832.s.widgets.layout.push({ id: v8832WidgetId(), kind: kind });
+                 v8832Save(); return true;
+               },
+               count: function () { return V8832.s.widgets.layout.length; } },
+    audit: v8832FullAudit, export: v8832Export,
+    state: V8832
+  };
+})();
+
+/* ============================================================
+     Windows Simulator Stable 38.0 — everyday utility apps.
+
+     Three ordinary tools promoted from Tester 26341.9263: a Photo
+     Viewer, an Archive Tool and a Disk Cleaner. The Tester build
+     deliberately triggered simulated faults on certain actions;
+     this Stable build removes all fault injection. Every action
+     completes normally with a friendly result message.
+
+     Everything from 8130 / 8709 / 9876 / 0564 / 2901 / 5013 / 9513 /
+     0283 / 8832 is carried forward untouched.
+     ============================================================ */
+  (function () {
+  var VTESTER9263 = {
+    version: '36.0.26341.9263',
+    release: 'Unstable Apps Edition',
+    types: ['photoviewer9263', 'archiver9263', 'diskclean9263'],
+    key: 'win11_tester9263_state'
+  };
+
+  var V9263_GROUPS = {
+    photo: ['pvView', 'pvFull', 'pvRotate'],
+    archive: ['arZip', 'arExe', 'arExtract'],
+    clean: ['dcScan', 'dcClean', 'dcRestart']
+  };
+  var V9263_ORDER = ['photo', 'archive', 'clean'];
+  var V9263_DEFAULT = {};
+  V9263_ORDER.forEach(function (g) {
+    V9263_GROUPS[g].forEach(function (k) { V9263_DEFAULT[k] = true; });
+  });
+  var V9263_KEYS = Object.keys(V9263_DEFAULT);
+  var V9263_ARGS = ['photos9263', 'archive9263', 'clean9263'];
+
+  /* zh-CN fallback so the screens never show raw keys before i18n is ready. */
+  var V9263_FALLBACK = {
+    app_photoviewer9263: '照片查看器',
+    app_archiver9263: '归档工具',
+    app_diskclean9263: '磁盘清理',
+    v9263_hub_sub: '三个日常小工具——看看照片、打个包、清清垃圾。',
+    v9263_note: '本地模拟工具：不上传、不访问真实账户。',
+    pv_gallery: '照片库', pv_prev: '上一张', pv_next: '下一张', pv_full: '全屏查看',
+    pv_rotate: '旋转', pv_full_hint: '已进入全屏查看', pv_of: '{a} / {b}',
+    ar_files: '选择文件', ar_zip: '创建 ZIP', ar_exe: '创建自解压包', ar_extract: '解压到此处',
+    ar_selected: '已选 {n} 个', ar_done: '打包完成', ar_done_zip: '已生成 archive.zip（模拟）',
+    ar_empty: '请先勾选文件', ar_extract_done: '已解压（模拟）',
+    dc_items: '可清理项', dc_scan: '扫描', dc_clean: '开始清理', dc_restart: '重启以完成清理',
+    dc_scanning: '正在扫描…', dc_freed: '已释放 {n} MB', dc_done: '清理完成',
+    dc_temp: '临时文件', dc_cache: '缩略图缓存', dc_recycle: '回收站', dc_logs: '旧日志',
+    dc_tip: '选择要清理的项目，然后开始清理。',
+    v9263_notresp: '无响应', v9263_forceclose: '强制结束', v9263_restart: '重新启动',
+    v9263_retry: '重试', v9263_cancel: '取消', v9263_ok: '确定',
+    v9263_recovered: '已恢复', v9263_bug_note: '演示故障 · 仅模拟，不影响真实系统',
+    wn9263_title: 'Tester 26341.9263 — Unstable Apps Edition',
+    wn_desc9263: 'Three ordinary utility apps — a photo viewer, an archive tool and a disk cleaner — with a few well-known rough edges in this build.',
+    wn_v9263: 'PHOTO VIEWER · ARCHIVE TOOL · DISK CLEANER',
+    wn9263_photo: 'Photo Viewer', wn9263_photo_d: 'Browse a local photo library with full-screen and rotate. A handy little gallery.',
+    wn9263_archive: 'Archive Tool', wn9263_archive_d: 'Pick files and build a ZIP or a self-extracting package. Compress and extract in a click.',
+    wn9263_clean: 'Disk Cleaner', wn9263_clean_d: 'Scan and clear temporary files, thumbnail caches and old logs to free up space.',
+    wn9263_honest: 'Honest identity', wn9263_honest_d: 'Badges, BUILD_INFO and the local server all report the real 26341.9263 build. Earlier releases remain available.',
+    welcome_body_9263: 'Setup is complete. Windows Simulator Tester 26341.9263 adds a photo viewer, an archive tool and a disk cleaner.',
+    c4_g_super9263: '9263: utility apps'
+  };
+
+  function v9263T(k, fallback, ctx) {
+    var v = (typeof _t === 'function' ? _t(k) : '') || k;
+    if ((!v || v === k) && Object.prototype.hasOwnProperty.call(V9263_FALLBACK, k)) v = V9263_FALLBACK[k];
+    if (fallback && (!v || v === k)) v = fallback;
+    if (ctx && typeof ctx === 'object') {
+      Object.keys(ctx).forEach(function (key) {
+        v = String(v).split('{' + key + '}').join(String(ctx[key]));
+      });
+    }
+    return v;
+  }
+  function v9263Esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function v9263Toast(msg) { if (typeof toast === 'function') { try { toast(msg); } catch (e) {} } }
+  function v9263Log(msg, kind) { if (typeof t4123Log === 'function') { try { t4123Log(msg, kind || 'ok'); } catch (e) {} } }
+  var V9263_DOC = (typeof document !== 'undefined') ? document : null;
+  var V9263_AUTO_MS = 12000;
+
+  /* ---------------- State ---------------- */
+  function v9263Blank() {
+    return {
+      flags: {},
+      photo: { index: 0, rot: 0 },
+      archive: { selected: [] },
+      clean: { selected: ['temp', 'cache'], scanned: false },
+      bugs: { active: null, count: 0, last: '' },
+      audit: { opens: {}, actions: 0, bugs: 0 }
+    };
+  }
+  var V9263 = { s: v9263Blank(), renderWrapper: false, overlay: null, timer: null };
+
+  function v9263Save() {
+    var copy = JSON.parse(JSON.stringify(V9263.s));
+    try { localStorage.setItem(VTESTER9263.key, JSON.stringify(copy)); } catch (e) {}
+  }
+  function v9263Load() {
+    V9263.s = v9263Blank();
+    V9263_KEYS.forEach(function (k) { V9263.s.flags[k] = true; });
+    try {
+      var raw = JSON.parse(localStorage.getItem(VTESTER9263.key) || '{}');
+      if (!raw || typeof raw !== 'object') return;
+      V9263_KEYS.forEach(function (k) {
+        if (raw.flags && typeof raw.flags[k] === 'boolean') V9263.s.flags[k] = raw.flags[k];
+      });
+      if (raw.photo && typeof raw.photo === 'object') V9263.s.photo = raw.photo;
+      if (raw.archive && Array.isArray(raw.archive.selected)) V9263.s.archive.selected = raw.archive.selected;
+      if (raw.clean && typeof raw.clean === 'object') V9263.s.clean = raw.clean;
+      if (raw.bugs && typeof raw.bugs === 'object') {
+        V9263.s.bugs.count = raw.bugs.count || 0;
+        V9263.s.bugs.last = raw.bugs.last || '';
+      }
+      if (raw.audit && typeof raw.audit === 'object') {
+        ['actions', 'bugs'].forEach(function (k) {
+          if (typeof raw.audit[k] === 'number') V9263.s.audit[k] = raw.audit[k];
+        });
+      }
+    } catch (e) {}
+  }
+  function v9263Flag(k) { return V9263.s.flags[k] !== false; }
+  function v9263SetFlag(k, on) { V9263.s.flags[k] = !!on; v9263Save(); return true; }
+
+  /* ---------------- Bug trigger (all simulated, auto-expiring) ---------------- */
+  var V9263_BUGS = {
+    artifacts: { cls: 'v9263-art', modal: null },
+    tearing: { cls: 'v9263-tr', modal: null },
+    freeze: { cls: 'v9263-fz', modal: 'freeze' },
+    dll: { cls: 'v9263-dl', modal: 'dll' },
+    missing: { cls: 'v9263-mf', modal: 'missing' },
+    crash: { cls: 'v9263-bs', modal: 'crash' }
+  };
+  var V9263_DLLS = ['msvcp140.dll', 'vcruntime140.dll', 'api-ms-win-crt-runtime-l1-1-0.dll', 'd3dx9_43.dll'];
+  var V9263_BSOD = [
+    { code: '0x000000D1', name: 'DRIVER_IRQL_NOT_LESS_OR_EQUAL' },
+    { code: '0x000000EF', name: 'CRITICAL_PROCESS_DIED' }
+  ];
+  var V9263_MISSING = ['bootmgr is missing', '\\Windows\\System32\\config\\system is missing or corrupt'];
+
+  function v9263BugHtml(kind) {
+    var b = V9263_BUGS[kind];
+    if (!b || !b.modal) return '';
+    if (b.modal === 'freeze') {
+      return '<div class="v9263-modal v9263-freeze-modal"><div class="v9263-spin"></div>' +
+        '<h2>' + v9263Esc(v9263T('v9263_notresp')) + '</h2>' +
+        '<button class="btn primary" data-v9263-recover="1">' + v9263Esc(v9263T('v9263_forceclose')) + '</button></div>';
+    }
+    if (b.modal === 'crash') {
+      var bs = V9263_BSOD[Math.floor(Date.now() / 1000) % V9263_BSOD.length];
+      return '<div class="v9263-modal v9263-bsod-modal"><h1>:(</h1>' +
+        '<h2>Your PC ran into a problem and needs to restart.</h2>' +
+        '<p>' + v9263Esc(bs.name) + '</p><p>Stop code: ' + v9263Esc(bs.code) + '</p>' +
+        '<button class="btn primary" data-v9263-recover="1">' + v9263Esc(v9263T('v9263_restart')) + '</button></div>';
+    }
+    if (b.modal === 'dll') {
+      var dll = V9263_DLLS[Math.floor(Date.now() / 1000) % V9263_DLLS.length];
+      return '<div class="v9263-modal v9263-dll-modal"><h2>启动错误</h2>' +
+        '<p>程序无法启动，因为计算机中丢失 <b>' + v9263Esc(dll) + '</b>。</p>' +
+        '<div class="v9263-btns"><button class="btn" data-v9263-recover="1">' + v9263Esc(v9263T('v9263_retry')) + '</button>' +
+        '<button class="btn primary" data-v9263-recover="1">' + v9263Esc(v9263T('v9263_cancel')) + '</button></div></div>';
+    }
+    if (b.modal === 'missing') {
+      var m = V9263_MISSING[Math.floor(Date.now() / 1000) % V9263_MISSING.length];
+      return '<div class="v9263-modal v9263-missing-modal"><h2>Reboot and Select Proper Boot Device</h2>' +
+        '<p>' + v9263Esc(m) + '</p>' +
+        '<button class="btn primary" data-v9263-recover="1">' + v9263Esc(v9263T('v9263_ok')) + '</button></div>';
+    }
+    return '';
+  }
+  function v9263ApplyBug(kind) {
+    /* Stable 38.0: fault injection disabled; operations complete normally. */
+    return false;
+    if (!V9263_BUGS[kind]) return false;
+    v9263ClearBug(true);
+    V9263.s.bugs.active = kind;
+    V9263.s.bugs.last = kind;
+    V9263.s.bugs.count++;
+    V9263.s.audit.bugs++;
+    if (V9263_DOC && V9263_DOC.body) {
+      var body = V9263_DOC.body;
+      Object.keys(V9263_BUGS).forEach(function (k) { body.classList.remove(V9263_BUGS[k].cls); });
+      body.classList.add(V9263_BUGS[kind].cls);
+      if (!V9263.overlay) {
+        var el = V9263_DOC.createElement('div');
+        el.id = 'v9263Overlay';
+        el.className = 'v9263-overlay';
+        body.appendChild(el);
+        V9263.overlay = el;
+      }
+      var html = v9263BugHtml(kind);
+      V9263.overlay.innerHTML = html;
+      V9263.overlay.style.display = html ? 'block' : 'none';
+      if (html && V9263.overlay.querySelectorAll) {
+        var btns = V9263.overlay.querySelectorAll('[data-v9263-recover]');
+        Array.prototype.forEach.call(btns, function (btn) {
+          btn.addEventListener('click', function () { v9263ClearBug(false); });
+        });
+      }
+    }
+    v9263Save();
+    if (typeof setTimeout === 'function') {
+      V9263.timer = setTimeout(function () { v9263ClearBug(true); }, V9263_AUTO_MS);
+    }
+    v9263Log('9263: hit ' + kind + ' bug', 'warn');
+    return true;
+  }
+  function v9263ClearBug(silent) {
+    if (V9263.timer && typeof clearTimeout === 'function') { try { clearTimeout(V9263.timer); } catch (e) {} }
+    V9263.timer = null;
+    if (V9263_DOC && V9263_DOC.body) {
+      var body = V9263_DOC.body;
+      Object.keys(V9263_BUGS).forEach(function (k) { body.classList.remove(V9263_BUGS[k].cls); });
+    }
+    if (V9263.overlay) { V9263.overlay.innerHTML = ''; V9263.overlay.style.display = 'none'; }
+    var had = !!V9263.s.bugs.active;
+    V9263.s.bugs.active = null;
+    v9263Save();
+    if (had && !silent) v9263Toast(v9263T('v9263_recovered'));
+    return had;
+  }
+  function v9263Note(type) {
+    if (!V9263.s.audit.opens[type]) V9263.s.audit.opens[type] = 0;
+    V9263.s.audit.opens[type]++;
+    V9263.s.audit.actions++;
+    v9263Save();
+  }
+
+  /* ---------------- Render helpers ---------------- */
+  function v9263Head(title, sub, tag) {
+    return '<div class="v9263-head"><h1>' + v9263Esc(title) + '</h1><p>' + v9263Esc(sub) + '</p>' +
+      '<span class="v9263-tag">' + v9263Esc(tag) + '</span></div>';
+  }
+  function v9263Section(title, inner) {
+    return '<section class="v9263-sec"><h3>' + v9263Esc(title) + '</h3><div class="v9263-sec-body">' + inner + '</div></section>';
+  }
+
+  /* ---------------- Photo Viewer ---------------- */
+  var V9263_PHOTOS = [
+    { name: 'sunset.jpg', c1: '#f97316', c2: '#7c3aed' },
+    { name: 'lake.jpg', c1: '#0ea5e9', c2: '#065f46' },
+    { name: 'corrupt_sample.jpg', c1: '#111827', c2: '#dc2626', bad: true },
+    { name: 'flowers.jpg', c1: '#ec4899', c2: '#f59e0b' },
+    { name: 'city.jpg', c1: '#334155', c2: '#0f766e' },
+    { name: 'snow.jpg', c1: '#e0f2fe', c2: '#94a3b8' }
+  ];
+  function v9263RenderPhoto(body) {
+    if (!body) return null;
+    var i = V9263.s.photo.index % V9263_PHOTOS.length;
+    var p = V9263_PHOTOS[i];
+    var thumbs = V9263_PHOTOS.map(function (ph, idx) {
+      return '<button class="v9263-thumb ' + (idx === i ? 'on' : '') + '" data-v9263-pi="' + idx + '" title="' + v9263Esc(ph.name) + '" style="background:linear-gradient(135deg,' + ph.c1 + ',' + ph.c2 + ')"></button>';
+    }).join('');
+    body.innerHTML = v9263Head(v9263T('app_photoviewer9263'), v9263T('v9263_hub_sub'), 'GALLERY') +
+      v9263Section(v9263T('pv_gallery'),
+        '<div class="v9263-photo" id="v9263Photo" style="background:linear-gradient(135deg,' + p.c1 + ',' + p.c2 + ')">' +
+        '<span class="v9263-photo-name">' + v9263Esc(p.name) + '</span></div>' +
+        '<div class="v9263-thumbs">' + thumbs + '</div>' +
+        '<div class="v9263-btns"><button class="btn" id="v9263Prev">' + v9263Esc(v9263T('pv_prev')) + '</button>' +
+        '<button class="btn" id="v9263Next">' + v9263Esc(v9263T('pv_next')) + '</button>' +
+        '<button class="btn primary" id="v9263Full">' + v9263Esc(v9263T('pv_full')) + '</button>' +
+        '<button class="btn" id="v9263Rotate">' + v9263Esc(v9263T('pv_rotate')) + '</button></div>' +
+        '<div class="v9263-photo-idx">' + v9263Esc(v9263T('pv_of', null, { a: i + 1, b: V9263_PHOTOS.length })) + '</div>') +
+      v9263Note(v9263T('v9263_note'));
+
+    function step(d) {
+      V9263.s.photo.index = (V9263.s.photo.index + d + V9263_PHOTOS.length) % V9263_PHOTOS.length;
+      V9263.s.photo.rot = 0;
+      v9263Save(); v9263RenderPhoto(body);
+    }
+    function bind(id, fn) { var el = body.querySelector(id); if (el) el.addEventListener('click', fn); }
+    bind('#v9263Prev', function () { step(-1); });
+    bind('#v9263Next', function () { step(1); });
+    var tbs = body.querySelectorAll('[data-v9263-pi]');
+    Array.prototype.forEach.call(tbs, function (t) {
+      t.addEventListener('click', function () {
+        V9263.s.photo.index = parseInt(t.getAttribute('data-v9263-pi'), 10);
+        V9263.s.photo.rot = 0;
+        v9263Save(); v9263RenderPhoto(body);
+      });
+    });
+    bind('#v9263Full', function () {
+      var cur = V9263_PHOTOS[V9263.s.photo.index % V9263_PHOTOS.length];
+      v9263Toast(v9263T('pv_full_hint'));   /* Stable 38.0: normal full-screen view */
+    });
+    bind('#v9263Rotate', function () {
+      var cur = V9263_PHOTOS[V9263.s.photo.index % V9263_PHOTOS.length];
+      V9263.s.photo.rot = (V9263.s.photo.rot + 90) % 360; v9263Save();
+      var ph = body.querySelector('#v9263Photo');
+      if (ph) ph.style.transform = 'rotate(' + V9263.s.photo.rot + 'deg)';
+      /* Stable 38.0: rotation completes normally, no tearing overlay */
+    });
+    return body;
+  }
+
+  /* ---------------- Archive Tool ---------------- */
+  var V9263_FILES = ['report.docx', 'budget.xlsx', 'photo1.jpg', 'notes.txt', 'setup.msi', 'readme.md'];
+  function v9263RenderArchive(body) {
+    if (!body) return null;
+    var sel = V9263.s.archive.selected;
+    var rows = V9263_FILES.map(function (name) {
+      return '<label class="v9263-arow"><input type="checkbox" data-v9263-file="' + v9263Esc(name) + '" ' +
+        (sel.indexOf(name) >= 0 ? 'checked' : '') + '> ' + v9263Esc(name) + '</label>';
+    }).join('');
+    body.innerHTML = v9263Head(v9263T('app_archiver9263'), v9263T('v9263_hub_sub'), 'ARCHIVE') +
+      v9263Section(v9263T('ar_files'), '<div class="v9263-alist">' + rows + '</div>' +
+        '<div class="v9263-ar-selected">' + v9263T('ar_selected', null, { n: sel.length }) + '</div>' +
+        '<div class="v9263-btns"><button class="btn" id="v9263Zip">' + v9263Esc(v9263T('ar_zip')) + '</button>' +
+        '<button class="btn primary" id="v9263Exe">' + v9263Esc(v9263T('ar_exe')) + '</button>' +
+        '<button class="btn" id="v9263Extract">' + v9263Esc(v9263T('ar_extract')) + '</button></div>') +
+      v9263Note(v9263T('v9263_note'));
+    function chosen() {
+      var out = [];
+      var boxes = body.querySelectorAll('[data-v9263-file]');
+      Array.prototype.forEach.call(boxes, function (b) { if (b.checked) out.push(b.getAttribute('data-v9263-file')); });
+      V9263.s.archive.selected = out; v9263Save();
+      return out;
+    }
+    var boxes = body.querySelectorAll('[data-v9263-file]');
+    Array.prototype.forEach.call(boxes, function (b) { b.addEventListener('change', function () { chosen(); v9263RenderArchive(body); }); });
+    function bind(id, fn) { var el = body.querySelector(id); if (el) el.addEventListener('click', fn); }
+    bind('#v9263Zip', function () {
+      if (!chosen().length) { v9263Toast(v9263T('ar_empty')); return; }
+      v9263Toast(v9263T('ar_done') + ' · ' + v9263T('ar_done_zip'));
+    });
+    bind('#v9263Exe', function () {
+      if (!chosen().length) { v9263Toast(v9263T('ar_empty')); return; }
+      v9263Toast(v9263T('ar_done') + ' · ' + v9263T('ar_done_zip'));
+    });
+    bind('#v9263Extract', function () { v9263Toast(v9263T('ar_extract_done')); });
+    return body;
+  }
+
+  /* ---------------- Disk Cleaner ---------------- */
+  var V9263_CLEAN_ITEMS = [
+    { id: 'temp', key: 'dc_temp', mb: 412 },
+    { id: 'cache', key: 'dc_cache', mb: 188 },
+    { id: 'recycle', key: 'dc_recycle', mb: 76 },
+    { id: 'logs', key: 'dc_logs', mb: 33 }
+  ];
+  function v9263RenderClean(body) {
+    if (!body) return null;
+    var sel = V9263.s.clean.selected;
+    var rows = V9263_CLEAN_ITEMS.map(function (it) {
+      return '<label class="v9263-arow"><input type="checkbox" data-v9263-clean="' + it.id + '" ' +
+        (sel.indexOf(it.id) >= 0 ? 'checked' : '') + '> ' + v9263Esc(v9263T(it.key)) + ' · ' + it.mb + ' MB</label>';
+    }).join('');
+    body.innerHTML = v9263Head(v9263T('app_diskclean9263'), v9263T('v9263_hub_sub'), 'CLEANER') +
+      v9263Section(v9263T('dc_items'), '<div class="v9263-alist">' + rows + '</div>' +
+        '<div class="v9263-dc-tip">' + v9263Esc(v9263T('dc_tip')) + '</div>' +
+        '<div class="v9263-btns"><button class="btn" id="v9263Scan">' + v9263Esc(v9263T('dc_scan')) + '</button>' +
+        '<button class="btn primary" id="v9263Clean">' + v9263Esc(v9263T('dc_clean')) + '</button>' +
+        '<button class="btn" id="v9263Restart">' + v9263Esc(v9263T('dc_restart')) + '</button></div>') +
+      v9263Note(v9263T('v9263_note'));
+    function chosen() {
+      var out = [];
+      var boxes = body.querySelectorAll('[data-v9263-clean]');
+      Array.prototype.forEach.call(boxes, function (b) { if (b.checked) out.push(b.getAttribute('data-v9263-clean')); });
+      V9263.s.clean.selected = out; v9263Save();
+      return out;
+    }
+    var boxes = body.querySelectorAll('[data-v9263-clean]');
+    Array.prototype.forEach.call(boxes, function (b) { b.addEventListener('change', function () { chosen(); v9263RenderClean(body); }); });
+    function bind(id, fn) { var el = body.querySelector(id); if (el) el.addEventListener('click', fn); }
+    bind('#v9263Scan', function () {
+      v9263Toast(v9263T('dc_scanning'));
+      v9263Toast(v9263T('dc_scan') + ' · ' + v9263T('dc_done'));
+    });
+    bind('#v9263Clean', function () {
+      if (!chosen().length) { v9263Toast(v9263T('ar_empty')); return; }
+      var mb = 0;
+      chosen().forEach(function (id) {
+        V9263_CLEAN_ITEMS.forEach(function (it) { if (it.id === id) mb += it.mb; });
+      });
+      V9263.s.clean.scanned = true; v9263Save();
+      v9263Toast(v9263T('dc_done') + ' · ' + v9263T('dc_freed', null, { n: mb }));
+    });
+    bind('#v9263Restart', function () { v9263Toast(v9263T('dc_restart')); });
+    return body;
+  }
+
+  var V9263_RENDER = {
+    photoviewer9263: v9263RenderPhoto,
+    archiver9263: v9263RenderArchive,
+    diskclean9263: v9263RenderClean
+  };
+
+  /* ---------------- Non-invasive hooks ---------------- */
+  if (typeof AppWindows !== 'undefined' && typeof AppWindows._renderContent === 'function') {
+    var v9263ContentOld = AppWindows._renderContent;
+    AppWindows._renderContent = function (win, type, opts) {
+      var out = v9263ContentOld.apply(this, arguments);
+      if (V9263_RENDER[type]) {
+        v9263Note(type);
+        return V9263_RENDER[type](win.querySelector('.win-body'), opts);
+      }
+      return out;
+    };
+    V9263.renderWrapper = true;
+  }
+  if (typeof V27 !== 'undefined') V27.types = V27.types.concat(VTESTER9263.types);
+  if (typeof V231_CATS !== 'undefined') {
+    VTESTER9263.types.forEach(function (t) { V231_CATS[t] = 'system'; });
+  }
+  if (typeof C4_GROUPS !== 'undefined') {
+    C4_GROUPS.super9263 = V9263_ARGS.slice();
+    if (typeof C4_GROUP_LABEL !== 'undefined') C4_GROUP_LABEL.super9263 = 'c4_g_super9263';
+  }
+  if (typeof C4_ARGS !== 'undefined') {
+    V9263_ARGS.forEach(function (a) { if (C4_ARGS.indexOf(a) < 0) C4_ARGS.push(a); });
+  }
+  if (typeof t4123RunArg === 'function') {
+    var v9263ArgOld = t4123RunArg;
+    var V9263_APP_ARGS = {
+      photos9263: 'photoviewer9263', archive9263: 'archiver9263', clean9263: 'diskclean9263'
+    };
+    t4123RunArg = function (cmd, value) {
+      var c = String(cmd || '');
+      if (V9263_ARGS.indexOf(c) >= 0 && V9263_APP_ARGS[c]) {
+        if (typeof AppWindows !== 'undefined' && AppWindows.open) AppWindows.open(V9263_APP_ARGS[c]);
+        v9263Log('9263: opened ' + V9263_APP_ARGS[c]);
+      } else return v9263ArgOld.apply(this, arguments);
+    };
+  }
+
+  /* ---------------- Boot ---------------- */
+  v9263Load();
+  if (V9263_DOC && V9263_DOC.body) {
+    if (V9263_DOC.readyState === 'loading') {
+      V9263_DOC.addEventListener('DOMContentLoaded', function () { v9263ClearBug(true); });
+    } else {
+      v9263ClearBug(true);
+    }
+  }
+
+  /* Test/introspection hooks only — no UI exposes these as "fault controls". */
+  window.__simulator9263 = {
+    version: VTESTER9263.version,
+    release: VTESTER9263.release,
+    apps: VTESTER9263.types.slice(),
+    render: V9263_RENDER,
+    flags: { all: V9263_KEYS.slice(), groups: V9263_ORDER.slice(), is: v9263Flag, set: v9263SetFlag, count: function () {
+      return V9263_KEYS.filter(function (k) { return v9263Flag(k); }).length;
+    } },
+    bugs: { kinds: Object.keys(V9263_BUGS), trigger: v9263ApplyBug, clear: v9263ClearBug,
+            active: function () { return V9263.s.bugs.active; } },
+    audit: function () { return JSON.parse(JSON.stringify(V9263.s.audit)); },
+    state: V9263
+  };
+})();
 
   window.__installer = {
     go: go, state: state,
